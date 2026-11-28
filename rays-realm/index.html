@@ -19,7 +19,7 @@
   #shout{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:8;pointer-events:none;opacity:0;padding:0 5%;font:900 clamp(34px,7vw,84px)/1.05 Cinzel,Georgia,serif;color:#fff3c4;letter-spacing:.04em;text-shadow:0 0 18px #000,0 4px 0 #000,0 0 40px #c0392b}
   #shout.show{animation:shoutin 3.6s ease-out forwards}
   @keyframes shoutin{0%{opacity:0;transform:translateY(-50%) scale(1.5)}8%{opacity:1;transform:translateY(-50%) scale(1)}78%{opacity:1}100%{opacity:0}}
-  #chatbox{position:absolute;left:62px;bottom:12px;z-index:6;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;font-family:system-ui,sans-serif}
+  #chatbox{position:absolute;left:62px;bottom:58px;z-index:6;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;font-family:system-ui,sans-serif}
   #chattog{height:38px;padding:0 12px;border-radius:8px;border:2px solid #1a1109;background:linear-gradient(#5a3d27,#3b281a);color:#f2d36b;font:700 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0008}
   #chattog b{margin-left:7px;background:#c0392b;color:#fff;border-radius:9px;padding:2px 7px;font-size:12px}
   #chatpanel{width:min(300px,calc(100vw - 90px));background:#1d130aee;border:2px solid #1a1109;border-radius:8px;box-shadow:0 4px 14px #000a;overflow:hidden}
@@ -43,6 +43,8 @@
   #zoombox button{width:38px;height:38px;padding:0;border-radius:8px;border:2px solid #1a1109;background:linear-gradient(#5a3d27,#3b281a);color:#f2d36b;font:700 22px/1 Georgia,serif;cursor:pointer;box-shadow:0 2px 6px #0008}
   #zoombox button:hover{background:linear-gradient(#6d4a2f,#4a3322)}
   #zoombox #zreset{font-size:10px;font-family:system-ui,sans-serif}
+  #stageback{position:absolute;left:62px;bottom:12px;z-index:5;height:38px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;border-radius:8px;border:2px solid #1a1109;background:linear-gradient(#5a3d27,#3b281a);box-shadow:0 2px 6px #0008}
+  #stageback:hover,#stageback:focus-visible{background:linear-gradient(#6d4a2f,#4a3322)}
   #scroller{position:absolute;inset:0;overflow:auto;scrollbar-color:#8a6a3a #1d130a}
   canvas{position:absolute;left:0;top:0;display:block;touch-action:pan-x pan-y}
   #side{width:330px;flex:none;background:linear-gradient(#3b281a,#2a1d14);border-left:3px solid #1a1109;padding:12px;display:flex;flex-direction:column;gap:9px;overflow:auto}
@@ -52,7 +54,12 @@
   .scene a.back{display:inline-block;margin-top:14px;font-size:15px;padding:9px 18px;background:#000a;border-color:#ffffff30}
   .scene a.back:hover,.scene a.back:focus-visible{background:#000d}
   #turn{display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:space-between;align-items:center;font-size:13.5px;background:#00000040;border:1px solid #00000060;border-radius:6px;padding:6px 10px}
-  #turn b{font-family:Cinzel,Georgia,serif}
+  #turn b{font-family:Cinzel,Georgia,serif;font-size:15px}
+  #turn .stats3{flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:3px}
+  #turn .stat{background:#00000045;border:1px solid #e2b84a40;border-radius:6px;padding:5px 2px 4px;text-align:center}
+  #turn .stat .v{display:flex;align-items:center;justify-content:center;gap:5px;font-size:19px;font-weight:700;line-height:1.25;color:#fff3d0;white-space:nowrap}
+  #turn .stat small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#d9c48f;white-space:nowrap}
+  .coin{display:inline-block;flex:none;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;background:radial-gradient(circle at 35% 30%,#fff3b0,#f2c33d 48%,#b8820f);box-shadow:inset 0 0 0 1px #6e4a06,inset 0 0 0 .17em #c9951a,inset 0 0 0 .23em #ffe58a}
   .pill{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:bold;color:#120a04}
   #factions{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
   .frow{display:grid;grid-template-columns:10px 1fr auto auto auto auto;gap:7px;align-items:center;background:#00000035;border-radius:5px;padding:4px 8px}
@@ -80,6 +87,7 @@
   #cargo:empty{display:none}
   #shop,#cargo{background:#00000035;border-radius:6px;padding:7px}
   #shop h3,#cargo h3{margin:0 0 5px;font-family:Cinzel,Georgia,serif;font-size:13px;color:var(--gold);display:flex;justify-content:space-between}
+  #shop h3 span:last-child{white-space:nowrap;margin-left:8px}
   #shop .grid,#cargo .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
   #shop button,#cargo button{font-size:12px;padding:6px 6px;display:flex;justify-content:space-between;gap:4px}
   #shop button.on{outline:3px solid #7bd26a}
@@ -247,10 +255,9 @@
 </head>
 <body>
 <div id="app">
-  <div id="stage"><div id="scroller"><canvas id="board"></canvas></div><div id="banner"></div><div id="shout"></div><div id="chatbox" style="display:none"><button id="chattog" title="Chat with your opponent">💬 Chat<b id="chatbadge" style="display:none">0</b></button><div id="chatpanel" style="display:none"><div id="chatlog"></div><form id="chatform" autocomplete="off"><input id="chatin" maxlength="200" placeholder="Message your opponent…"><button type="submit">Send</button></form></div></div><div id="zoombox"><button id="zin" title="Zoom in (+)">+</button><button id="zout" title="Zoom out (-)">&minus;</button><button id="zreset" title="Reset zoom (0)"><span id="zoomval">100%</span></button></div></div>
+  <div id="stage"><div id="scroller"><canvas id="board"></canvas></div><div id="banner"></div><div id="shout"></div><div id="chatbox" style="display:none"><button id="chattog" title="Chat with your opponent">💬 Chat<b id="chatbadge" style="display:none">0</b></button><div id="chatpanel" style="display:none"><div id="chatlog"></div><form id="chatform" autocomplete="off"><input id="chatin" maxlength="200" placeholder="Message your opponent…"><button type="submit">Send</button></form></div></div><a class="back" id="stageback" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a><div id="zoombox"><button id="zin" title="Zoom in (+)">+</button><button id="zout" title="Zoom out (-)">&minus;</button><button id="zreset" title="Reset zoom (0)"><span id="zoomval">100%</span></button></div></div>
   <aside id="side">
     <h1>Ray's Realm</h1>
-    <a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a>
     <div id="turn"></div>
     <div id="factions"></div>
     <div id="omen"></div>
@@ -296,7 +303,7 @@
   <a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a>
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
   <details><summary>How to play</summary><ul>
-    <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin, and units next to a Paladin heal 3 health each turn. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
+    <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin (one leads the army from the start); units next to a Paladin heal 3 health each turn and attack with +1; each keep the Order holds pays 1 extra gold. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
     <li><b>Stone walls (Dwarves):</b> 5 gold each, on meadow or hills within 2 hexes of a Dwarf unit or keep; 2 a turn, 12 standing, never beside an enemy or within 3 hexes of a keep the Dwarves don't hold. Enemy and barbarian ground units cannot pass; flyers go over but cannot land; Dwarves walk through. Only a Catapult, Dragon or Hydra can knock a wall down, and one hit does it.</li>
     <li><b>Omens:</b> from round 4 on, the sky or the land sometimes turns on everyone. Each omen is announced one round ahead (see the Omens panel). Fog Bank: everyone sees 1 hex less. Thunderstorm: ships cannot sail and ranged units lose 1 range. Hard Frost: rivers freeze for 2–3 rounds so units can walk across (ships are stuck), then the ice cracks: anyone still on it takes 4 damage and is thrown onto the nearest bank. Bountiful Harvest: mines pay double. Plague: the largest army loses 2 health on each unit that can move. Frost Giants Spotted: huge Frost Giants appear at random places, march on the nearest army and attack anyone, then retreat to the mountains after 6 rounds; slay one for 15 gold.</li>
     <li>Each unit has <b>movement points</b> per turn and can spend them in several steps until you press End Turn. Attacking ends that unit's turn. Catapults can't fire after moving.</li>
@@ -481,7 +488,7 @@ const TYPES = {
             desc:'Carries 2 land units. Board, sail 4 hexes and land on an adjacent shore all in one turn; landing ends that unit\'s turn. Archers aboard can shoot, and return fire on anyone who attacks the ship.'},
   crossbow:{name:'Dwarf Crossbowman', short:'Crossbowman', cost:6, hp:10, atk:6, def:2, mv:2, rng:[1,2], cls:'ground', only:5, shooter:true,
             desc:'Heavy bolts at range 1–2: hits harder and takes more punishment than an archer, with a shorter reach. Can shoot from aboard a ship.'},
-  steamtank:{name:'Steam Tank', short:'Steam Tank', cost:18, hp:24, atk:8, def:3, mv:3, rng:[1,2], cls:'ground', only:5, heavy:true,
+  steamtank:{name:'Steam Tank', short:'Steam Tank', cost:20, hp:24, atk:8, def:3, mv:3, rng:[1,2], cls:'ground', only:5, heavy:true,
             desc:'A boiler-driven iron fortress: 24 health, 8 attack and 3 defence, firing 1–2 hexes. Too heavy to climb mountains or board a ship.'},
   wizard:  {name:'Wizard', short:'Wizard', cost:8, hp:8, atk:6, def:0, mv:2, rng:[1,3], cls:'ground', pierce:true,
             desc:'Arcane bolt ignores armour and terrain. Range 1–3. Fragile. Spends mana on Heal, Flash and Chain Lightning instead of attacking, and mends 2 health a turn beside a mana crystal mine.'},
@@ -489,12 +496,12 @@ const TYPES = {
             desc:'Flies over anything. Fire breath reaches 2 hexes. The terror of the field.'},
   // ---- army-only units (each army recruits exactly one)
   paladin: {name:'Paladin', short:'Paladin', cost:9, hp:16, atk:7, def:3, mv:2, rng:[1,1], cls:'ground', only:0,
-            desc:'The Order\'s holy champion: 16 hit points and 3 defence. Healing Light: friendly units within 1 hex of a Paladin heal 3 health at the start of your turn.'},
+            desc:'The Order\'s holy champion: 16 hit points and 3 defence. Healing Light: friendly units within 1 hex of a Paladin heal 3 health at the start of your turn. Rally to the Banner: friendly units right beside a Paladin attack with +1.'},
   dirigible:{name:'Dirigible', short:'Dirigible', cost:7, hp:6, atk:0, def:0, mv:5, rng:[0,0], cls:'fly', noattack:true, vision:5, tech:true,
             desc:'A patched-canvas scout airship unlocked by the Dirigibles tech. Flies over anything, sees 5 hexes, and cannot attack. Fragile: keep it away from archers.'},
   hydra:   {name:'Hydra', short:'Hydra', cost:22, hp:22, atk:9, def:2, mv:5, rng:[1,2], cls:'fly', only:1, siege:true,
             desc:'The many-headed terror of the Dark Host, which has no Dragons. Flies over anything and its heads strike up to 2 hexes away. Hits harder than any dragon: 9 attack.'},
-  valkyrie:{name:'Valkyrie', short:'Valkyrie', cost:8, hp:9, atk:6, def:2, mv:3, rng:[1,1], cls:'fly', only:2,
+  valkyrie:{name:'Valkyrie', short:'Valkyrie', cost:8, hp:10, atk:7, def:2, mv:3, rng:[1,1], cls:'fly', only:2,
             desc:'A winged shield-maiden who flies over rivers, forests and crags. Fast and hard-hitting.'},
   ranger:  {name:'Elven Ranger', short:'Ranger', cost:6, hp:8, atk:5, def:0, mv:2, rng:[2,4], cls:'ground', vision:4, only:3, shooter:true,
             desc:'Elite Emerald Court sharpshooter. Longbow reaches 2–4 hexes and sees 4 hexes, but cannot fire at adjacent foes. Can shoot from aboard a ship.'}
@@ -557,8 +564,11 @@ const DWARF_FORT = 18;   // Master Builders
 const towerCost = t => t===DWARF ? DWARF_FORT : hasTech(t,'masonry') ? 20 : TOWER_COST;
 const capOf = s => s.type.cap + (hasTech(s.team,'ships')?1:0);
 const mvOf = u => u.type.mv + (u.type.mv>0&&u.type.cls==='ground'&&hasTech(u.team,'march')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.key==='steamtank'&&hasTech(u.team,'boiler')?1:0);
-// attack gained from an army's own research
-const atkBonus = a => (a.key==='ranger'&&hasTech(a.team,'archery')?1:0) + (a.key==='steamtank'&&hasTech(a.team,'boiler')?1:0);
+// Order of the Cross, Rally to the Banner: a unit standing right beside a friendly Paladin attacks with +1 (passengers aboard a ship do not)
+const RALLY_ATK = 1;
+const rallied = a => !a.aboard && !a.type.noattack && units.some(p=>p.key==='paladin'&&p.team===a.team&&p.id!==a.id&&hexDist(p,a)===1);
+// attack gained from an army's own research, and from rallying
+const atkBonus = a => (a.key==='ranger'&&hasTech(a.team,'archery')?1:0) + (a.key==='steamtank'&&hasTech(a.team,'boiler')?1:0) + (rallied(a)?RALLY_ATK:0);
 const spoilsAmt = () => SPOILS;
 const bloodHeal = a => { if(a.team===1&&hasTech(1,'blood')&&a.hp<a.type.hp) a.hp=Math.min(a.type.hp,a.hp+2); };
 const MIN_COST = 3;   // no cap on army size: armies are limited only by gold and free hexes
@@ -618,12 +628,12 @@ function tileCost(cls,c,r,team,climb){
 // how many enemy armies you face (chosen on the title screen). Unused corners are left as abandoned keeps anyone can claim.
 const ENEMY_SETS={1:[2],2:[1,3],3:[1,2,3]};   // for the Order (army 0): one enemy sits in the far corner; two take the neighbouring corners
 const ARMY_INFO=[
- {unit:'Paladin (9 gold): 16 health, 3 defence. A holy champion who cannot be moved easily.', bonus:'Healing Light: friendly units within 1 hex of a Paladin heal 3 health at the start of each of your turns.', cmd:'Lord Ray, Head of the Order of the Cross', text:"The oldest banner in the realm. Lord Ray's knights march under the red cross, sworn to guard the crown and the common folk alike. Disciplined, well-armoured and proud, the Order fights shoulder to shoulder and has never yielded its keep. Where the Cross is raised, the realm still has a king worth defending."},
+ {unit:'Paladin (9 gold): 16 health, 3 defence. A holy champion who leads your army from the first turn.', bonus:'Healing Light and Rally to the Banner: friendly units beside a Paladin heal 3 health at the start of each of your turns and attack with +1. Church Tithe: each keep you hold pays 1 extra gold.', cmd:'Lord Ray, Head of the Order of the Cross', text:"The oldest banner in the realm. Lord Ray's knights march under the red cross, sworn to guard the crown and the common folk alike. Disciplined, well-armoured and proud, the Order fights shoulder to shoulder and has never yielded its keep. Where the Cross is raised, the realm still has a king worth defending."},
  {unit:'Hydra (22 gold): replaces the Dragon. 22 health, 9 attack and 5 moves; flies over anything and its many heads strike up to 2 hexes away.', bonus:'Spoils of War: gain 2 gold for every enemy unit you destroy.', cmd:'Warlord Szarok, Head of the Dark Host', text:"Scaled, patient and merciless, the Dark Host crept out of the southern marshes to claim the realm that once shunned them. Warlord Szarok wears the plate of fallen champions over his own armoured hide and wastes nothing: not an hour, not a soldier, not a grudge. Fear is the Host's first weapon. The sword is only the second."},
  {unit:'Valkyrie (8 gold): a winged flyer with 3 moves that ignores rivers, forests and crags.', bonus:'Gold Hoard: your gold mines pay +1 gold and Mercenaries cost only 2.', cmd:'Empress Joy, Head of the Golden Valkyries', text:"Empress Joy leads the Golden Valkyries, shield-maidens forged in the northern passes and loyal to no throne but hers. They ride light, strike first and take their gold in battle. Where the Valkyries pass, mines change hands and keeps fall quiet. Join her, and glory is paid in advance."},
  {unit:'Elven Ranger (6 gold): longbow with range 2–4 and 4-hex sight.', bonus:'Forest Sight: your units see 1 hex farther, take 1 less damage in forest and walk through forest with no movement penalty.', cmd:'Lord Aelindor, Head of the Emerald Court', text:"Ancient, graceful and cold as the green deep forest, the Emerald Court has watched the human kingdoms rise and fall for a thousand years. Lord Aelindor wears armour of living emerald and fights with the calm of one who has already seen the ending. The Court does not seek war. It simply never loses one."}
 ];
-ARMY_INFO[DWARF]={unit:'Crossbowman (6 gold, range 1–2) and Steam Tank (18 gold): 24 health, 8 attack, 3 defence. The Dwarves field no archers and no dragons.', bonus:'Master Builders: stone walls only siege can break, forts for 18 gold, 1 extra gold every turn, and warriors and ram riders who climb mountains.', cmd:'Thane Durgan Stonehand, Head of the Stonehold Clans', text:"Under the crags the Stonehold Clans have hammered, brewed and kept their grudges for longer than any crown has lasted. Thane Durgan Stonehand does not charge when he can build, and does not retreat from anything he has built. His clans walk the mountain paths no army can follow, and the iron beasts of their forges are never in a hurry. They do not need to be."};
+ARMY_INFO[DWARF]={unit:'Crossbowman (6 gold, range 1–2) and Steam Tank (20 gold): 24 health, 8 attack, 3 defence. The Dwarves field no archers and no dragons.', bonus:'Master Builders: stone walls only siege can break, forts for 18 gold, 1 extra gold every turn, and warriors and ram riders who climb mountains.', cmd:'Thane Durgan Stonehand, Head of the Stonehold Clans', text:"Under the crags the Stonehold Clans have hammered, brewed and kept their grudges for longer than any crown has lasted. Thane Durgan Stonehand does not charge when he can build, and does not retreat from anything he has built. His clans walk the mountain paths no army can follow, and the iron beasts of their forges are never in a hurry. They do not need to be."};
 let myArmy=0; try{ const a=+localStorage.getItem('raysRealm.myArmy'); if(isArmy(a)) myArmy=a; }catch(e){}   // the army you pick on the title screen for a game against the computer
 // corners facing corner `me`: the far corner is me^2 (0<->2, 1<->3), the other two are its neighbours
 const enemiesOf = (n,me) => ENEMY_SETS[n].map(t=>t^me);
@@ -668,8 +678,9 @@ const towerMark = k => { for(let i=0;i<TOWER_RECRUITS;i++) if(!towerUsed.has(tow
 const terrainDef = u => (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0);   // Emerald Court: +1 defence in forest
 const minesOf = t => MINES.filter(m=>!m.mana&&mineOwner.get(key(m.c,m.r))===t).length;
 const KEEP_INCOME = 2;
+const TITHE = 1;   // Church Tithe: extra gold from each keep the Order of the Cross holds
 const keepsOf = t => keepOwner.filter(o=>o===t).length;
-const income = t => FACTIONS[t].base + (MINE_INCOME+(t===2?1:0)+(hasTech(t,'mining')?1:0))*minesOf(t)*(omenIs('harvest')?2:1) + KEEP_INCOME*keepsOf(t);
+const income = t => FACTIONS[t].base + (MINE_INCOME+(t===2?1:0)+(hasTech(t,'mining')?1:0))*minesOf(t)*(omenIs('harvest')?2:1) + (KEEP_INCOME+(t===0?TITHE:0))*keepsOf(t);
 
 // ---- undo: one level, the last move/board/unload/recruit/tower (attacks and end of turn clear it)
 function takeSnap(label){
@@ -1001,7 +1012,7 @@ function mpGuestPick(hostArmy){
 // ---------------------------------------------------------------- random map
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const ROSTERS = {
-  0:['knight','knight','cavalry','archer','archer','catapult','scout'],
+  0:['paladin','knight','cavalry','archer','archer','catapult','scout'],
   1:['knight','knight','archer','wizard','hydra','scout'],
   2:['knight','knight','archer','cavalry','wizard','catapult','scout'],
   3:['knight','knight','archer','archer','cavalry','wizard','scout'],
@@ -1700,6 +1711,11 @@ function pathTo(info,c,r){
   while(k){ const e=info.get(k); p.unshift(e); k=e.prev; }
   return p;
 }
+function drawCoin(x,y,r){
+  const g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r); g.addColorStop(0,'#fff3b0'); g.addColorStop(0.5,'#f2c33d'); g.addColorStop(1,'#b8820f');
+  ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=Math.max(1,r*0.16); ctx.strokeStyle='#6e4a06'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x,y,r*0.62,0,7); ctx.strokeStyle='#ffe58a'; ctx.stroke();
+}
 function addText(x,y,text,color){ effects.push({x,y,text,color,t0:performance.now(),life:1200}); }
 
 async function strike(a,d,amount,counter){
@@ -2100,7 +2116,7 @@ async function aiWalls(t){
   updateAIVision(t);
   const keeps=KEEPS.filter((k,i)=>keepOwner[i]===t).map(([c,r])=>({c,r})); if(!keeps.length) return;
   const foes=units.filter(f=>f.team!==t&&aiCanSee(t,f.c,f.r)); if(!foes.length) return;
-  while(gold[t]>=WALL_COST+18+aiReserve(t) && [...walls.values()].filter(x=>x===t).length<4){
+  while(gold[t]>=WALL_COST+TYPES.steamtank.cost+aiReserve(t) && [...walls.values()].filter(x=>x===t).length<4){
     let best=null;
     for(const q of wallTiles(t)){
       const home=Math.min(...keeps.map(k=>hexDist(q,k))); if(home<3||home>4) continue;
@@ -2161,7 +2177,7 @@ async function aiRecruit(t){
     const big=['hydra','dragon','steamtank'].find(k=>opts.includes(k));
     if(big && Math.random()<0.6) pick=big;
     else {
-      const w={knight:3,archer:2,crossbow:2,archertower:1,scout:1,cavalry:2,wizard:2,catapult:1,ship:1,dragon:0,hydra:0,steamtank:0};
+      const w={knight:3,archer:2,crossbow:2,paladin:3,valkyrie:3,ranger:3,archertower:1,scout:1,cavalry:2,wizard:2,catapult:1,ship:1,dragon:0,hydra:0,steamtank:0};
       // walls in sight: bring up catapults
       if([...walls].some(([k,tm])=>tm!==t&&aiFog[t].explored.has(k))&&units.filter(u=>u.team===t&&u.key==='catapult').length<2) w.catapult=6;
       // near the supply cap every slot counts: lean toward the strongest units it can afford, skip scouts and ships
@@ -2355,7 +2371,8 @@ function unitNotes(u){
     if(u.key!=='paladin'&&units.some(x=>x.team===u.team&&x.key==='paladin'&&hexDist(x,u)<=1)) ink(`<b>+${PALADIN_HEAL} HP per turn</b> from the Paladin beside it.`,'#8a6a00');
     else if(u.key!=='paladin'&&units.some(x=>x.team===u.team&&x.key==='paladin')) ink(`Paladin aura: +${PALADIN_HEAL} HP/turn if within 1 hex of a Paladin.`,'#6b5a2a');
   }
-  if(u.key==='paladin') ink(`<b>Aura:</b> allies within 1 hex heal ${PALADIN_HEAL} HP at the start of each turn.`,'#8a6a00');
+  if(rallied(u)) ink(`<b>Rallied:</b> +${RALLY_ATK} attack beside a Paladin.`,'#8a6a00');
+  if(u.key==='paladin') ink(`<b>Aura:</b> allies within 1 hex heal ${PALADIN_HEAL} HP at the start of each turn, and attack with +${RALLY_ATK}.`,'#8a6a00');
   if(u.key==='frostgiant') ink(`<b>Frost Giant:</b> attacks anyone. Retreats to the mountains ${(u.melt||0)<=1?'at the end of this round':`in ${u.melt} rounds`}. Slay it for ${GIANT_BOUNTY} gold.`,'#2a6a9a');
   if(u.key==='hydra') ink('<b>Many heads:</b> 9 attack, and strikes targets up to 2 hexes away.','#6a3fa6');
   if(u.key==='valkyrie') ink('<b>Flies</b> over any terrain.','#2a5a8a');
@@ -2387,6 +2404,7 @@ function previewFor(t){
   const ctr=counterInfo(sel,t,dmg);
   return `<b>Attack:</b> ${dmg} damage${dmg>=t.hp?' — <b>lethal!</b>':''}${ctr?` · counter ${ctr}`:''}${chargeOf(sel,steps)?' · charge bonus':''}`;
 }
+const COIN = '<i class="coin" role="img" aria-label="gold"></i>';
 function setHTML(id,html){ const el=document.getElementById(id); if(el.dataset.html!==html){ el.dataset.html=html; el.innerHTML=html; } return el; }
 function tipHTML(k){
   if(k==='research') return `<div class="top"><img src="assets/tf_scriptorium.webp" alt="" style="width:60px;height:auto"><div><h4>Scriptorium</h4><div class="cost">Open the research panel</div></div></div><p style="margin:6px 0 0">Pick a discovery and pay for it up front. It lands at a random time and can be lost to a fire. See what you have learned.</p>`;
@@ -2413,9 +2431,12 @@ function hideTip(){ document.getElementById('tip').style.display='none'; }
 function refreshUI(){
   updateVision(); chatVisible(); { const gb=document.getElementById('givebtn'); if(gb) gb.style.display=(gameStarted&&!over)?'':'none'; }
   const p=document.getElementById('turn');
-  setHTML('turn',`<b>Turn ${turn}</b><span class="pill" style="background:${FACTIONS[side].color}">${side===ME?'Your move':FACTIONS[side].short+' moves'}</span><span title="Supply: units fielded / how many your keeps, mines and forts can feed">⚔ ${supplyUsed(ME)}/${supplyCap(ME)}</span><span>🪙 ${gold[ME]}</span><span title="Mana: spells and research">🔮 ${mana[ME]} <small>(+${manaIncome(ME)})</small></span>`);
+  setHTML('turn',`<b>Turn ${turn}</b><span class="pill" style="background:${FACTIONS[side].color}">${side===ME?'Your move':FACTIONS[side].short+' moves'}</span><div class="stats3">
+    <div class="stat" title="Gold in your treasury, and what you collect each turn"><span class="v">${COIN}${gold[ME]}</span><small>Gold +${income(ME)}</small></div>
+    <div class="stat" title="Mana: spells and research"><span class="v">🔮 ${mana[ME]}</span><small>Mana +${manaIncome(ME)}</small></div>
+    <div class="stat" title="Supply: units fielded / how many your keeps, mines and forts can feed"><span class="v">⚔ ${supplyUsed(ME)}/${supplyCap(ME)}</span><small>Army size</small></div></div>`);
   setHTML('factions',ARMY_IDS.map(i=>{ const f=FACTIONS[i]; return !activeArmies[i]?'':`<div class="frow ${side===i&&!over?'active':''} ${elim[i]?'out':''}"><span class="dot" style="background:${f.color}"></span><span>${f.name}</span>
-    <span class="n">⚔ ${i===ME?`${supplyUsed(ME)}/${supplyCap(ME)}`:'?'}</span><span class="n">⛏ ${i===ME?minesOf(ME):MINES.filter(m=>seenMine.get(key(m.c,m.r))===i).length}</span><span class="n">🏰 ${i===ME?keepOwner.filter(o=>o===ME).length:seenKeep.filter(o=>o===i).length}</span><span class="n">🪙 ${i===ME?`${gold[ME]} <small>(+${income(ME)})</small>`:'?'}</span></div>`; }).join(''));
+    <span class="n">⚔ ${i===ME?`${supplyUsed(ME)}/${supplyCap(ME)}`:'?'}</span><span class="n">⛏ ${i===ME?minesOf(ME):MINES.filter(m=>seenMine.get(key(m.c,m.r))===i).length}</span><span class="n">🏰 ${i===ME?keepOwner.filter(o=>o===ME).length:seenKeep.filter(o=>o===i).length}</span><span class="n">${COIN} ${i===ME?`${gold[ME]} <small>(+${income(ME)})</small>`:'?'}</span></div>`; }).join(''));
   const hu=hover&&unitAt(hover.c,hover.r), hvis=hu&&unitVisible(hu)?hu:null;
   const ins=inspected&&units.includes(inspected)&&unitVisible(inspected)?inspected:null, shown=sel||ins;
   const hp=hvis&&sel&&previewFor(hvis);   // hovering a target while a unit is selected still previews the attack
@@ -2424,9 +2445,9 @@ function refreshUI(){
     : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
     : '<div class="empty">Select one of your units, or hover anything for details.</div>');
   // shop
-  const shop=setHTML('shop',`<h3><span>${supplyLeft(ME)<=0?`<b style="color:#ffb070">Army at full supply (${supplyCap(ME)})</b>`:`Recruit at your keeps · ${Math.min(recruitsLeft(ME),supplyLeft(ME))} left this turn`}</span><span>🪙 ${gold[ME]}</span></h3><div class="grid">${shopFor(ME).map(k=>{
+  const shop=setHTML('shop',`<h3><span>${supplyLeft(ME)<=0?`<b style="color:#ffb070">Army at full supply (${supplyCap(ME)})</b>`:`Recruit at your keeps · ${Math.min(recruitsLeft(ME),supplyLeft(ME))} left this turn`}</span><span>${COIN} ${gold[ME]}</span></h3><div class="grid">${shopFor(ME).map(k=>{
     const T=typeOf(ME,k), ok=gold[ME]>=costOf(k)&&side===ME&&!busy&&!over&&spawnTiles(ME,k).length>0;
-    return `<div class="sw" data-k="${k}"><button class="sec ${recruitType===k?'on':''}" data-k="${k}" ${ok||recruitType===k?'':'disabled'}><span>${T.short}</span><span>${costOf(k)}🪙</span></button></div>`;}).join('')}<div class="sw" data-k="tower" style="grid-column:1/3"><button class="sec ${recruitType==='tower'?'on':''}" data-k="tower" ${(gold[ME]>=towerCost(ME)&&side===ME&&!busy&&!over&&towerTiles(ME).length)||recruitType==='tower'?'':'disabled'}><span>Fort (+${hasTech(ME,'masonry')?3:2} def, +${SUPPLY_PER_FORT} supply, 2 recruits)</span><span>${towerCost(ME)}🪙</span></button></div>${ME===DWARF?`<div class="sw" data-k="wall" style="grid-column:1/3"><button class="sec ${recruitType==='wall'?'on':''}" data-k="wall" ${(gold[ME]>=WALL_COST&&side===ME&&!busy&&!over&&wallTiles(ME).length)||recruitType==='wall'?'':'disabled'}><span>Stone Wall (${walls.size}/${WALL_MAX} standing · ${Math.max(0,WALL_PER_TURN-wallsBuilt)} left)</span><span>${WALL_COST}🪙</span></button></div>`:''}${scripEnabled()?(scripOf(ME)?`<div class="sw" data-k="research" style="grid-column:1/3"><button class="sec" data-k="research"><span>📜 Scriptorium${research[ME]?' · researching…':''}</span><span>${techs[ME].length} learned</span></button></div>`:`<div class="sw" data-k="scrip" style="grid-column:1/3"><button class="sec ${recruitType==='scrip'?'on':''}" data-k="scrip" ${(gold[ME]>=SCRIP_COST&&side===ME&&!busy&&!over&&scripTiles(ME).length)||recruitType==='scrip'?'':'disabled'}><span>Scriptorium (research)</span><span>${SCRIP_COST}🪙</span></button></div>`):''}</div>`);
+    return `<div class="sw" data-k="${k}"><button class="sec ${recruitType===k?'on':''}" data-k="${k}" ${ok||recruitType===k?'':'disabled'}><span>${T.short}</span><span>${costOf(k)}${COIN}</span></button></div>`;}).join('')}<div class="sw" data-k="tower" style="grid-column:1/3"><button class="sec ${recruitType==='tower'?'on':''}" data-k="tower" ${(gold[ME]>=towerCost(ME)&&side===ME&&!busy&&!over&&towerTiles(ME).length)||recruitType==='tower'?'':'disabled'}><span>Fort (+${hasTech(ME,'masonry')?3:2} def, +${SUPPLY_PER_FORT} supply, 2 recruits)</span><span>${towerCost(ME)}${COIN}</span></button></div>${ME===DWARF?`<div class="sw" data-k="wall" style="grid-column:1/3"><button class="sec ${recruitType==='wall'?'on':''}" data-k="wall" ${(gold[ME]>=WALL_COST&&side===ME&&!busy&&!over&&wallTiles(ME).length)||recruitType==='wall'?'':'disabled'}><span>Stone Wall (${walls.size}/${WALL_MAX} standing · ${Math.max(0,WALL_PER_TURN-wallsBuilt)} left)</span><span>${WALL_COST}${COIN}</span></button></div>`:''}${scripEnabled()?(scripOf(ME)?`<div class="sw" data-k="research" style="grid-column:1/3"><button class="sec" data-k="research"><span>📜 Scriptorium${research[ME]?' · researching…':''}</span><span>${techs[ME].length} learned</span></button></div>`:`<div class="sw" data-k="scrip" style="grid-column:1/3"><button class="sec ${recruitType==='scrip'?'on':''}" data-k="scrip" ${(gold[ME]>=SCRIP_COST&&side===ME&&!busy&&!over&&scripTiles(ME).length)||recruitType==='scrip'?'':'disabled'}><span>Scriptorium (research)</span><span>${SCRIP_COST}${COIN}</span></button></div>`):''}</div>`);
   shop.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='research') openScriptorium(); else chooseRecruit(b.dataset.k); });
   shop.querySelectorAll('.sw').forEach(w=>{ w.onmouseenter=()=>showTip(w); w.onmouseleave=hideTip; });
   const cp=sel&&sel.cargo.length&&side===ME&&!busy?sel:null;
@@ -2889,7 +2910,7 @@ function draw(){
     const t=(now-e.t0)/e.life; if(t<0) continue;
     if(e.bolt){ drawBolt(e,t,now); continue; }
     if(e.ring){ ctx.strokeStyle=e.color; ctx.globalAlpha=1-t; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(e.x,e.y,S*(0.2+0.8*t),0,7); ctx.stroke(); ctx.globalAlpha=1; }
-    else { ctx.globalAlpha=1-t*t; ctx.font=`bold ${Math.round(S*0.6)}px Cinzel,Georgia,serif`; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#000'; ctx.strokeText(e.text,e.x,e.y-t*S*0.9); ctx.fillStyle=e.color; ctx.fillText(e.text,e.x,e.y-t*S*0.9); ctx.globalAlpha=1; }
+    else { ctx.globalAlpha=1-t*t; ctx.font=`bold ${Math.round(S*0.6)}px Cinzel,Georgia,serif`; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#000'; const coin=e.text.endsWith('🪙'), txt=coin?e.text.replace('🪙',''):e.text, r=S*0.25, x=coin?e.x-r*1.2:e.x, y=e.y-t*S*0.9; ctx.strokeText(txt,x,y); ctx.fillStyle=e.color; ctx.fillText(txt,x,y); if(coin) drawCoin(x+ctx.measureText(txt).width/2+r*1.3,y-S*0.21,r); ctx.globalAlpha=1; }
   }
   if(spellFlash>0){ ctx.fillStyle=`rgba(200,225,255,${0.34*spellFlash})`; ctx.fillRect(0,0,w,h); spellFlash=Math.max(0,spellFlash-0.06); }
   drawWeather(w,h,now);
