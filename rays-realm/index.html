@@ -447,7 +447,9 @@ const FACTIONS = [
 ];
 const FACTION_INK = ['#2c5fa8','#6a3fa6','#a6661a','#2f8f4a','#6b6455','#a63d17'];   // readable on parchment
 const MINE_INCOME = 2;
-const MAP_SIZES={small:[19,15],normal:[25,19],large:[31,23]};
+const MAP_SIZES={small:[19,15],normal:[30,23],large:[37,28]};   // normal and large were enlarged by 20% (from 25x19 and 31x23)
+const LEGACY_SIZES={normal:[25,19],large:[31,23]};   // sizes used by games saved before the enlargement
+let mapDims=null;   // when set, generateMap uses these exact dimensions (restoring a save)
 let mapSize='normal';
 try{ const m=localStorage.getItem('raysRealm.mapSize'); if(MAP_SIZES[m]) mapSize=m; }catch(e){}
 let COLS = 25, ROWS = 19, MAP = [], KEEPS = [], START = [], mapSeed = 0, groundReach = new Set();
@@ -712,7 +714,7 @@ function packUnit(u){
 const canSave = () => gameStarted && !MP && !over && side===ME && !busy && MAP.length>0;
 const myFog = () => ({explored:[...explored], seenMine:[...seenMine], seenKeep:[...seenKeep], seenTower:[...seenTower], seenScrip:[...seenScrip], seenWall:[...seenWall], barbSeen:[...barbSeen]});
 function packState(){
-  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, turn, side, uid, gold, mana, recruitsUsed, elim, keepOwner, seenKeep,
+  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, recruitsUsed, elim, keepOwner, seenKeep,
     mineOwner:[...mineOwner], walls:[...walls], seenWall:[...seenWall], wallsBuilt, towers:[...towers], scrip:[...scrip], seenScrip:[...seenScrip], techs, research, towerUsed:[...towerUsed], explored:[...explored], seenMine:[...seenMine], seenTower:[...seenTower],
     barbSeen:[...barbSeen], omenNow, omenNext, omenLast, armies:activeArmies, lastPay,
     aiFog:aiFog.map(F=>F&&{explored:[...F.explored], seenMine:[...F.seenMine], seenKeep:F.seenKeep}),
@@ -731,7 +733,8 @@ function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 // rebuild the whole game from a packed state (a save, or a turn sent by the other player online)
 function restoreState(d){
   undoSnap=null; enemyCount=ENEMY_SETS[d.enemyCount]?d.enemyCount:3; activeArmies=perArmy(false); if(Array.isArray(d.armies)) activeArmies=padArmy(d.armies.slice(0,TEAMS),false); else for(const t of [ME,...enemiesOf(enemyCount,ME<4?ME:0)]) activeArmies[t]=true;
-  { const ms=MAP_SIZES[d.mapSize]?d.mapSize:'normal'; if(d.mapSeed!==mapSeed||ms!==mapSize||!MAP.length){ mapSeed=d.mapSeed; mapSize=ms; generateMap(mapSeed); resize(); } }
+  { const ms=MAP_SIZES[d.mapSize]?d.mapSize:'normal', dims=(d.cols&&d.rows)?[d.cols,d.rows]:(LEGACY_SIZES[ms]||MAP_SIZES[ms]);
+    if(d.mapSeed!==mapSeed||ms!==mapSize||!MAP.length||dims[0]!==COLS||dims[1]!==ROWS){ mapSeed=d.mapSeed; mapSize=ms; mapDims=dims; generateMap(mapSeed); mapDims=null; resize(); } }
   const unpack=(o,ship)=>{ const T=TYPES[o.key]; if(!T) return null;
     const u={...o, type:typeOf(o.team,o.key), anim:null, off:{x:0,y:0}, alpha:1, aboard:ship||null, cargo:[]};
     u.cargo=(o.cargo||[]).map(c=>unpack(c,u)).filter(Boolean); return u; };
@@ -1021,7 +1024,7 @@ const ROSTERS = {
 // Four armies start in the four corners; a river cross and lake split the map, every army gets a pond for ships,
 // the same number of home mines, and shared mines sit on the borders and centre. Fords are carved so nothing is cut off.
 function generateMap(seed){
-  [COLS,ROWS]=MAP_SIZES[mapSize]||MAP_SIZES.normal;
+  [COLS,ROWS]=mapDims||MAP_SIZES[mapSize]||MAP_SIZES.normal;
   const rnd=mulberry32(seed), ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)), pick=arr=>arr[Math.floor(rnd()*arr.length)];
   const g=Array.from({length:ROWS},()=>Array(COLS).fill('.'));
   const ok=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS, put=(c,r,ch)=>{ if(ok(c,r)) g[r][c]=ch; }, at=(c,r)=>g[r][c];
