@@ -1846,7 +1846,7 @@ async function strike(a,d,amount,counter){
   d.hp=Math.max(0,d.hp-amount); sfx('hit');
   effects.push({ring:true,x:D.x,y:D.y-S*0.3,t0:performance.now(),life:350,color:FACTIONS[a.team].color});
   { const heavy=kind==='stone'||a.type.big||amount>=8;
-    FX.flash.set(d,performance.now()); fxShake(heavy?7:3.5);
+    FX.flash.set(d,performance.now()); if(d.hp>0) fxShake(heavy?7:3.5);   // no shake on a killing blow
     fxBurst(D.x,D.y-S*0.35,{arrow:'splinter',stone:'dust',fire:'ember',magic:'arcane'}[kind]||'spark',FACTIONS[a.team].color);
     effects.push({x:D.x,y:D.y-S*1.2,text:'-'+amount,color:'#ff5a4d',t0:performance.now(),life:1200,pop:heavy?1.45:1.2}); }
   log(`${a.name} ${counter?'counters':'hits'} ${d.name} for ${amount}.`,'t'+a.team);
@@ -1855,7 +1855,7 @@ async function strike(a,d,amount,counter){
   await shake; d.off={x:0,y:0}; a.off={x:0,y:0};
   if(d.hp<=0){
     log(`${d.name} is destroyed!${d.cargo.length?' Its passengers are lost!':''}`,'sys'); sfx('die');
-    fxShake(9); if(!FX.reduced) FX.punch={x:D.x,y:D.y-S*0.3,t0:performance.now(),life:1100};
+    if(!FX.reduced) FX.punch={x:D.x,y:D.y-S*0.3,t0:performance.now(),life:1100};
     fxBurst(D.x,D.y-S*0.4,'death',FACTIONS[d.team].color);
     effects.push({ring:true,x:D.x,y:D.y-S*0.3,t0:performance.now(),life:800,color:'#ffffff'},{ring:true,x:D.x,y:D.y-S*0.3,t0:performance.now()+120,life:900,color:FACTIONS[d.team].color});
     if(giantBounty(a,d)) addText(D.x,D.y-S*1.6,`+${GIANT_BOUNTY}🪙`,FACTIONS[a.team].color);
