@@ -266,7 +266,7 @@
     <div id="cargo"></div>
     <div id="spells"></div>
     <div id="hint"></div>
-    <div class="btns"><button id="wait" class="sec">Wait</button><button id="undo" class="sec" title="Undo your last move (U)">Undo</button><button id="end">End Turn</button><button id="save" class="sec" title="Save your game (S)" style="flex:none">Save</button><button id="mute" class="sec" title="Sound on/off" style="flex:none">♪</button></div>
+    <div class="btns"><button id="wait" class="sec">Wait</button><button id="undo" class="sec" title="Undo your last move (U)">Undo</button><button id="end">End Turn</button><button id="save" class="sec" title="Save your game (S)" style="flex:none">Save</button><button id="mute" class="sec" title="Sound on/off" style="flex:none">♪</button></div><div class="btns" id="disbandrow" style="display:none;margin-top:6px"><button id="disband" class="sec" title="Release the selected unit from your army for good (Undo brings it back this turn)">Disband selected unit</button></div>
     <ul id="log"></ul>
   </aside>
 </div>
@@ -316,8 +316,9 @@
     <li><b>Mercenaries</b> cost 3 gold and match a Foot Soldier. They are hired on the spot: place one on any hex you can see, not just near a keep. A contract lasts 5 rounds (a badge shows the rounds left), or until he is killed. Three at a time at most. They don't use up your keep recruits or count towards your supply.</li>
     <li><b>Ships</b> are unarmed transports that carry 2 land units. Walk a unit onto a ship to board, sail up to 4 hexes, then select the ship and press Unload to land passengers on any adjacent shore, all in the same turn. Boarding uses up the unit's walking, and landing ends its turn (no attack after landing). <b>Unload all</b> lands everyone at once, each on a free shore hex. Archers, Crossbowmen and Rangers can <b>fire from the deck</b> (a unit that has fired stays aboard until next turn), and when a ship is attacked and stays afloat, every one of them shoots back, however close or far the attacker is. Steam Tanks are too heavy to board.</li>
     <li>Forests: +1 defence, cost 2 to enter (free for the Emerald Court). Hills: +1 defence and +1 sight for a foot unit standing on them (flyers get neither). Crags and river block foot soldiers; cross at the fords. Dwarf warriors and ram riders can climb crags (+2 defence), one crag hex per turn.</li>
-    <li><b>Forts:</b> pay 25 gold to build one on any grass hex near your units. It gives +2 defence to your unit standing there, +2 supply, and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
-    <li><b>Scriptorium (long games):</b> raise one on any open hex you can see (30 gold) to research technologies: armour, whetstones, dirigibles and a secret of your own army. Each discovery is paid for up front and lands at a random time, and a fire can destroy the work. If an enemy ends a move on your Scriptorium it is captured: you lose your newest discovery and the capturer learns one.</li>
+    <li><b>Forts:</b> pay 25 gold to build one on any grass hex near your units. It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
+    <li><b>Disband:</b> select one of your units and press Disband (press again to confirm) to release it from your army and free its supply slot. Undo brings it back the same turn.</li>
+    <li><b>Scriptorium (Normal and Long Game maps):</b> raise one on any open hex you can see (30 gold) to research technologies: armour, whetstones, dirigibles and a secret of your own army. Each discovery is paid for up front and lands at a random time, and a fire can destroy the work. If an enemy ends a move on your Scriptorium it is captured: you lose your newest discovery and the capturer learns one.</li>
     <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 2 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy, and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
     <li><b>Fog of war:</b> every army, yours and theirs, sees only 3 hexes around its units, keeps and forts (scouts and archer towers see 4). Explored ground stays revealed, but enemies in the dark are hidden.</li>
     <li><b>Healing:</b> wounded units that stay out of battle recover 5% of their health each turn, or 10% if they end within 2 hexes of a keep or fort you hold.</li>
@@ -522,7 +523,7 @@ const TEAM_TYPES = { 5:{
 }};
 const typeOf = (team,k) => (TEAM_TYPES[team]&&TEAM_TYPES[team][k])||TYPES[k];
 const PALADIN_HEAL = 3, SPOILS = 2;
-// ---- Scriptorium & research (long games only). Each army researches shared techs plus one of its own; discoveries are a gamble.
+// ---- Scriptorium & research (Normal and Long Game maps). Each army researches shared techs plus one of its own; discoveries are a gamble.
 const SCRIP_COST = 30, MISHAP = 0.10;
 const TECHS = {
   plate:   {name:'Plate Armour',      cost:12, desc:'+1 defence for all foot units.'},
@@ -559,7 +560,7 @@ let spellMode=null, spellFlash=0;
 let techs=perArmy(()=>[]), research=perArmy(null), scrip=new Map(), seenScrip=new Map();   // researched ids (oldest first); {id,fails} under way; Scriptorium tiles
 const hasTech = (t,id) => isArmy(t) && techs[t].includes(id);
 const scripOf = t => [...scrip].find(([k,tm])=>tm===t);
-const scripEnabled = () => mapSize==='large';
+const scripEnabled = () => mapSize!=='small';   // Normal and Long Game maps (not the Fast Game)
 const techChance = t => research[t] ? Math.min(0.9,0.30+0.10*research[t].fails) : 0;
 const techAllowed = (t,id) => { const T=TECHS[id]; return T && (T.army==null||T.army===t); };
 const DWARF_FORT = 18;   // Master Builders
@@ -947,6 +948,7 @@ async function mpReceive(d){
         else if(e.k==='strike'){ const a=byId(e.a), t=byId(e.d); if(!a||!t) continue; if(a.aboard){ a.c=a.aboard.c; a.r=a.aboard.r; } await strike(a,t,e.amt,e.ctr); }
         else if(e.k==='board'){ const u=byId(e.id), sh=byId(e.ship); if(u&&sh&&!u.aboard){ units=units.filter(x=>x!==u); u.aboard=sh; u.c=sh.c; u.r=sh.r; sh.cargo.push(u); } }
         else if(e.k==='unload'){ const sh=byId(e.ship), u=sh&&sh.cargo.find(x=>x.id===e.id); if(u){ sh.cargo=sh.cargo.filter(x=>x!==u); u.aboard=null; u.c=sh.c; u.r=sh.r; units.push(u); } }
+        else if(e.k==='disband'){ const u=byId(e.id); if(u){ units=units.filter(x=>x!==u); sfx('die'); } }
         else if(e.k==='wall'){ const a=byId(e.a); if(a) await wallFx(a,e.c,e.r); }
         else if(e.k==='spell'){ const w=byId(e.w), list=(e.t||[]).map(byId).filter(Boolean); if(w&&list.length) await spellFx(e.s,w,list,false); }
         else if(e.k==='spawn'){ if(e.u&&TYPES[e.u.key]&&!mpAll().some(u=>u.id===e.u.id)) units.push({...e.u,type:typeOf(e.u.team,e.u.key),anim:null,off:{x:0,y:0},alpha:1,aboard:null,cargo:[]}); }
@@ -2031,6 +2033,20 @@ function select(u){
   if(moveInfo&&u.type.cls==='ground'&&u.type.mv>0&&!u.type.heavy) boardShips=units.filter(s=>s.team===u.team&&s.type.cap&&s.cargo.length<capOf(s)&&boardSpot(u,s));
   refreshUI();
 }
+let disbandArm=null, disbandTimer=0;
+async function disbandUnit(u){
+  if(!u||u.team!==ME||busy||over||side!==ME||!units.includes(u)) return;
+  disbandArm=null; clearTimeout(disbandTimer);
+  undoSnap=takeSnap('disband'); mpRec({k:'disband',id:u.id});
+  busy=true; clearSel(); recruitType=null; spawnSet=[];
+  const lost=u.cargo.length, p=upos(u);
+  log(`${u.name} is disbanded.${lost?' Its passengers are lost!':''}`,'sys'); sfx('die');
+  const ghost={...u,id:-1,cargo:[],off:{x:0,y:0},alpha:1}; units=units.filter(x=>x!==u); units.push(ghost);   // the real unit stays safe for Undo; a ghost fades out
+  fxBurst(p.x,p.y-S*0.35,'dust',FACTIONS[ME].color);
+  await tween(450,t=>{ ghost.alpha=1-t; ghost.off={x:0,y:t*S*0.25}; });
+  units=units.filter(x=>x!==ghost);
+  busy=false; checkEnd(); refreshUI();
+}
 function finishUnit(u){ u.done=true; if(sel===u) clearSel(); refreshUI(); maybeAutoEnd(); }
 function chooseRecruit(type){
   if(busy||side!==ME||over) return;
@@ -2302,6 +2318,7 @@ async function aiRecruit(t){
 
 async function aiTeamTurn(t){
   side=t; busy=true; clearSel(); startTeamTurn(t); updateAIVision(t); refreshUI(); banner(FACTIONS[t].name); await sleep(900);   // no turn chime: you cannot see what they do
+  await fortVolleys(t); if(over){ busy=false; return; }
   const roster=[...alive(t)];
   if(turn>1) for(const u of roster){
     if(over) break;
@@ -2314,6 +2331,21 @@ async function aiTeamTurn(t){
   if(!over) await aiRecruit(t);
   checkEnd();
 }
+// Forts loose a volley of arrows at the start of their owner's turn: the weakest enemy within 4 hexes takes a hit
+async function fortVolleys(t){
+  if(MP||over||!towers.size) return;
+  for(const [k,tm] of [...towers]){ if(tm!==t||over) continue;
+    const [c,r]=k.split(',').map(Number), shooter=makeUnit('archertower',t,c,r); uid--;
+    shooter.name=t===ME?'Your fort':FACTIONS[t].short+' fort'; shooter.type={...shooter.type,atk:FORT_ATK,rng:[1,FORT_RANGE]};
+    const foes=units.filter(u=>u.team!==t&&!u.aboard&&hexDist(u,{c,r})<=FORT_RANGE&&(t!==ME||isVis(u.c,u.r)));
+    if(!foes.length) continue;
+    const lethal=u=>calcDmg(shooter,u,false)>=u.hp?1:0;
+    foes.sort((a,b)=>lethal(b)-lethal(a)||a.hp-b.hp||hexDist(a,{c,r})-hexDist(b,{c,r}));
+    const d=foes[0]; await strike(shooter,d,calcDmg(shooter,d,false),false);
+    checkEnd();
+  }
+}
+const FORT_ATK=5, FORT_RANGE=4;   // the same as an Archer Tower
 async function endTurn(){
   if(busy||side!==ME||over) return;
   undoSnap=null;
@@ -2326,7 +2358,8 @@ async function endTurn(){
   }
   if(!over) await barbTurn();
   if(over){ busy=false; refreshUI(); return; }
-  turn++; side=ME; advanceOmen(); startTeamTurn(ME); busy=false; refreshUI(); banner('Your Turn'); sfx('turn');
+  turn++; side=ME; advanceOmen(); startTeamTurn(ME); await fortVolleys(ME); if(over){ busy=false; refreshUI(); return; }
+  busy=false; refreshUI(); banner('Your Turn'); sfx('turn');
   log(`— Turn ${turn} —`,'sys');
   saveGame(true);   // autosave at the start of every one of your turns
 }
@@ -2551,7 +2584,7 @@ function refreshUI(){
   const hp=hvis&&sel&&previewFor(hvis);   // hovering a target while a unit is selected still previews the attack
   setHTML('card', shown ? cardHTML(shown,hp?`<b>${hvis.name}:</b> ${hp}`:'')
     : hover&&!explored.has(key(hover.c,hover.r)) ? '<div class="empty"><b>Unexplored</b><br>Send units this way to reveal the map.</div>'
-    : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
+    : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; fires arrows at enemies within 4 hexes at the start of its owner's turn; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
     : '<div class="empty">Select one of your units, or hover anything for details.</div>');
   // shop
   const shop=setHTML('shop',`<h3><span>${supplyLeft(ME)<=0?`<b style="color:#ffb070">Army at full supply (${supplyCap(ME)})</b>`:`Recruit at your keeps · ${Math.min(recruitsLeft(ME),supplyLeft(ME))} left this turn`}</span><span>${COIN} ${gold[ME]}</span></h3><div class="grid">${shopFor(ME).map(k=>{
@@ -2586,6 +2619,8 @@ function refreshUI(){
   document.getElementById('hint').textContent=h;
   document.getElementById('undo').disabled=!(undoSnap&&side===ME&&!busy&&!over);
   document.getElementById('wait').disabled=!(sel&&side===ME&&!busy);
+  { const db=document.getElementById('disband'), can=!!(sel&&sel.team===ME&&side===ME&&!busy&&!over&&!sel.aboard); db.disabled=!can; if(!can||disbandArm!==sel) disbandArm=null;
+    db.textContent=disbandArm?'Press again to disband':'Disband selected unit'; db.style.background=disbandArm?'#8d2a1f':''; document.getElementById('disbandrow').style.display=(sel&&sel.team===ME&&side===ME&&!over&&!sel.aboard)?'':'none'; }
   const end=document.getElementById('end'); end.disabled=side!==ME||busy||over;
   document.getElementById('save').disabled=!canSave();
   end.classList.toggle('pulse',side===ME&&!busy&&!over&&alive(ME).length>0&&alive(ME).every(u=>!actionable(u)));
@@ -3151,6 +3186,9 @@ window.addEventListener('DOMContentLoaded',async()=>{
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') saveGame(true); });
   document.getElementById('undo').onclick=undoLast;
   document.getElementById('wait').onclick=()=>{ if(sel&&!busy) finishUnit(sel); };
+  document.getElementById('disband').onclick=()=>{ if(!sel||sel.team!==ME||busy||over) return;
+    if(disbandArm===sel){ disbandUnit(sel); return; }
+    disbandArm=sel; clearTimeout(disbandTimer); disbandTimer=setTimeout(()=>{ disbandArm=null; refreshUI(); },4000); refreshUI(); };
   document.getElementById('end').onclick=endTurn;
   document.getElementById('mute').onclick=e=>{ muted=!muted; e.target.style.opacity=muted?.45:1; e.target.textContent=muted?'✕':'♪'; if(muted){ music.pause(); ambient.pause(); } else { if(musicWanted) playMusic(false); if(ambientWanted){ ambient.volume=AMB_VOL; ambient.play().catch(()=>{}); } } };
 });
