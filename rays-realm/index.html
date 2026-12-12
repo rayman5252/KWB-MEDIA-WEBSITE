@@ -316,7 +316,7 @@
     <li><b>Mercenaries</b> cost 3 gold and match a Foot Soldier. They are hired on the spot: place one on any hex you can see, not just near a keep. A contract lasts 5 rounds (a badge shows the rounds left), or until he is killed. Three at a time at most. They don't use up your keep recruits or count towards your supply.</li>
     <li><b>Ships</b> are unarmed transports that carry 2 land units. Walk a unit onto a ship to board, sail up to 4 hexes, then select the ship and press Unload to land passengers on any adjacent shore, all in the same turn. Boarding uses up the unit's walking, and landing ends its turn (no attack after landing). <b>Unload all</b> lands everyone at once, each on a free shore hex. Archers, Crossbowmen and Rangers can <b>fire from the deck</b> (a unit that has fired stays aboard until next turn), and when a ship is attacked and stays afloat, every one of them shoots back, however close or far the attacker is. Steam Tanks are too heavy to board.</li>
     <li>Forests: +1 defence, cost 2 to enter (free for the Emerald Court). Hills: +1 defence and +1 sight for a foot unit standing on them (flyers get neither). Crags and river block foot soldiers; cross at the fords. Dwarf warriors and ram riders can climb crags (+2 defence), one crag hex per turn.</li>
-    <li><b>Forts:</b> pay 25 gold to build one on any grass hex near your units. It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
+    <li><b>Forts:</b> pay 25 gold to build one on any grass or hill hex near your units (on a hill the hill's +1 defence and +1 sight stack with the fort's). It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
     <li><b>Disband:</b> select one of your units and press Disband (press again to confirm) to release it from your army and free its supply slot. Undo brings it back the same turn.</li>
     <li><b>Scriptorium (Normal and Long Game maps):</b> raise one on any open hex you can see (30 gold) to research technologies: armour, whetstones, dirigibles and a secret of your own army. Each discovery is paid for up front and lands at a random time, and a fire can destroy the work. If an enemy ends a move on your Scriptorium it is captured: you lose your newest discovery and the capturer learns one.</li>
     <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 2 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy, and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
@@ -474,7 +474,7 @@ const TYPES = {
   archer:  {name:'Archer', short:'Archer', cost:5, hp:7, atk:5, def:0, mv:2, rng:[2,3], cls:'ground', shooter:true,
             desc:'Shoots 2–3 hexes. Cannot fire at adjacent foes, so keep it behind the line. Can shoot from aboard a ship.'},
   archertower:{name:'Archer Tower', short:'Archer Tower', cost:10, hp:16, atk:5, def:0, mv:0, rng:[1,4], cls:'ground', vision:4,
-            desc:'A garrisoned tower that cannot move. Fires like an Archer with 16 hit points and +1 range, and can hit adjacent targets too (range 1–4). Sees 4 hexes. Can be built on grass only, next to any of your units, even far from home.'},
+            desc:'A garrisoned tower that cannot move. Fires like an Archer with 16 hit points and +1 range, and can hit adjacent targets too (range 1–4). Sees 4 hexes. Can be built on grass or hills (hills add their +1 defence and +1 sight), next to any of your units, even far from home.'},
   barbtower:{name:'Barbarian Tower', short:'Barbarian Tower', cost:0, hp:16, atk:5, def:0, mv:0, rng:[1,4], cls:'ground', vision:4, barb:true,
             desc:'A skull-banner watchtower where barbarians gather. Fires like an Archer Tower (range 1–4). Destroy it to stop the barbarians and claim a 10 gold bounty.'},
   barbarcher:{name:'Barbarian Archer', short:'Barbarian Archer', cost:0, hp:7, atk:5, def:0, mv:2, rng:[2,3], cls:'ground', barb:true,
@@ -519,7 +519,7 @@ const TEAM_TYPES = { 5:{
   scout:retitle('scout','Ram Scout','Ram Scout'),
   wizard:retitle('wizard','Runesmith','Runesmith','Rune-fire ignores armour and terrain. Range 1–3. Fragile. Spends mana on Heal, Flash and Chain Lightning instead of attacking, and mends 2 health a turn beside a mana crystal mine.'),
   merc:{...retitle('merc','Dwarf Mercenary','Mercenary',TYPES.merc.desc.replace('with Foot Soldier stats','with 14 health')), hp:14},
-  archertower:retitle('archertower','Crossbow Tower','Crossbow Tower','A manned stone tower that cannot move. 16 hit points, fires 1–4 hexes and sees 4. Can be built on grass only, next to any of your units, even far from home.')
+  archertower:retitle('archertower','Crossbow Tower','Crossbow Tower','A manned stone tower that cannot move. 16 hit points, fires 1–4 hexes and sees 4. Can be built on grass or hills (hills add their +1 defence and +1 sight), next to any of your units, even far from home.')
 }};
 const typeOf = (team,k) => (TEAM_TYPES[team]&&TEAM_TYPES[team][k])||TYPES[k];
 const PALADIN_HEAL = 3, SPOILS = 2;
@@ -1392,7 +1392,7 @@ function spawnTiles(team,type){
   const myTowers=[...towers].filter(([k,tm])=>tm===team&&!towerSpent(k)).map(([k])=>({k,c:+k.split(',')[0],r:+k.split(',')[1]}));
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     if(unitAt(c,r)||walls.has(key(c,r))||tileCost(T.cls,c,r)==null) continue;
-    if(type==='archertower'&&tileCh(c,r)!=='.') continue;   // towers are built on open grass only (no forest, crags, mines, keeps or water)
+    if(type==='archertower'&&tileCh(c,r)!=='.'&&tileCh(c,r)!=='h') continue;   // towers go up on open grass or hills only (no forest, crags, mines, keeps or water)
     let tw=null;
     const quotaOK=recruitsUsed[team]<recruitQuota(team);
     const nearKeep=owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=maxD);
@@ -1408,7 +1408,7 @@ function spawnTiles(team,type){
 function towerTiles(team){
   const out=[], mine=units.filter(u=>u.team===team), owned=KEEPS.filter((k,i)=>keepOwner[i]===team);
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    if(tileCh(c,r)!=='.'||towers.has(key(c,r))||walls.has(key(c,r))) continue;
+    if((tileCh(c,r)!=='.'&&tileCh(c,r)!=='h')||towers.has(key(c,r))||walls.has(key(c,r))) continue;   // grass or hills
     const occ=unitAt(c,r); if(occ&&occ.team!==team) continue;
     if(mine.some(u=>hexDist(u,{c,r})<=2)||owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=2)) out.push({c,r});
   }
@@ -2552,7 +2552,7 @@ function tipHTML(k){
   if(k==='research') return `<div class="top"><img src="assets/tf_scriptorium.webp" alt="" style="width:60px;height:auto"><div><h4>Scriptorium</h4><div class="cost">Open the research panel</div></div></div><p style="margin:6px 0 0">Pick a discovery and pay for it up front. It lands at a random time and can be lost to a fire. See what you have learned.</p>`;
   if(k==='scrip') return `<div class="top"><img src="assets/tf_scriptorium.webp" alt="" style="width:60px;height:auto"><div><h4>Scriptorium</h4><div class="cost">${SCRIP_COST} gold · one per army</div></div></div><p style="margin:6px 0 0">Build it on any open hex you can see. It lets you <b>research technologies</b> (armour, dirigibles, army secrets...). A gamble: each discovery lands at a random time. <b>Guard it:</b> an enemy who ends a move on it captures it, costs the owner their newest tech, and you learn one.</p>`;
   if(k==='tower') return `<div class="top"><img src="assets/f${ME}_fort.webp" alt="" style="width:60px;height:auto"><div><h4>Fort</h4><div class="cost">${towerCost(ME)} gold</div></div></div>
-    <p style="margin:6px 0 0">Build it on a grass hex near your units. <b>+2 defence</b> to your unit standing there, <b>+${SUPPLY_PER_FORT} supply</b> (army size), and it recruits <b>2 units per turn</b> on adjacent hexes (ships too, if water is adjacent). Collapses if that unit is slain; enemies can raze it.</p>`;
+    <p style="margin:6px 0 0">Build it on a grass or hill hex near your units (hills add +1 defence on top). <b>+2 defence</b> to your unit standing there, <b>+${SUPPLY_PER_FORT} supply</b> (army size), and it recruits <b>2 units per turn</b> on adjacent hexes (ships too, if water is adjacent). Collapses if that unit is slain; enemies can raze it.</p>`;
   if(k==='wall') return `<div class="top"><div><h4>Stone Wall</h4><div class="cost">${WALL_COST} gold · ${WALL_PER_TURN} a turn · ${WALL_MAX} standing</div></div></div><p style="margin:6px 0 0">Build it on meadow or hills within 2 hexes of your units or keep (never beside an enemy or within ${WALL_KEEP_GAP} hexes of a keep you don't hold). Enemy ground units cannot pass; flyers go over but cannot land. Your Dwarves walk through. <b>Only a Catapult, Dragon or Hydra</b> can knock it down, in one hit.</p>`;
   const T=typeOf(ME,k), rng=T.rng[0]===T.rng[1]?T.rng[0]:T.rng[0]+'–'+T.rng[1];
   const why = gold[ME]<costOf(k) ? `Need ${costOf(k)-gold[ME]} more gold.` : !spawnTiles(ME,k).length ? (k==='archertower'?'No open space next to your units.':T.cls==='water'?'No open water near your keeps or forts.':'No open space near your keeps or forts.') : '';
@@ -2604,8 +2604,8 @@ function refreshUI(){
   else if(side!==ME) h=`${FACTIONS[side].name} is moving…`;
   else if(recruitType==='scrip') h='Click any open meadow or hill hex you can see to raise your Scriptorium. Guard it: an enemy who ends a move on it captures it.';
   else if(recruitType==='wall') h='Click a green hex to raise a stone wall. Enemy ground units cannot pass it; your Dwarves can.';
-  else if(recruitType==='tower') h=`Click a green grass hex to build a fort: +2 defence for your unit there, +${SUPPLY_PER_FORT} supply, and two recruits per turn on adjacent hexes. It collapses if that unit dies; enemies can raze it.`;
-  else if(recruitType==='archertower') h='Click a green grass hex next to any of your units (or near a keep or fort) to build an Archer Tower. Grass only. It rests until next turn.';
+  else if(recruitType==='tower') h=`Click a green grass or hill hex to build a fort: +2 defence for your unit there, +${SUPPLY_PER_FORT} supply, and two recruits per turn on adjacent hexes. It collapses if that unit dies; enemies can raze it.`;
+  else if(recruitType==='archertower') h='Click a green grass or hill hex next to any of your units (or near a keep or fort) to build an Archer Tower. Grass or hills only. It rests until next turn.';
   else if(recruitType==='merc') h='Click any green hex you can see to hire a Mercenary there. He rests until next turn and serves for 5 rounds (3 at most).';
   else if(recruitType) h=`Click a green hex near a keep (or next to an unused fort) to place a ${typeOf(ME,recruitType).short}. Recruits rest until next turn.`;
   else if(spellMode) h=`${SPELLS[spellMode].name}: click a ringed target within ${SPELL_RANGE} hexes (${SPELLS[spellMode].cost} mana). ${SPELLS[spellMode].desc}`;
