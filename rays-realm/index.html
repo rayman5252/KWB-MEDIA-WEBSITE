@@ -317,7 +317,7 @@
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
   <details><summary>How to play</summary><ul>
     <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin (one leads the army from the start); units next to a Paladin heal 3 health each turn and attack with +1; each keep the Order holds pays 1 extra gold. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
-    <li><b>Dig in:</b> a foot or mounted unit that stands still for a whole turn digs in: +1 defence each turn, up to +3 (watch the earthworks and the little shields by its health bar). Moving loses it.</li>
+    <li><b>Dig in:</b> a foot or mounted unit that has not moved or attacked yet this turn can take the <b>Dig In</b> order (under its card) instead of acting: +1 defence. Dig in again on a later turn for +2, the most. Watch the earthworks and the little shields by its health bar. Moving loses it all.</li>
     <li><b>Palisades (every army but the Dwarves):</b> 8 gold, up to 5 standing. A wooden stockade that fills a hex on meadow, hills or forest within 2 hexes of your units, keep or fort, never beside an enemy. It blocks every ground unit, yours too; flyers go over but cannot land. Any unit can hack at it (12 health); fire and siege (Wizards, Dragons, the Hydra, Catapults) do double.</li>
     <li><b>Traps:</b> 4 gold, 3 out at a time, placed like palisades. Hidden from the enemy, and your own troops never set them off. A <b>Snare</b> holds the first enemy to walk onto it: it cannot move for 2 turns (Steam Tank and Hydra: 1) but can still fight. A <b>Spike Pit</b> deals 5 damage and stops it there (the Dwarves set <b>Rockfalls</b>: 7). Either can kill. Flyers only spring a trap if they land on it. Scouts spot enemy traps in their sight, and then everyone can see them. A Wizard beside your trap can enchant it for 3 mana: +3 damage, or one more turn held.</li>
     <li><b>Moving your works:</b> a unit beside one of your walls, palisades or traps can spend its turn tearing it down or picking it up (never while an enemy stands next to it). You get half the cost back, and the slot frees up next turn, so you can rebuild where the fighting has moved.</li>
@@ -376,7 +376,7 @@ const tilesReady = Promise.all(Object.entries(TILEFILE).map(([ch,n]) => new Prom
 // 3D forts and home keeps, one of each per army (f0_fort … f3_keep). Abandoned or unseen keeps keep the painted tile.
 const STRUCT_IMG = {}, STRUCT_DIM = {};
 for(const t of ARMY_IDS) for(const n of ['fort','keep']){ const i=new Image(); i.src='assets/f'+t+'_'+n+'.webp'; STRUCT_IMG['f'+t+'_'+n]=i; }
-for(const n of ['pali','pali_damaged','trap_snare','trap_spike','trap_rockfall']){ const i=new Image(); i.src='assets/'+n+'.webp'; STRUCT_IMG[n]=i; }   // palisade and trap art (any army; the owner's colour is drawn on top)
+for(const n of ['pali','pali_damaged','trap_snare','trap_spike','trap_rockfall','dig1','dig2']){ const i=new Image(); i.src='assets/'+n+'.webp'; STRUCT_IMG[n]=i; }   // palisade and trap art (any army; the owner's colour is drawn on top)
 const STRUCT_W = {fort:1.9, keep:2.0}, STRUCT_DROP = 0.66;   // sprite width in hex radii, and how far below the hex centre its base sits
 function structDim(k){   // darkened copy for forts/keeps you have seen but can't currently see (canvas filters aren't reliable in every browser)
   if(STRUCT_DIM[k]) return STRUCT_DIM[k];
@@ -793,7 +793,7 @@ let towers = new Map(), towerUsed = new Set();
 const WALL_COST = 5, WALL_PER_TURN = 2, WALL_MAX = 12, WALL_KEEP_GAP = 3;
 let walls = new Map(), seenWall = new Map(), wallsBuilt = 0;
 // ---- defensive works any army can use: digging in, wooden palisades and hidden traps
-const DIG_MAX = 3;   // +1 defence for each full turn a foot or mounted unit stands still, up to +3; moving loses it
+const DIG_MAX = 2;   // +1 defence for each full turn a foot or mounted unit stands still, up to +2; moving loses it
 const PALI_COST = 8, PALI_HP = 12, PALI_MAX = 5, PALI_DEF = 1;   // a palisade fills a hex and stops every ground unit (its builders too); anyone can hack it down; fire and siege do double
 const TRAP_COST = 4, TRAP_MAX = 3, SPIKE_DMG = 5, ROCK_DMG = 7, SNARE_TURNS = 2, ENCH_DMG = 3, ENCH_MANA = 3;
 const TRAP_KINDS = ['snare','spike'];   // the Dwarves' 'spike' is a Rockfall: same rules, more damage
@@ -806,7 +806,7 @@ const towerUseId = (k,i) => i ? k+'#'+i : k;
 const towerUses = k => { let n=0; for(let i=0;i<TOWER_RECRUITS;i++) if(towerUsed.has(towerUseId(k,i))) n++; return n; };
 const towerSpent = k => towerUses(k)>=TOWER_RECRUITS;
 const towerMark = k => { for(let i=0;i<TOWER_RECRUITS;i++) if(!towerUsed.has(towerUseId(k,i))){ towerUsed.add(towerUseId(k,i)); return; } };
-const terrainDef = u => (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0) + (u.dug||0);   // Emerald Court: +1 defence in forest; dug in: +1 per turn standing still
+const terrainDef = u => (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0) + Math.min(u.dug||0,DIG_MAX);   // Emerald Court: +1 defence in forest; dug in: +1 per turn standing still
 const minesOf = t => MINES.filter(m=>!m.mana&&mineOwner.get(key(m.c,m.r))===t).length;
 const KEEP_INCOME = 2;
 const TITHE = 1;   // Church Tithe: extra gold from each keep the Order of the Cross holds
@@ -1593,8 +1593,18 @@ async function doWork(u,kind,c,r){
   }
   mpRec({k:'work',id:u.id,w:kind,c,r});
 }
+// Dig In: an order, not automatic. Only a foot or mounted unit that has not moved or attacked yet this turn can do it, and it uses its turn.
+// +1 defence each time, up to DIG_MAX; moving loses it all.
+const canDig = u => !!u&&isArmy(u.team)&&u.type.cls==='ground'&&u.type.mv>0&&!u.aboard&&!u.done&&!u.moved&&(u.dug||0)<DIG_MAX;
+function doDig(u){
+  u.dug=Math.min(DIG_MAX,(u.dug||0)+1); u.done=true; u.moved=true; u.mp=0;
+  mpRec({k:'dig',id:u.id});
+  if(u.team===ME||isVis(u.c,u.r)){ const p=center(u.c,u.r); fxBurst(p.x,p.y-S*0.1,'dust','#8a6a42'); addText(p.x,p.y-S*1.25,`Dug in +${u.dug}`,'#d8b47a'); sfx('step');
+    log(`${u.name} digs in: +${u.dug} defence.${u.dug<DIG_MAX?' Dig again next turn for more.':''}`,'t'+u.team); }
+}
 function startWork(kind){
   if(!sel||busy||side!==ME||over) return;
+  if(kind==='dig'){ if(!canDig(sel)) return; undoSnap=takeSnap('dig in'); const u=sel; clearSel(); doDig(u); refreshUI(); maybeAutoEnd(); return; }
   const tiles=workActs(sel)[kind]; if(!tiles.length) return;
   if(workMode&&workMode.kind===kind){ workMode=null; refreshUI(); return; }
   if(tiles.length===1){ runWork(sel,kind,tiles[0].c,tiles[0].r); return; }
@@ -1785,9 +1795,6 @@ function healTeam(t){
 function startTeamTurn(t){
   for(const u of [...units]){ if(u.team===t&&u.key==='merc'&&--u.rounds<=0){ units=units.filter(x=>x!==u); units.forEach(h=>{ h.cargo=h.cargo.filter(x=>x!==u); }); if(sel===u) clearSel();
     if(t===ME){ const p=center(u.c,u.r); addText(p.x,p.y-S*1.2,'Contract ended',FACTIONS[ME].color); log('A Mercenary\'s contract has ended. He walks away.','sys'); } } }
-  for(const u of units){ if(u.team!==t) continue; const here=key(u.c,u.r), was=u.dug||0;   // a foot or mounted unit that stood still for a whole turn digs in a little deeper
-    u.dug=(u.type.cls==='ground'&&u.type.mv>0&&u.digAt===here)?Math.min(DIG_MAX,was+1):0; u.digAt=here;
-    if(u.dug>was&&(t===ME||isVis(u.c,u.r))){ const p=center(u.c,u.r); addText(p.x,p.y-S*1.25,`Dug in +${u.dug}`,'#d8b47a'); } }
   healTeam(t); paladinAura(t); recruitsUsed[t]=0; if(t===DWARF) wallsBuilt=0;
   for(const [k,tm] of towers) if(tm===t) for(let i=0;i<TOWER_RECRUITS;i++) towerUsed.delete(towerUseId(k,i));
   units.filter(u=>u.team===t).forEach(u=>{u.done=false;u.moved=false;u.steps=0;u.mp=mvOf(u);u.cargo.forEach(c=>{c.done=false;c.moved=false;c.steps=0;c.mp=mvOf(c);});});
@@ -2350,7 +2357,7 @@ const TUT_STEPS = [
   { title:'Army size', next:true, dom:'#turn .stat:nth-child(3)',
     text:'Your army can only be as big as your land can feed. The <b>⚔ box</b> shows units fielded / supply. Each keep, gold mine and fort you hold raises it. At the cap you must take more land before you can recruit.' },
   { title:'Holding ground', next:true,
-    text:'Three things that keep a small army alive: a unit that <b>stands still</b> for a whole turn digs in (+1 defence a turn, up to +3). A unit that <b>steps next to an enemy must stop</b> there. And the Recruit panel sells <b>palisades</b> and hidden <b>traps</b> to guard the way to your keep.' },
+    text:'Three things that keep a small army alive: a unit that has not moved yet can <b>Dig In</b> for +1 defence (and +2 if it digs again next turn). A unit that <b>steps next to an enemy must stop</b> there. And the Recruit panel sells <b>palisades</b> and hidden <b>traps</b> to guard the way to your keep.' },
   { title:'You know the basics', finish:true,
     text:'Everything else (ships, Wizards, omens, Frost Giants, research...) explains itself with a quick tip the first time you meet it in a real battle. Each army has its own special unit and bonus, shown when you choose it.' }
 ];
@@ -2404,7 +2411,7 @@ const TIPS = {
   wall:   ['Stone walls','The Dwarves build stone walls. Your ground troops cannot pass; only a Catapult, Dragon or Hydra can knock one down.'],
   pali:   ['Palisades','An enemy palisade blocks the way. Any unit can hack at it, and fire and siege weapons do double damage.'],
   trap:   ['Spotted trap','Your Scout spotted an enemy trap. Your units will walk around it.'],
-  dig:    ['Dug in','A unit that stood still for a whole turn has dug in: +1 defence a turn, up to +3. Moving loses it.'],
+  dig:    ['Dig in','Enemies are close. A unit that has not moved or attacked yet this turn can take the Dig In order (under its card): +1 defence, +2 if it digs again next turn. Moving loses it.'],
   heal:   ['Resting','Wounded units heal a little each turn they do not fight, faster within 2 hexes of your keeps and forts.'],
   fort:   ['Forts','A fort gives +2 defence to your unit on it, +2 supply, recruits 2 units a turn on the hexes beside it, and fires arrows at nearby enemies.'],
   ship:   ['Ships','Walk a land unit onto your ship to board, sail, then press Unload to land it, all in one turn. Archers can shoot from the deck.'],
@@ -2433,7 +2440,7 @@ function tipsPoll(){
     ['wall',  ()=>[...seenWall.values()].some(t=>t!==ME)],
     ['pali',  ()=>[...seenPali.values()].some(t=>t!==ME)],
     ['trap',  ()=>[...traps.values()].some(t=>t.team!==ME&&t.seen)],
-    ['dig',   ()=>mine.some(u=>u.dug>0)],
+    ['dig',   ()=>!!sel&&canDig(sel)&&units.some(f=>f.team!==ME&&isArmy(f.team)&&see(f)&&hexDist(f,sel)<=4)],
     ['heal',  ()=>turn>=2&&mine.some(u=>u.hp<u.type.hp)],
     ['fort',  ()=>[...towers.values()].includes(ME)||[...seenTower.values()].some(t=>t!==ME)],
     ['ship',  ()=>mine.some(u=>u.type.cap)],
@@ -2624,6 +2631,7 @@ async function aiAct(u){
   }
   if(!best) return;
   const {e,tgt,wall}=best;
+  if(!tgt&&!wall&&e.c===u.c&&e.r===u.r&&canDig(u)&&units.some(f=>f.team!==u.team&&!f.aboard&&hexDist(f,u)<=5&&aiCanSee(u.team,f.c,f.r))){ doDig(u); return; }   // holding this spot with enemies close: dig in
   if(e.c!==u.c||e.r!==u.r){ const path=pathTo(info,e.c,e.r), ok=await moveUnit(u,path); u.steps=path.length-1; await sleep(70);
     if(!ok){ if(units.includes(u)) await aiAttackFrom(u); return; } }   // a trap stopped it short: fight from where it stands
   if(tgt&&units.includes(tgt)){ u.moved=true; await performAttack(u,tgt); await sleep(180); }
@@ -2841,8 +2849,8 @@ function unitNotes(u){
   if(u.aboard) ink('Aboard a ship.');
   if(u.team===ME&&!u.aboard&&inZoc(u)) ink('<b>Engaged:</b> enemies next to it. It can step away, but must stop if it moves next to another enemy.','#9a4a2a');
   if(u.key==='scout') ink('Slips past enemy zones of control, and spots hidden enemy traps in its sight.');
-  if(u.dug>0) ink(`<b>Dug in:</b> +${u.dug} defence. Moving loses it.`,'#7a5a2a');
-  else if(u.team===ME&&u.type.cls==='ground'&&u.type.mv>0&&!u.aboard) ink(`Stand still a whole turn to dig in: +1 defence each turn, up to +${DIG_MAX}.`,'#7a6a4a');
+  if(u.dug>0) ink(`<b>Dug in:</b> +${Math.min(u.dug,DIG_MAX)} defence. Moving loses it.${u.team===ME&&canDig(u)?' It can dig deeper this turn.':''}`,'#7a5a2a');
+  else if(u.team===ME&&canDig(u)) ink(`Has not moved yet: it can <b>Dig In</b> for +1 defence (up to +${DIG_MAX}).`,'#7a6a4a');
   if(u.snared>0||u.held) ink(`<b>Snared:</b> cannot move${u.snared>0?` for ${u.snared} more turn${u.snared>1?'s':''}`:' this turn'}. It can still fight.`,'#8a5a1a');
   if(climbs(u)) ink('<b>Mountain climber:</b> may enter crags; climbing ends the move.','#a63d17');
   if(u.key==='steamtank') ink('<b>Iron giant:</b> cannot climb mountains or board ships.','#a63d17');
@@ -2949,8 +2957,8 @@ function refreshUI(){
     spEl.querySelectorAll('button').forEach(b=>b.onclick=()=>startSpell(b.dataset.s)); }
   { const wu=sel&&sel.team===ME&&side===ME&&!busy&&!over?sel:null, wa=wu?workActs(wu):null;
     const btn=(k,label,n,extra)=>n?`<button class="sec ${workMode&&workMode.kind===k?'on':''}" data-w="${k}"><span>${label}${n>1?` (${n})`:''}</span><span>${extra||''}</span></button>`:'';
-    const any=wa&&(wa.tear.length||wa.pick.length||wa.ench.length);
-    const wel=setHTML('works',any?`<h3><span>Your works beside this unit (uses its turn)</span></h3><div class="grid">${btn('tear','Tear down',wa.tear.length,(()=>{ const v=[...new Set(wa.tear.map(q=>walls.has(key(q.c,q.r))?WORK_REFUND.wall:WORK_REFUND.pali))].sort((x,y)=>x-y); return `+${v.join('–')}${COIN}`; })())}${btn('pick','Pick up trap',wa.pick.length,`+${WORK_REFUND.trap}${COIN}`)}${btn('ench','Enchant trap',wa.ench.length,`${ENCH_MANA}🔮`)}</div>`:'');
+    const dig=wu&&canDig(wu), any=wa&&(dig||wa.tear.length||wa.pick.length||wa.ench.length);
+    const wel=setHTML('works',any?`<h3><span>Orders (each uses this unit's turn)</span></h3><div class="grid">${dig?`<button class="sec" data-w="dig" title="Only before it moves or attacks this turn. +1 defence each time, up to +${DIG_MAX}. Moving loses it." style="grid-column:1/3"><span>⛏ Dig In (${(wu.dug||0)?`+${wu.dug} → +${wu.dug+1}`:'+1'} defence)</span><span>stays put</span></button>`:''}${btn('tear','Tear down',wa.tear.length,(()=>{ const v=[...new Set(wa.tear.map(q=>walls.has(key(q.c,q.r))?WORK_REFUND.wall:WORK_REFUND.pali))].sort((x,y)=>x-y); return `+${v.join('–')}${COIN}`; })())}${btn('pick','Pick up trap',wa.pick.length,`+${WORK_REFUND.trap}${COIN}`)}${btn('ench','Enchant trap',wa.ench.length,`${ENCH_MANA}🔮`)}</div>`:'');
     wel.querySelectorAll('button').forEach(b=>b.onclick=()=>startWork(b.dataset.w)); }
   let h='Click one of your units to begin.';
   if(over) h='The battle is over.';
@@ -3249,13 +3257,15 @@ function drawUnit(u){
   ctx.save();
   ctx.globalAlpha=u.alpha*(tired?0.55:1);
   ctx.imageSmoothingQuality='high';
+  const digLv=u.dug>0&&!u.aboard&&u.alpha>0.5?Math.min(u.dug,DIG_MAX):0, digArt=digLv&&artReady('dig'+digLv);
+  if(digArt) drawDigArt(u,p,digLv,false);   // the far side of the earthworks, behind the unit
   if(img.complete&&img.naturalWidth) ctx.drawImage(img,dx,dy,m.w*k,m.h*k);
   { const f0=FX.flash.get(u); if(f0!=null){ const ft=(performance.now()-f0)/260;
       if(ft>=1) FX.flash.delete(u); else if(img.complete&&img.naturalWidth){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=(1-ft)*0.9*u.alpha; ctx.drawImage(img,dx,dy,m.w*k,m.h*k); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=u.alpha; } } }
   u.cargo.forEach((cu,i)=>{ const cm=SPRM[cu.sprite]||SPR[cu.key], ci=IMG[cu.sprite], k2=(0.8*S)/cm.bw, cx=p.x+u.off.x+(i?0.42:-0.42)*S, cb=p.y+u.off.y+S*0.15;
     if(ci.complete&&ci.naturalWidth) ctx.drawImage(ci,cx-cm.cx*k2,cb-cm.bottom*k2,cm.w*k2,cm.h*k2); });
   ctx.restore();
-  if(u.dug>0&&!u.aboard&&u.alpha>0.5) drawEarthworks(u,p);
+  if(digArt){ drawDigArt(u,p,digLv,true); drawDigPips(u,p,digLv); } else if(digLv) drawEarthworks(u,p);   // the near bank over its feet
   if((u.snared>0||u.held)&&u.alpha>0.5){ ctx.save(); ctx.font='700 '+Math.round(S*0.3)+'px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#e8c890'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const sx=p.x+u.off.x, sy=p.y+u.off.y-S*1.55; ctx.strokeText('➰ snared',sx,sy); ctx.fillText('➰ snared',sx,sy); ctx.restore(); }
   if(u.stun>0&&u.alpha>0.5){ ctx.save(); ctx.font='700 '+Math.round(S*0.32)+'px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff3a0'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const sx=p.x+u.off.x, sy=p.y+u.off.y-S*1.55; ctx.strokeText('✦ stunned',sx,sy); ctx.fillText('✦ stunned',sx,sy); ctx.restore(); }
   if(u.key==='merc'&&u.alpha>0.5){ const bx2=p.x+u.off.x+S*0.55, by2=p.y+u.off.y-S*1.55; ctx.beginPath(); ctx.arc(bx2,by2,S*0.24,0,Math.PI*2); ctx.fillStyle='#1b1710'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=FACTIONS[u.team].color; ctx.stroke(); ctx.fillStyle='#f1e3b0'; ctx.font='700 '+Math.round(S*0.3)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(u.rounds,bx2,by2+1); ctx.textBaseline='alphabetic'; }
@@ -3332,8 +3342,21 @@ function drawTrapDrawn(c,r,t){   // fallback while the art loads
   if(t.team!==ME){ ctx.globalAlpha=1; ctx.font=`700 ${Math.round(S*0.26)}px sans-serif`; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='#000'; ctx.fillStyle='#ffcf6a'; ctx.strokeText('TRAP',x,y-S*0.45); ctx.fillText('TRAP',x,y-S*0.45); }
   ctx.restore();
 }
-function drawEarthworks(u,p){   // a bank of dug earth across the front of a dug-in unit: taller at each level, stakes from level 2, sandbags and a pennant at 3
-  const lv=u.dug, x=p.x+u.off.x, base=p.y+u.off.y+S*0.16, rw=S*0.86, rh=S*(0.13+0.1*lv);
+const DIG_ART = {1:{w:2.35,drop:0.66,front:0.4}, 2:{w:2.4,drop:0.7,front:0.4}};   // width in hex radii, bottom below the unit's centre, where the near bank starts (fraction of the image height)
+function drawDigArt(u,p,lv,front){
+  const i=STRUCT_IMG['dig'+lv], a=DIG_ART[lv], w=S*a.w, h=w*i.naturalHeight/i.naturalWidth, x=p.x+u.off.x-w/2, y=p.y+u.off.y+S*a.drop-h;
+  ctx.save(); ctx.imageSmoothingQuality='high';
+  if(!front) ctx.drawImage(i,x,y,w,h);
+  else { const sy=i.naturalHeight*a.front; ctx.drawImage(i,0,sy,i.naturalWidth,i.naturalHeight-sy,x,y+h*a.front,w,h*(1-a.front)); }
+  ctx.restore();
+}
+function drawDigPips(u,p,lv){   // one small shield per level, on the left end of the health bar
+  const bw=S*1.15, bx=p.x-bw/2, by=p.y+u.off.y+S*0.52; ctx.save();
+  for(let i=0;i<lv;i++){ const px=bx+S*0.1+i*S*0.21, py=by-S*0.13; ctx.beginPath(); ctx.moveTo(px-S*0.085,py-S*0.085); ctx.lineTo(px+S*0.085,py-S*0.085); ctx.lineTo(px+S*0.085,py+S*0.01); ctx.lineTo(px,py+S*0.1); ctx.lineTo(px-S*0.085,py+S*0.01); ctx.closePath(); ctx.fillStyle='#e6c486'; ctx.fill(); ctx.strokeStyle='#2c1e0c'; ctx.lineWidth=1.2; ctx.stroke(); }
+  ctx.restore();
+}
+function drawEarthworks(u,p){   // fallback while the art loads   // a bank of dug earth across the front of a dug-in unit: taller at each level, stakes from level 2, sandbags and a pennant at 3
+  const lv=Math.min(u.dug,DIG_MAX), x=p.x+u.off.x, base=p.y+u.off.y+S*0.16, rw=S*0.86, rh=S*(0.13+0.1*lv);
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x,base,rw,rw*TILT*0.5,0,0,Math.PI); ctx.ellipse(x,base-rh*0.35,rw*0.97,rh,0,Math.PI,0,false); ctx.closePath();
   const g=ctx.createLinearGradient(0,base-rh*1.35,0,base+rw*TILT*0.5); g.addColorStop(0,'#b08a58'); g.addColorStop(0.45,'#7a5a34'); g.addColorStop(1,'#3e2b16');
