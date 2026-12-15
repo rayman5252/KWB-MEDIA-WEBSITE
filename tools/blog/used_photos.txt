@@ -7,4 +7,5 @@ images/dealership-shoot.jpg
 images/signal-room-9-ham-radio.jpg
 images/social-media-management.jpg
 title-card-ai-tiktok-chase (custom image from Ray)
+images/itchy-animation.jpg
 BLOG PHOTOS/pilgrim-plymouth-colonial-village.webp
