@@ -84,15 +84,15 @@
   #card .hpbar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;line-height:16px;color:#fff;text-shadow:0 1px 2px #000}
   #card .notes{margin:4px 0 2px;padding-left:16px;font-size:12px;line-height:1.35}
   #card .empty{opacity:.7;font-style:italic;font-size:13px;padding:8px 0}
-  #cargo:empty{display:none}
-  #shop,#cargo{background:#00000035;border-radius:6px;padding:7px}
-  #shop h3,#cargo h3{margin:0 0 5px;font-family:Cinzel,Georgia,serif;font-size:13px;color:var(--gold);display:flex;justify-content:space-between}
+  #cargo:empty,#works:empty{display:none}
+  #shop,#cargo,#works{background:#00000035;border-radius:6px;padding:7px}
+  #shop h3,#cargo h3,#works h3{margin:0 0 5px;font-family:Cinzel,Georgia,serif;font-size:13px;color:var(--gold);display:flex;justify-content:space-between}
   #shop h3 span:last-child{white-space:nowrap;margin-left:8px}
-  #shop .grid,#cargo .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-  #shop button,#cargo button{font-size:12px;padding:6px 6px;display:flex;justify-content:space-between;gap:4px}
+  #shop .grid,#cargo .grid,#works .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+  #shop button,#cargo button,#works button{font-size:12px;padding:6px 6px;display:flex;justify-content:space-between;gap:4px}
   #shop button.on{outline:3px solid #7bd26a}
   .sw{display:block}
-  #shop button:disabled,#cargo button:disabled{pointer-events:none}
+  #shop button:disabled,#cargo button:disabled,#works button:disabled{pointer-events:none}
   #shop .sw button{width:100%;font-size:12px;letter-spacing:0;padding:8px 6px;white-space:nowrap}
   #tip{position:fixed;z-index:30;width:260px;background:var(--parch);color:var(--ink);border:2px solid #8a6a3a;border-radius:8px;padding:9px 10px;box-shadow:0 8px 24px #000a;pointer-events:none;display:none;font-size:12.5px;line-height:1.35}
   #tip .top{display:flex;gap:10px;align-items:center}
@@ -265,6 +265,7 @@
     <div id="shop"></div>
     <div id="cargo"></div>
     <div id="spells"></div>
+    <div id="works"></div>
     <div id="hint"></div>
     <div class="btns"><button id="wait" class="sec">Wait</button><button id="undo" class="sec" title="Undo your last move (U)">Undo</button><button id="end">End Turn</button><button id="save" class="sec" title="Save your game (S)" style="flex:none">Save</button><button id="mute" class="sec" title="Sound on/off" style="flex:none">♪</button></div><div class="btns" id="disbandrow" style="display:none;margin-top:6px"><button id="disband" class="sec" title="Release the selected unit from your army for good (Undo brings it back this turn)">Disband selected unit</button></div>
     <ul id="log"></ul>
@@ -304,6 +305,10 @@
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
   <details><summary>How to play</summary><ul>
     <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin (one leads the army from the start); units next to a Paladin heal 3 health each turn and attack with +1; each keep the Order holds pays 1 extra gold. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
+    <li><b>Dig in:</b> a foot or mounted unit that stands still for a whole turn digs in: +1 defence each turn, up to +3 (watch the earthworks and the little shields by its health bar). Moving loses it.</li>
+    <li><b>Palisades (every army but the Dwarves):</b> 8 gold, up to 5 standing. A wooden stockade that fills a hex on meadow, hills or forest within 2 hexes of your units, keep or fort, never beside an enemy. It blocks every ground unit, yours too; flyers go over but cannot land. Any unit can hack at it (12 health); fire and siege (Wizards, Dragons, the Hydra, Catapults) do double.</li>
+    <li><b>Traps:</b> 4 gold, 3 out at a time, placed like palisades. Hidden from the enemy, and your own troops never set them off. A <b>Snare</b> holds the first enemy to walk onto it: it cannot move for 2 turns (Steam Tank and Hydra: 1) but can still fight. A <b>Spike Pit</b> deals 5 damage and stops it there (the Dwarves set <b>Rockfalls</b>: 7). Either can kill. Flyers only spring a trap if they land on it. Scouts spot enemy traps in their sight, and then everyone can see them. A Wizard beside your trap can enchant it for 3 mana: +3 damage, or one more turn held.</li>
+    <li><b>Moving your works:</b> a unit beside one of your walls, palisades or traps can spend its turn tearing it down or picking it up (never while an enemy stands next to it). You get half the cost back, and the slot frees up next turn, so you can rebuild where the fighting has moved.</li>
     <li><b>Stone walls (Dwarves):</b> 5 gold each, on meadow or hills within 2 hexes of a Dwarf unit or keep; 2 a turn, 12 standing, never beside an enemy or within 3 hexes of a keep the Dwarves don't hold. Enemy and barbarian ground units cannot pass; flyers go over but cannot land; Dwarves walk through. Only a Catapult, Dragon or Hydra can knock a wall down, and one hit does it.</li>
     <li><b>Omens:</b> from round 4 on, the sky or the land sometimes turns on everyone. Each omen is announced one round ahead (see the Omens panel). Fog Bank: everyone sees 1 hex less. Thunderstorm: ships cannot sail and ranged units lose 1 range. Hard Frost: rivers freeze for 2–3 rounds so units can walk across (ships are stuck), then the ice cracks: anyone still on it takes 4 damage and is thrown onto the nearest bank. Bountiful Harvest: mines pay double. Plague: the largest army loses 2 health on each unit that can move. Frost Giants Spotted: huge Frost Giants appear at random places, march on the nearest army and attack anyone, then retreat to the mountains after 6 rounds; slay one for 15 gold.</li>
     <li>Each unit has <b>movement points</b> per turn and can spend them in several steps until you press End Turn. Attacking ends that unit's turn. Catapults can't fire after moving.</li>
@@ -428,6 +433,7 @@ function drawWall(s){
 }
 function drawStruct(s){
   if(s.kind==='wall'){ drawWall(s); return true; }
+  if(s.kind==='pali'){ drawPali(s); return true; }
   const i=STRUCT_IMG[s.img]; if(!i||!i.complete||!i.naturalWidth) return false;
   const {x,y}=center(s.c,s.r), w=S*STRUCT_W[s.kind], h=w*i.naturalHeight/i.naturalWidth;
   ctx.imageSmoothingQuality='high'; ctx.drawImage(s.dim?structDim(s.img):i, x-w/2, y+S*STRUCT_DROP-h, w, h);
@@ -620,6 +626,7 @@ const climbs = u => u.team===DWARF && u.type.cls==='ground' && u.type.mv>0 && !u
 function tileCost(cls,c,r,team,climb){
   const t=tileCh(c,r);
   if(cls==='fly') return 1;
+  if(palis.size&&palis.has(key(c,r))) return null;   // a palisade stops every army's ground units, its builders' too
   if(walls.size){ const w=walls.get(key(c,r)); if(w!=null&&w!==team) return null; }   // only the builders walk through a wall
   if(cls==='water') return (t==='~'&&!omenIs('frost')&&!omenIs('storm')) ? 1 : null;   // frozen or storm-bound: ships cannot sail
   if(t==='~') return omenIs('frost') ? 1 : null;   // the frozen river can be walked
@@ -771,12 +778,21 @@ let towers = new Map(), towerUsed = new Set();
 // Dwarf stone walls: they stop every other army's ground units; flyers pass over but cannot land; only a siege unit (Catapult, Dragon, Hydra) brings one down
 const WALL_COST = 5, WALL_PER_TURN = 2, WALL_MAX = 12, WALL_KEEP_GAP = 3;
 let walls = new Map(), seenWall = new Map(), wallsBuilt = 0;
+// ---- defensive works any army can use: digging in, wooden palisades and hidden traps
+const DIG_MAX = 3;   // +1 defence for each full turn a foot or mounted unit stands still, up to +3; moving loses it
+const PALI_COST = 8, PALI_HP = 12, PALI_MAX = 5, PALI_DEF = 1;   // a palisade fills a hex and stops every ground unit (its builders too); anyone can hack it down; fire and siege do double
+const TRAP_COST = 4, TRAP_MAX = 3, SPIKE_DMG = 5, ROCK_DMG = 7, SNARE_TURNS = 2, ENCH_DMG = 3, ENCH_MANA = 3;
+const TRAP_KINDS = ['snare','spike'];   // the Dwarves' 'spike' is a Rockfall: same rules, more damage
+let palis = new Map(), seenPali = new Map(), traps = new Map();   // key -> {team,hp} | key -> team (what you have seen) | key -> {team,kind,ench,seen}
+let freeing = perArmy(()=>({wall:0,pali:0,trap:0}));   // torn-down slots: they free up at the start of the owner's next turn
+let workMode = null;   // {kind:'tear'|'pick'|'ench', tiles} while you choose which of your works to act on
+const blocked = k => walls.has(k)||palis.has(k);
 const TOWER_RECRUITS = 2;   // units a fort can recruit each turn. towerUsed holds the key for the 1st use and key+'#1' for the 2nd, so saves and undo keep working
 const towerUseId = (k,i) => i ? k+'#'+i : k;
 const towerUses = k => { let n=0; for(let i=0;i<TOWER_RECRUITS;i++) if(towerUsed.has(towerUseId(k,i))) n++; return n; };
 const towerSpent = k => towerUses(k)>=TOWER_RECRUITS;
 const towerMark = k => { for(let i=0;i<TOWER_RECRUITS;i++) if(!towerUsed.has(towerUseId(k,i))){ towerUsed.add(towerUseId(k,i)); return; } };
-const terrainDef = u => (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0);   // Emerald Court: +1 defence in forest
+const terrainDef = u => (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0) + (u.dug||0);   // Emerald Court: +1 defence in forest; dug in: +1 per turn standing still
 const minesOf = t => MINES.filter(m=>!m.mana&&mineOwner.get(key(m.c,m.r))===t).length;
 const KEEP_INCOME = 2;
 const TITHE = 1;   // Church Tithe: extra gold from each keep the Order of the Cross holds
@@ -786,15 +802,15 @@ const income = t => FACTIONS[t].base + (MINE_INCOME+(t===2?1:0)+(hasTech(t,'mini
 // ---- undo: one level, the last move/board/unload/recruit/tower (attacks and end of turn clear it)
 function takeSnap(label){
   const all=[...units,...units.flatMap(u=>u.cargo)];
-  return { label, evLen:mpEvents.length, recruitsUsed:[...recruitsUsed], units:[...units], gold:[...gold], mana:[...mana], mineOwner:new Map(mineOwner), keepOwner:[...keepOwner], towers:new Map(towers), walls:new Map(walls), seenWall:new Map(seenWall), wallsBuilt, scrip:new Map(scrip), seenScrip:new Map(seenScrip),
+  return { label, evLen:mpEvents.length, recruitsUsed:[...recruitsUsed], units:[...units], gold:[...gold], mana:[...mana], mineOwner:new Map(mineOwner), keepOwner:[...keepOwner], towers:new Map(towers), walls:new Map(walls), seenWall:new Map(seenWall), wallsBuilt, palis:new Map([...palis].map(([k,v])=>[k,{...v}])), seenPali:new Map(seenPali), traps:new Map([...traps].map(([k,v])=>[k,{...v}])), freeing:freeing.map(f=>({...f})), scrip:new Map(scrip), seenScrip:new Map(seenScrip),
     towerUsed:new Set(towerUsed), explored:new Set(explored), seenMine:new Map(seenMine), seenKeep:[...seenKeep], seenTower:new Map(seenTower),
-    recs:all.map(u=>({u,c:u.c,r:u.r,hp:u.hp,mp:u.mp,moved:u.moved,done:u.done,steps:u.steps,aboard:u.aboard,cargo:[...u.cargo]})) };
+    recs:all.map(u=>({u,c:u.c,r:u.r,hp:u.hp,mp:u.mp,moved:u.moved,done:u.done,steps:u.steps,aboard:u.aboard,cargo:[...u.cargo],dug:u.dug,digAt:u.digAt,snared:u.snared})) };
 }
 function undoLast(){
   if(!undoSnap||busy||over||side!==ME) return;
   const z=undoSnap; undoSnap=null; if(z.evLen!=null&&mpEvents.length>z.evLen) mpEvents.length=z.evLen;
-  for(const q of z.recs){ Object.assign(q.u,{c:q.c,r:q.r,hp:q.hp,mp:q.mp,moved:q.moved,done:q.done,steps:q.steps,aboard:q.aboard,cargo:q.cargo,anim:null,alpha:1,off:{x:0,y:0}}); }
-  walls=z.walls; seenWall=z.seenWall; wallsBuilt=z.wallsBuilt; units=z.units; gold=z.gold; mana=z.mana||mana; recruitsUsed=z.recruitsUsed; mineOwner=z.mineOwner; keepOwner=z.keepOwner; towers=z.towers; scrip=z.scrip; seenScrip=z.seenScrip; towerUsed=z.towerUsed;
+  for(const q of z.recs){ Object.assign(q.u,{c:q.c,r:q.r,hp:q.hp,mp:q.mp,moved:q.moved,done:q.done,steps:q.steps,aboard:q.aboard,cargo:q.cargo,dug:q.dug,digAt:q.digAt,snared:q.snared,anim:null,alpha:1,off:{x:0,y:0}}); }
+  walls=z.walls; seenWall=z.seenWall; wallsBuilt=z.wallsBuilt; palis=z.palis; seenPali=z.seenPali; traps=z.traps; freeing=z.freeing; workMode=null; units=z.units; gold=z.gold; mana=z.mana||mana; recruitsUsed=z.recruitsUsed; mineOwner=z.mineOwner; keepOwner=z.keepOwner; towers=z.towers; scrip=z.scrip; seenScrip=z.seenScrip; towerUsed=z.towerUsed;
   explored=z.explored; seenMine=z.seenMine; seenKeep=z.seenKeep; seenTower=z.seenTower;
   clearSel(); recruitType=null; spawnSet=[];
   log(`Undid your last ${z.label}.`,'sys'); sfx('step'); refreshUI();
@@ -811,10 +827,10 @@ function packUnit(u){
   o.cargo=u.cargo.map(packUnit); return o;
 }
 const canSave = () => gameStarted && !MP && !over && side===ME && !busy && MAP.length>0;
-const myFog = () => ({explored:[...explored], seenMine:[...seenMine], seenKeep:[...seenKeep], seenTower:[...seenTower], seenScrip:[...seenScrip], seenWall:[...seenWall], barbSeen:[...barbSeen]});
+const myFog = () => ({explored:[...explored], seenMine:[...seenMine], seenKeep:[...seenKeep], seenTower:[...seenTower], seenScrip:[...seenScrip], seenWall:[...seenWall], seenPali:[...seenPali], barbSeen:[...barbSeen]});
 function packState(){
   return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, recruitsUsed, elim, keepOwner, seenKeep,
-    mineOwner:[...mineOwner], walls:[...walls], seenWall:[...seenWall], wallsBuilt, towers:[...towers], scrip:[...scrip], seenScrip:[...seenScrip], techs, research, towerUsed:[...towerUsed], explored:[...explored], seenMine:[...seenMine], seenTower:[...seenTower],
+    mineOwner:[...mineOwner], walls:[...walls], seenWall:[...seenWall], wallsBuilt, palis:[...palis], seenPali:[...seenPali], traps:[...traps], freeing, towers:[...towers], scrip:[...scrip], seenScrip:[...seenScrip], techs, research, towerUsed:[...towerUsed], explored:[...explored], seenMine:[...seenMine], seenTower:[...seenTower],
     barbSeen:[...barbSeen], omenNow, omenNext, omenLast, armies:activeArmies, lastPay,
     aiFog:aiFog.map(F=>F&&{explored:[...F.explored], seenMine:[...F.seenMine], seenKeep:F.seenKeep}),
     units:units.map(packUnit)};
@@ -842,6 +858,8 @@ function restoreState(d){
   turn=d.turn; side=d.side??ME; sel=null; hover=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; boardShips=[]; busy=false; over=false; effects=[]; proj=null;
   gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
   walls=new Map(d.walls||[]); seenWall=new Map(d.seenWall||[]); wallsBuilt=d.wallsBuilt||0;
+  palis=new Map((d.palis||[]).map(([k,v])=>[k,{...v}])); seenPali=new Map(d.seenPali||[]); traps=new Map((d.traps||[]).map(([k,v])=>[k,{...v}])); workMode=null;
+  freeing=perArmy(()=>({wall:0,pali:0,trap:0})); (d.freeing||[]).forEach((f,i)=>{ if(f&&freeing[i]) freeing[i]={wall:f.wall|0,pali:f.pali|0,trap:f.trap|0}; });
   mineOwner=new Map(d.mineOwner); towers=new Map(d.towers); scrip=new Map(d.scrip||[]); seenScrip=new Map(d.seenScrip||[]); techs=padArmy(d.techs,()=>[]); research=padArmy(d.research,null); towerUsed=new Set(d.towerUsed);
   explored=new Set(d.explored); visible=new Set(); seenMine=new Map(d.seenMine); seenTower=new Map(d.seenTower); barbSeen=new Set(d.barbSeen);
   resetAIFog();
@@ -950,6 +968,7 @@ async function mpReceive(d){
         else if(e.k==='unload'){ const sh=byId(e.ship), u=sh&&sh.cargo.find(x=>x.id===e.id); if(u){ sh.cargo=sh.cargo.filter(x=>x!==u); u.aboard=null; u.c=sh.c; u.r=sh.r; units.push(u); } }
         else if(e.k==='disband'){ const u=byId(e.id); if(u){ units=units.filter(x=>x!==u); sfx('die'); } }
         else if(e.k==='wall'){ const a=byId(e.a); if(a) await wallFx(a,e.c,e.r); }
+        else if(e.k==='pali'){ const a=byId(e.a); if(a) await paliFx(a,e.c,e.r,e.amt); }
         else if(e.k==='spell'){ const w=byId(e.w), list=(e.t||[]).map(byId).filter(Boolean); if(w&&list.length) await spellFx(e.s,w,list,false); }
         else if(e.k==='spawn'){ if(e.u&&TYPES[e.u.key]&&!mpAll().some(u=>u.id===e.u.id)) units.push({...e.u,type:typeOf(e.u.team,e.u.key),anim:null,off:{x:0,y:0},alpha:1,aboard:null,cargo:[]}); }
         if(!mpFast) refreshUI();
@@ -966,7 +985,7 @@ function mpApply(d,fresh,given){
   restoreState(d); mpEvents=[];
   MP.fogs=d.fogs||{}; MP.seq=d.seq||0; MP.match=d.match;
   const F=MP.fogs[ME];
-  explored=new Set(F?F.explored:[]); seenMine=new Map(F?F.seenMine:[]); seenKeep=F?F.seenKeep.slice():[null,null,null,null]; seenTower=new Map(F?F.seenTower:[]); seenScrip=new Map(F?F.seenScrip||[]:[]); seenWall=new Map(F?F.seenWall||[]:[]); barbSeen=new Set(F?F.barbSeen:[]);
+  explored=new Set(F?F.explored:[]); seenMine=new Map(F?F.seenMine:[]); seenKeep=F?F.seenKeep.slice():[null,null,null,null]; seenTower=new Map(F?F.seenTower:[]); seenScrip=new Map(F?F.seenScrip||[]:[]); seenWall=new Map(F?F.seenWall||[]:[]); seenPali=new Map(F?F.seenPali||[]:[]); barbSeen=new Set(F?F.barbSeen:[]);
   const G=MP.fogs[MP.foe]; if(G&&aiFog[MP.foe]){ aiFog[MP.foe].explored=new Set(G.explored); updateAIVision(MP.foe); }
   updateVision(); mpStore(d);
   if(before&&!fresh){
@@ -1241,7 +1260,7 @@ function newGame(seed){
   activeArmies=perArmy(false); seats.forEach(t=>{ if(isArmy(t)) activeArmies[t]=true; });
   units = seats.flatMap((team,i)=>isArmy(team)?ROSTERS[team].map((type,n)=>{ const sp=START[i][n]; return sp&&makeUnit(type,team,sp.c,sp.r); }).filter(Boolean):[]);
   turn=1; side=MP?Math.min(ME,MP.foe):ME; sel=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; busy=false; over=false; effects=[]; proj=null;
-  gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
+  gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
   omenNow=null; omenLast=null; stopAmbience(); omenNext=rollOmen(2); refreshOmenPanel(); loadOmenSfx();
   explored=new Set(); visible=new Set(); seenMine=new Map(); seenKeep=[null,null,null,null]; seenTower=new Map();
   MINES.forEach(m=>{ const o=info.owners[key(m.c,m.r)]; mineOwner.set(key(m.c,m.r),o!=null&&isArmy(seats[o])?seats[o]:null); });
@@ -1343,6 +1362,7 @@ function reach(u){
     if(climb&&cur.prev!==null&&tileCh(cur.c,cur.r)==='^') continue;   // a climb ends the move
     for(const [nc,nr] of neighbors(cur.c,cur.r)){
       const tc=tileCost(u.type.cls,nc,nr,u.team,climb); if(tc==null) continue;
+      if(u.type.cls==='ground'&&traps.size&&trapWarn(u,key(nc,nr))) continue;   // a spotted enemy trap: walk around it
       const occ=unitAt(nc,nr); if(occ && occ.team!==u.team) continue;
       let cost=cur.cost+tc; if(cost>u.mp) continue;
       if(climb&&tileCh(nc,nr)==='^') cost=u.mp;   // climbing takes all the movement left
@@ -1352,7 +1372,7 @@ function reach(u){
   }
   return res;
 }
-const canStop = (u,e) => !walls.has(key(e.c,e.r)) && (!unitAt(e.c,e.r) || (e.c===u.c && e.r===u.r));   // nobody ends a move on a wall
+const canStop = (u,e) => !blocked(key(e.c,e.r)) && !trapWarn(u,key(e.c,e.r)) && (!unitAt(e.c,e.r) || (e.c===u.c && e.r===u.r));   // nobody ends a move on a wall, a palisade or a trap they have spotted
 
 function targetsFrom(u,c,r){
   if(u.type.noattack) return [];
@@ -1391,7 +1411,7 @@ function spawnTiles(team,type){
   const owned=KEEPS.filter((k,i)=>keepOwner[i]===team);
   const myTowers=[...towers].filter(([k,tm])=>tm===team&&!towerSpent(k)).map(([k])=>({k,c:+k.split(',')[0],r:+k.split(',')[1]}));
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    if(unitAt(c,r)||walls.has(key(c,r))||tileCost(T.cls,c,r)==null) continue;
+    if(unitAt(c,r)||blocked(key(c,r))||tileCost(T.cls,c,r)==null) continue;
     if(type==='archertower'&&tileCh(c,r)!=='.') continue;   // towers are built on open grass only (no forest, crags, mines, keeps or water)
     let tw=null;
     const quotaOK=recruitsUsed[team]<recruitQuota(team);
@@ -1408,26 +1428,26 @@ function spawnTiles(team,type){
 function towerTiles(team){
   const out=[], mine=units.filter(u=>u.team===team), owned=KEEPS.filter((k,i)=>keepOwner[i]===team);
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    if(tileCh(c,r)!=='.'||towers.has(key(c,r))||walls.has(key(c,r))) continue;
+    if(tileCh(c,r)!=='.'||towers.has(key(c,r))||blocked(key(c,r))||traps.has(key(c,r))) continue;
     const occ=unitAt(c,r); if(occ&&occ.team!==team) continue;
     if(mine.some(u=>hexDist(u,{c,r})<=2)||owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=2)) out.push({c,r});
   }
   return out;
 }
-const costOf = (type,team=ME) => type==='wall' ? WALL_COST : type==='tower' ? towerCost(team) : type==='scrip' ? SCRIP_COST : (type==='merc' ? Math.max(1,TYPES.merc.cost-(team===2?1:0)-(hasTech(team,'charter')?1:0)) : TYPES[type].cost);   // Golden Valkyries hire Mercenaries for 2
+const costOf = (type,team=ME) => type==='wall' ? WALL_COST : type==='pali' ? PALI_COST : TRAP_KINDS.includes(type) ? TRAP_COST : type==='tower' ? towerCost(team) : type==='scrip' ? SCRIP_COST : (type==='merc' ? Math.max(1,TYPES.merc.cost-(team===2?1:0)-(hasTech(team,'charter')?1:0)) : TYPES[type].cost);   // Golden Valkyries hire Mercenaries for 2
 function scripTiles(team){   // anywhere you can see: open meadow or hills, no unit, no fort
   if(!scripEnabled()||scripOf(team)) return [];
   const out=[], seen=k=>team===ME?visible.has(k):!!(aiFog[team]&&aiFog[team].visible.has(k));
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r), ch=tileCh(c,r);
-    if((ch!=='.'&&ch!=='h')||unitAt(c,r)||towers.has(k)||walls.has(k)||scrip.has(k)||!seen(k)) continue; out.push({c,r}); }
+    if((ch!=='.'&&ch!=='h')||unitAt(c,r)||towers.has(k)||blocked(k)||traps.has(k)||scrip.has(k)||!seen(k)) continue; out.push({c,r}); }
   return out;
 }
 function wallTiles(team){   // meadow or hills close to the Dwarves, never beside an enemy and never near a keep they don't hold
-  if(team!==DWARF||wallsBuilt>=WALL_PER_TURN||walls.size>=WALL_MAX) return [];
+  if(team!==DWARF||wallsBuilt>=WALL_PER_TURN||walls.size+freeing[team].wall>=WALL_MAX) return [];   // a wall torn down this turn still counts until next turn
   const mine=units.filter(u=>u.team===team), foes=units.filter(u=>u.team!==team);
   const owned=KEEPS.filter((k,i)=>keepOwner[i]===team), other=KEEPS.filter((k,i)=>keepOwner[i]!==team), out=[];
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r), ch=tileCh(c,r), at={c,r};
-    if((ch!=='.'&&ch!=='h')||walls.has(k)||towers.has(k)||scrip.has(k)||unitAt(c,r)) continue;
+    if((ch!=='.'&&ch!=='h')||blocked(k)||traps.has(k)||towers.has(k)||scrip.has(k)||unitAt(c,r)) continue;
     if(!mine.some(u=>hexDist(u,at)<=2)&&!owned.some(([kc,kr])=>hexDist(at,{c:kc,r:kr})<=2)) continue;
     if(foes.some(u=>hexDist(u,at)<=1)||other.some(([kc,kr])=>hexDist(at,{c:kc,r:kr})<=WALL_KEEP_GAP)) continue;
     out.push({c,r}); }
@@ -1447,7 +1467,7 @@ function wallTargetsFrom(u,c,r){
     if(d>=u.type.rng[0]&&d<=rmax(u)&&(u.team===ME?visible.has(k):aiCanSee(u.team,wc,wr))) out.push({wall:true,c:wc,r:wr,team}); }
   return out;
 }
-const targetsOf = u => [...targetsFrom(u,u.c,u.r),...wallTargetsFrom(u,u.c,u.r)];   // everything u can attack from where it stands
+const targetsOf = u => [...targetsFrom(u,u.c,u.r),...wallTargetsFrom(u,u.c,u.r),...paliTargetsFrom(u,u.c,u.r)];   // everything u can attack from where it stands
 async function wallFx(a,c,r){   // the shot, then the wall comes down
   const seen=unitVisible(a)||isVis(c,r);
   if(seen){ const A=upos(a), W=center(c,r), dx=W.x-A.x, dy=W.y-A.y, len=Math.hypot(dx,dy)||1, kind=a.key==='catapult'?'stone':'fire';
@@ -1463,7 +1483,151 @@ async function attackWall(a,w){
   await wallFx(a,w.c,w.r);
   refreshUI();
 }
-const tilesFor = (team,type) => type==='wall' ? wallTiles(team) : type==='tower' ? towerTiles(team) : type==='scrip' ? scripTiles(team) : spawnTiles(team,type);
+const tilesFor = (team,type) => type==='wall' ? wallTiles(team) : type==='pali' ? paliTiles(team) : TRAP_KINDS.includes(type) ? trapTiles(team) : type==='tower' ? towerTiles(team) : type==='scrip' ? scripTiles(team) : spawnTiles(team,type);
+// ---------------------------------------------------------------- defensive works: palisades, traps, tearing down
+const paliOf = t => { let n=0; for(const p of palis.values()) if(p.team===t) n++; return n; };
+const trapsOf = t => { let n=0; for(const p of traps.values()) if(p.team===t) n++; return n; };
+const trapWarn = (u,k) => { const t=traps.get(k); return !!t&&t.team!==u.team&&t.seen; };   // a spotted enemy trap: nobody walks into it on purpose
+const trapName = (team,kind) => kind==='snare' ? 'Snare' : team===DWARF ? 'Rockfall' : 'Spike Pit';
+const xy = k => { const [c,r]=k.split(',').map(Number); return {c,r}; };
+// works go up near your own units, keeps or forts and never beside an enemy: no digging traps on the enemy's front porch
+function worksOK(team,c,r){
+  const at={c,r};
+  if(units.some(u=>u.team!==team&&!u.aboard&&hexDist(u,at)<=1)) return false;
+  return units.some(u=>u.team===team&&!u.aboard&&hexDist(u,at)<=2)
+    || KEEPS.some(([kc,kr],i)=>keepOwner[i]===team&&hexDist(at,{c:kc,r:kr})<=2)
+    || [...towers].some(([k,tm])=>tm===team&&hexDist(at,xy(k))<=2);
+}
+function worksTiles(team){
+  const out=[];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r), ch=tileCh(c,r);
+    if((ch!=='.'&&ch!=='h'&&ch!=='f')||blocked(k)||traps.has(k)||towers.has(k)||scrip.has(k)||unitAt(c,r)) continue;
+    if(worksOK(team,c,r)) out.push({c,r}); }
+  return out;
+}
+const paliTiles = team => (!isArmy(team)||team===DWARF||paliOf(team)+freeing[team].pali>=PALI_MAX) ? [] : worksTiles(team);   // the Dwarves build stone instead
+const trapTiles = team => (!isArmy(team)||trapsOf(team)+freeing[team].trap>=TRAP_MAX) ? [] : worksTiles(team);
+function buildPali(team,c,r){
+  gold[team]-=PALI_COST; palis.set(key(c,r),{team,hp:PALI_HP});
+  if(team===ME||isVis(c,r)){ const p=center(c,r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:500,color:'#b08a52'});
+    log(`${FACTIONS[team].short} raises a palisade (-${PALI_COST}g).`,'t'+team); sfx('recruit'); }
+}
+function buildTrap(team,kind,c,r){
+  gold[team]-=TRAP_COST; traps.set(key(c,r),{team,kind,ench:false,seen:false});
+  if(team===ME){ log(`You hide a ${trapName(team,kind)} (-${TRAP_COST}g). Only you can see it.`,'t'+team); sfx('step'); }
+}
+// enemy palisades a unit could hack at from (c,r)
+function paliTargetsFrom(u,c,r){
+  if(u.type.noattack||!palis.size||!isArmy(u.team)&&u.team!==BARB_TEAM) return [];
+  if(u.team===ME) updateVision();
+  const out=[];
+  for(const [k,p] of palis){ if(p.team===u.team) continue; const q=xy(k), d=hexDist({c,r},q);
+    if(d>=u.type.rng[0]&&d<=rmax(u)&&(u.team===ME?visible.has(k):aiCanSee(u.team,q.c,q.r))) out.push({pali:true,c:q.c,r:q.r,team:p.team}); }
+  return out;
+}
+const burns = u => ['wizard','dragon','hydra'].includes(u.key) || !!u.type.siege;   // fire and siege tear through wood
+const paliDmg = u => Math.max(1,u.type.atk+atkBonus(u)-PALI_DEF)*(burns(u)?2:1);
+async function paliFx(a,c,r,amt){
+  const W=center(c,r); if(!(unitVisible(a)||isVis(c,r))) return;
+  const A=upos(a), dx=W.x-A.x, dy=W.y-A.y, len=Math.hypot(dx,dy)||1; ensureInView(W);
+  if(hexDist(a,{c,r})>1){ const kind=(a.key==='catapult'||a.key==='ship')?'stone':a.key==='wizard'?'magic':(a.type.shooter||a.key==='archertower')?'arrow':'fire';
+    sfx(kind==='arrow'?'arrow':kind==='stone'?'boom':kind);
+    await tween(Math.min(520,180+len*1.1),t=>{ const arc=kind==='stone'?-Math.sin(t*Math.PI)*S*1.6:kind==='arrow'?-Math.sin(t*Math.PI)*S*0.5:0; proj={kind,x:A.x+dx*t,y:A.y-S*0.4+dy*t+arc,ang:Math.atan2(dy,dx),t}; });
+    proj=null; }
+  else { await tween(130,t=>{ a.off={x:dx/len*S*0.55*t,y:dy/len*S*0.55*t}; }); await tween(130,t=>{ a.off={x:dx/len*S*0.55*(1-t),y:dy/len*S*0.55*(1-t)}; }); a.off={x:0,y:0}; }
+  sfx('hit'); fxBurst(W.x,W.y-S*0.35,burns(a)?'ember':'splinter','#b08a52'); addText(W.x,W.y-S*1.1,'-'+amt,burns(a)?'#ffb050':'#ffd0a0');
+}
+async function attackPali(a,p){
+  const k=key(p.c,p.r), pal=palis.get(k); if(!pal) return;
+  undoSnap=null; const amt=paliDmg(a); mpRec({k:'pali',a:a.id,c:p.c,r:p.r,amt});
+  a.done=true; a.moved=true; a.fought=true;
+  await paliFx(a,p.c,p.r,amt);
+  pal.hp-=amt; const seen=unitVisible(a)||isVis(p.c,p.r);
+  if(pal.hp<=0){ palis.delete(k); seenPali.delete(k);
+    if(seen){ const W=center(p.c,p.r); sfx('boom'); fxBurst(W.x,W.y-S*0.3,'dust','#b08a52'); effects.push({ring:true,x:W.x,y:W.y-S*0.3,t0:performance.now(),life:600,color:'#b08a52'}); addText(W.x,W.y-S*1.5,'Palisade down!','#ffd0a0'); log(`${a.name} breaks through a palisade!`,'t'+a.team); } }
+  else if(seen) log(`${a.name} hacks at a palisade (${pal.hp}/${PALI_HP} left).`,'t'+a.team);
+  refreshUI();
+}
+// what a unit can do to its own works beside it: tear down a wall or palisade, pick up a trap, or (Wizards) enchant one. Never while an enemy stands next to the work.
+const WORK_REFUND = {wall:Math.floor(WALL_COST/2), pali:Math.floor(PALI_COST/2), trap:Math.floor(TRAP_COST/2)};
+function workActs(u){
+  const out={tear:[],pick:[],ench:[]};
+  if(!u||u.aboard||u.done||!isArmy(u.team)||u.type.mv===0||u.type.noattack) return out;
+  const quiet=(c,r)=>!units.some(x=>x.team!==u.team&&!x.aboard&&hexDist(x,{c,r})<=1);
+  for(const [c,r] of [[u.c,u.r],...neighbors(u.c,u.r)]){ const k=key(c,r);
+    if((walls.get(k)===u.team||(palis.get(k)||{}).team===u.team)&&quiet(c,r)) out.tear.push({c,r});
+    const t=traps.get(k);
+    if(t&&t.team===u.team){ if(quiet(c,r)) out.pick.push({c,r}); if(u.key==='wizard'&&!t.ench&&mana[u.team]>=ENCH_MANA) out.ench.push({c,r}); } }
+  return out;
+}
+async function doWork(u,kind,c,r){
+  const k=key(c,r), team=u.team, seen=team===ME||isVis(c,r), p=center(c,r);
+  u.done=true; u.moved=true; u.mp=0;
+  if(kind==='tear'){
+    const isWall=walls.get(k)===team, back=isWall?WORK_REFUND.wall:WORK_REFUND.pali;
+    if(isWall){ walls.delete(k); seenWall.delete(k); freeing[team].wall++; } else { palis.delete(k); seenPali.delete(k); freeing[team].pali++; }
+    gold[team]+=back;
+    if(seen){ effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:600,color:'#c9b38a'}); fxBurst(p.x,p.y-S*0.3,'dust',FACTIONS[team].color); sfx('step');
+      log(`${u.name} tears down ${isWall?'a stone wall':'a palisade'}${team===ME?` (+${back}g). You can build it again elsewhere next turn`:''}.`,'t'+team); }
+  } else if(kind==='pick'){
+    const t=traps.get(k); traps.delete(k); freeing[team].trap++; gold[team]+=WORK_REFUND.trap;
+    if(team===ME){ sfx('step'); log(`${u.name} picks up the ${trapName(team,t.kind)} (+${WORK_REFUND.trap}g). You can set it again next turn.`,'t'+team); }
+  } else if(kind==='ench'){
+    const t=traps.get(k); t.ench=true; mana[team]-=ENCH_MANA;
+    if(team===ME){ effects.push({ring:true,x:p.x,y:p.y-S*0.2,t0:performance.now(),life:800,color:'#c08bff'}); sfx('magic');
+      log(`${u.name} enchants the ${trapName(team,t.kind)} (-${ENCH_MANA} mana): ${t.kind==='snare'?'it holds one turn longer':`+${ENCH_DMG} damage`}.`,'t'+team); }
+  }
+  mpRec({k:'work',id:u.id,w:kind,c,r});
+}
+function startWork(kind){
+  if(!sel||busy||side!==ME||over) return;
+  const tiles=workActs(sel)[kind]; if(!tiles.length) return;
+  if(workMode&&workMode.kind===kind){ workMode=null; refreshUI(); return; }
+  if(tiles.length===1){ runWork(sel,kind,tiles[0].c,tiles[0].r); return; }
+  workMode={kind,tiles}; refreshUI();
+}
+async function runWork(u,kind,c,r){
+  undoSnap=takeSnap(kind==='tear'?'tear-down':kind==='pick'?'trap pick-up':'enchantment');
+  workMode=null; busy=true; clearSel(); await doWork(u,kind,c,r); busy=false; refreshUI(); maybeAutoEnd();
+}
+// traps: walkers spring one on any hex they enter, flyers only where they land. The trap is used up; its owner's troops never set it off.
+const snareHold = (t,u) => (u.key==='steamtank'||u.key==='hydra'?1:SNARE_TURNS)+(t.ench?1:0);
+const trapDmg = t => (t.team===DWARF?ROCK_DMG:SPIKE_DMG)+(t.ench?ENCH_DMG:0);
+function trapStop(u,path){
+  if(!traps.size||u.aboard||u.type.cls==='water') return -1;
+  for(let i=1;i<path.length;i++){ const t=traps.get(key(path[i].c,path[i].r)); if(t&&t.team!==u.team&&(u.type.cls!=='fly'||i===path.length-1)) return i; }
+  return -1;
+}
+async function springTrap(u,k){
+  const t=traps.get(k); if(!t) return; traps.delete(k); undoSnap=null;
+  const p=upos(u), seen=unitVisible(u)||t.team===ME, name=trapName(t.team,t.kind);
+  u.mp=0; u.dug=0; u.digAt=null;
+  if(seen) ensureInView(p);
+  if(t.kind==='snare'){
+    u.snared=Math.max(u.snared||0,snareHold(t,u));
+    if(seen){ sfx('step'); effects.push({ring:true,x:p.x,y:p.y-S*0.2,t0:performance.now(),life:700,color:'#c9a46a'}); addText(p.x,p.y-S*1.3,'Snared!','#e8c890');
+      log(`${u.name} is caught in ${t.ench?'an enchanted':'a'} snare! It cannot move for ${u.snared} turn${u.snared>1?'s':''}, but it can still fight.`,'t'+t.team); await sleep(350); }
+    return;
+  }
+  const amt=trapDmg(t); u.hp=Math.max(0,u.hp-amt); u.fought=true;
+  if(seen){ sfx('boom'); fxShake(5); fxBurst(p.x,p.y-S*0.3,t.team===DWARF?'dust':'splinter','#8a7a60'); addText(p.x,p.y-S*1.2,'-'+amt,'#ff5a4d');
+    log(`${u.name} ${t.team===DWARF?'is crushed by':'falls into'} ${t.ench?'an enchanted':'a'} ${name}: ${amt} damage!`,'t'+t.team);
+    await tween(260,q=>{ const z=(1-q)*5; u.off={x:(Math.random()-.5)*z*2,y:(Math.random()-.5)*z}; }); u.off={x:0,y:0}; }
+  if(u.hp<=0){
+    if(seen){ log(`${u.name} is destroyed!`,'sys'); sfx('die'); fxBurst(p.x,p.y-S*0.4,'death',FACTIONS[u.team].color); await tween(450,q=>{ u.alpha=1-q; u.off={x:0,y:q*S*0.3}; }); }
+    giantBounty({team:t.team},u);
+    if(towers.get(key(u.c,u.r))===u.team) towers.delete(key(u.c,u.r));
+    units=units.filter(x=>x!==u); if(sel===u) clearSel();
+    checkEnd();
+  }
+}
+// Scouts spot enemy traps within their sight; once spotted, everyone can see that trap
+function scoutTraps(t){
+  if(!traps.size) return;
+  for(const s of units){ if(s.team!==t||s.key!=='scout'||s.aboard) continue; const rad=(s.type.vision||VISION)+(t===3?1:0);
+    for(const [k,tr] of traps){ if(tr.team===t||tr.seen) continue; const q=xy(k); if(hexDist(s,q)<=rad){ tr.seen=true;
+      if(t===ME&&logEl){ log(`Your Scout spots a hidden ${trapName(tr.team,tr.kind)}!`,'sys'); const P=center(q.c,q.r); addText(P.x,P.y-S*1.0,'Trap!','#ffcf6a'); } } } }
+}
 function buildScrip(team,c,r){
   gold[team]-=SCRIP_COST; scrip.set(key(c,r),team);
   if(team===ME||isVis(c,r)){ const p=center(c,r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:600,color:'#e8d9a0'});
@@ -1604,10 +1768,15 @@ function healTeam(t){
 function startTeamTurn(t){
   for(const u of [...units]){ if(u.team===t&&u.key==='merc'&&--u.rounds<=0){ units=units.filter(x=>x!==u); units.forEach(h=>{ h.cargo=h.cargo.filter(x=>x!==u); }); if(sel===u) clearSel();
     if(t===ME){ const p=center(u.c,u.r); addText(p.x,p.y-S*1.2,'Contract ended',FACTIONS[ME].color); log('A Mercenary\'s contract has ended. He walks away.','sys'); } } }
+  for(const u of units){ if(u.team!==t) continue; const here=key(u.c,u.r), was=u.dug||0;   // a foot or mounted unit that stood still for a whole turn digs in a little deeper
+    u.dug=(u.type.cls==='ground'&&u.type.mv>0&&u.digAt===here)?Math.min(DIG_MAX,was+1):0; u.digAt=here;
+    if(u.dug>was&&(t===ME||isVis(u.c,u.r))){ const p=center(u.c,u.r); addText(p.x,p.y-S*1.25,`Dug in +${u.dug}`,'#d8b47a'); } }
   healTeam(t); paladinAura(t); recruitsUsed[t]=0; if(t===DWARF) wallsBuilt=0;
   for(const [k,tm] of towers) if(tm===t) for(let i=0;i<TOWER_RECRUITS;i++) towerUsed.delete(towerUseId(k,i));
   units.filter(u=>u.team===t).forEach(u=>{u.done=false;u.moved=false;u.steps=0;u.mp=mvOf(u);u.cargo.forEach(c=>{c.done=false;c.moved=false;c.steps=0;c.mp=mvOf(c);});});
   units.filter(u=>u.team===t&&u.stun>0).forEach(u=>{ u.done=true; u.moved=true; u.mp=0; u.stun--; });   // stunned by Flash: loses this turn
+  units.filter(u=>u.team===t).forEach(u=>{ u.held=u.snared>0; if(u.held){ u.mp=0; u.snared--; } });   // caught in a snare: can still fight, cannot move
+  freeing[t]={wall:0,pali:0,trap:0};
   wizardAttune(t);
   researchRoll(t);
   mana[t]=Math.min(MANA_CAP,mana[t]+manaIncome(t));
@@ -1785,8 +1954,9 @@ function updateVision(){
   visible.forEach(k=>explored.add(k));
   for(const m of MINES){ const k=key(m.c,m.r); if(visible.has(k)) seenMine.set(k,mineOwner.get(k)); }
   KEEPS.forEach(([c,r],i)=>{ if(visible.has(key(c,r))) seenKeep[i]=keepOwner[i]; });
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r); if(visible.has(k)){ if(towers.has(k)) seenTower.set(k,towers.get(k)); else seenTower.delete(k); if(scrip.has(k)) seenScrip.set(k,scrip.get(k)); else seenScrip.delete(k); if(walls.has(k)) seenWall.set(k,walls.get(k)); else seenWall.delete(k); } }
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r); if(visible.has(k)){ if(towers.has(k)) seenTower.set(k,towers.get(k)); else seenTower.delete(k); if(scrip.has(k)) seenScrip.set(k,scrip.get(k)); else seenScrip.delete(k); if(walls.has(k)) seenWall.set(k,walls.get(k)); else seenWall.delete(k); if(palis.has(k)) seenPali.set(k,palis.get(k).team); else seenPali.delete(k); } }
   for(const b of units) if(b.key==='barbtower'&&!barbSeen.has(b.id)&&visible.has(key(b.c,b.r))){ barbSeen.add(b.id); if(logEl) log('You have discovered a Barbarian Tower!','sys'); }
+  scoutTraps(ME);
 }
 function revealAround(c,r,rad=VISION){ const t=new Set(); visTiles([{c,r,type:{vision:rad}}],t); t.forEach(k=>explored.add(k)); }
 function ensureInView(pt){
@@ -1796,7 +1966,9 @@ function ensureInView(pt){
     sc.scrollTo({left:pt.x-sc.clientWidth/2,top:pt.y-sc.clientHeight/2,behavior:'smooth'});
 }
 
-async function moveUnit(u,path){
+async function moveUnit(u,path){   // returns false if a trap stopped the move (the unit may even be dead)
+  const ti=mpReplaying?-1:trapStop(u,path); if(ti>0) path=path.slice(0,ti+1);
+  if(!mpReplaying&&path.length>1){ u.dug=0; u.digAt=null; }   // leaving the earthworks
   mpRec({k:'move',id:u.id,path:path.map(p=>({c:p.c,r:p.r}))});
   for(let i=1;i<path.length;i++){
     if(u.team===ME) revealAround(path[i].c,path[i].r,(u.type.vision||VISION)+(u.team===3?1:0)+(hasTech(u.team,'cart')?1:0)+(u.type.cls!=='fly'&&tileCh(path[i].c,path[i].r)==='h'?1:0));
@@ -1809,6 +1981,8 @@ async function moveUnit(u,path){
   }
   const last=path[path.length-1]; u.c=last.c; u.r=last.r; u.anim=null;
   captureAt(u);
+  if(ti>0){ await springTrap(u,key(last.c,last.r)); return false; }
+  return true;
 }
 function pathTo(info,c,r){
   const p=[]; let k=key(c,r);
@@ -1985,7 +2159,7 @@ function secretDragon(){
 }
 
 // ---------------------------------------------------------------- player input
-function clearSel(){ sel=null; moveInfo=null; targets=[]; boardShips=[]; spellMode=null; }
+function clearSel(){ sel=null; moveInfo=null; targets=[]; boardShips=[]; spellMode=null; workMode=null; }
 const canStrike = u => !u.type.noattack && !(u.type.stat&&u.moved) && targetsOf(u).length>0;
 const actionable = u => (!u.done && (u.mp>0 || canStrike(u))) || u.cargo.some(c=>!c.done && (landTiles(u).length>0 || fireTargets(c).length>0));
 const selectable = u => u.team===ME && actionable(u);
@@ -2027,7 +2201,7 @@ async function unloadAll(sh){
   busy=false; refreshUI(); maybeAutoEnd();
 }
 function select(u){
-  recruitType=null; spawnSet=[]; spellMode=null;
+  recruitType=null; spawnSet=[]; spellMode=null; workMode=null;
   sel=u; moveInfo=(u.done||u.mp<=0)?null:reach(u); boardShips=[];
   targets=(u.type.stat&&u.moved)?[]:targetsOf(u);
   if(moveInfo&&u.type.cls==='ground'&&u.type.mv>0&&!u.type.heavy) boardShips=units.filter(s=>s.team===u.team&&s.type.cap&&s.cargo.length<capOf(s)&&boardSpot(u,s));
@@ -2061,13 +2235,18 @@ async function onTile(c,r,pickedUnit){
   if(recruitType){
     const ent=spawnSet.find(t=>t.c===c&&t.r===r);
     if(ent){
-      undoSnap=takeSnap(recruitType==='tower'?'fort':recruitType==='scrip'?'Scriptorium':recruitType==='wall'?'wall':'recruit');
-      if(recruitType==='wall') buildWall(ME,c,r); else if(recruitType==='tower') buildTower(ME,c,r); else if(recruitType==='scrip') buildScrip(ME,c,r); else recruit(ME,recruitType,c,r,ent.tower);
+      undoSnap=takeSnap(recruitType==='tower'?'fort':recruitType==='scrip'?'Scriptorium':recruitType==='wall'?'wall':recruitType==='pali'?'palisade':TRAP_KINDS.includes(recruitType)?'trap':'recruit');
+      if(recruitType==='pali') buildPali(ME,c,r); else if(TRAP_KINDS.includes(recruitType)) buildTrap(ME,recruitType,c,r); else if(recruitType==='wall') buildWall(ME,c,r); else if(recruitType==='tower') buildTower(ME,c,r); else if(recruitType==='scrip') buildScrip(ME,c,r); else recruit(ME,recruitType,c,r,ent.tower);
       if(recruitType==='scrip'||gold[ME]<costOf(recruitType)){ recruitType=null; spawnSet=[]; } else { spawnSet=tilesFor(ME,recruitType); if(!spawnSet.length) recruitType=null; }
       refreshUI(); maybeAutoEnd(); return;
     }
     recruitType=null; spawnSet=[]; refreshUI();
     if(!u) return;
+  }
+  if(sel&&workMode){
+    const hit=workMode.tiles.find(t=>t.c===c&&t.r===r);
+    if(hit){ await runWork(sel,workMode.kind,c,r); return; }
+    workMode=null; refreshUI(); return;
   }
   if(sel&&spellMode){
     if(u&&targets.includes(u)){ busy=true; const w=sel, k=spellMode; spellMode=null; clearSel(); refreshUI(); await castSpell(w,k,u); busy=false; refreshUI(); maybeAutoEnd(); return; }
@@ -2078,7 +2257,7 @@ async function onTile(c,r,pickedUnit){
       undoSnap=takeSnap('boarding');
       busy=true; const m=sel, ship=u, spot=boardSpot(m,ship), path=pathTo(moveInfo,spot.c,spot.r);
       clearSel(); refreshUI();
-      if(path.length>1) await moveUnit(m,path);
+      if(path.length>1&&!(await moveUnit(m,path))){ busy=false; if(units.includes(m)&&actionable(m)) select(m); else refreshUI(); maybeAutoEnd(); return; }   // a trap stopped it short of the ship
       units=units.filter(x=>x!==m); m.aboard=ship; m.c=ship.c; m.r=ship.r; ship.cargo.push(m);
       m.mp=0; m.moved=true;   // the passenger's walking is over, but it can still land this turn; the ship keeps its move
       mpRec({k:'board',id:m.id,ship:ship.id});
@@ -2091,8 +2270,8 @@ async function onTile(c,r,pickedUnit){
       await performAttack(a,u); busy=false; refreshUI(); maybeAutoEnd(); return;
     }
     if(u===sel){ clearSel(); refreshUI(); return; }
-    const wt=!u&&targets.find(t=>t.wall&&t.c===c&&t.r===r);
-    if(wt){ busy=true; const a=sel; clearSel(); refreshUI(); await attackWall(a,wt); busy=false; refreshUI(); maybeAutoEnd(); return; }
+    const wt=!u&&targets.find(t=>(t.wall||t.pali)&&t.c===c&&t.r===r);
+    if(wt){ busy=true; const a=sel; clearSel(); refreshUI(); if(wt.pali) await attackPali(a,wt); else await attackWall(a,wt); busy=false; refreshUI(); maybeAutoEnd(); return; }
     if(moveInfo && !u){
       const e=moveInfo.get(key(c,r));
       if(e && canStop(sel,e)){
@@ -2100,6 +2279,7 @@ async function onTile(c,r,pickedUnit){
         busy=true; const m=sel, path=pathTo(moveInfo,c,r), wasAboard=!!m.aboard;
         if(m.aboard){ const sh=m.aboard; sh.cargo=sh.cargo.filter(x=>x!==m); units.push(m); m.aboard=null; mpRec({k:'unload',id:m.id,ship:sh.id}); log(`${m.name} disembarks.`,'t'+ME); }
         moveInfo=null; targets=[]; boardShips=[]; await moveUnit(m,path);
+        if(!units.includes(m)){ busy=false; clearSel(); refreshUI(); maybeAutoEnd(); return; }   // died in a trap
         m.moved=true; m.steps+=path.length-1; m.mp=wasAboard?0:Math.max(0,m.mp-e.cost);
         if(path.length>1&&inZoc(m)){ m.mp=0; log(`${m.name} is engaged by the enemy and halts.`,'t'+ME); }   // zone of control: stepping next to an enemy ends the move
         m.cargo.forEach(x=>{x.c=m.c;x.r=m.r;});
@@ -2139,6 +2319,7 @@ function updateAIVision(t){
   F.visible.forEach(k=>F.explored.add(k));
   for(const m of MINES){ const k=key(m.c,m.r); if(F.visible.has(k)) F.seenMine.set(k,mineOwner.get(k)); }
   KEEPS.forEach(([c,r],i)=>{ if(F.visible.has(key(c,r))) F.seenKeep[i]=keepOwner[i]; });
+  scoutTraps(t);
 }
 const aiCanSee = (t,c,r) => !!aiFog[t] && aiFog[t].visible.has(key(c,r));
 // everything this army knows it wants: visible foes, known mines/keeps it doesn't hold, and unexplored ground (to scout)
@@ -2160,6 +2341,7 @@ function distMapMulti(cls,sources,team,climb){
       const [c,r,dist]=arr[i]; if(d.get(key(c,r))!==dist) continue;
       for(const [nc,nr] of neighbors(c,r)){
         let tc=tileCost(cls,nc,nr,team,climb);
+        if(tc==null&&cls==='ground'&&palis.size){ const pz=palis.get(key(nc,nr)); if(pz&&pz.team!==team) tc=(tileCh(nc,nr)==='f'?2:1)+6; }
         if(tc==null&&cls==='ground'&&walls.size){ const w=walls.get(key(nc,nr)); if(w!=null&&w!==team){ const open=tileCost(cls,nc,nr,w,climb); if(open!=null) tc=open+5; } }
         if(tc==null) continue;
         if(climb&&tileCh(nc,nr)==='^') tc=2;   // about a turn's walk
@@ -2217,7 +2399,7 @@ async function aiTryBoard(u,info,dm){
     let spot=null;
     for(const [c,r] of neighbors(sh.c,sh.r)){ const e=info.get(key(c,r)); if(e&&canStop(u,e)&&(!spot||e.cost<spot.cost)) spot=e; }
     if(!spot) continue;
-    const path=pathTo(info,spot.c,spot.r); if(path.length>1) await moveUnit(u,path);
+    const path=pathTo(info,spot.c,spot.r); if(path.length>1&&!(await moveUnit(u,path))) return true;   // caught in a trap on the way
     units=units.filter(x=>x!==u); u.aboard=sh; u.c=sh.c; u.r=sh.r; sh.cargo.push(u);
     u.mp=0; u.moved=true; mpRec({k:'board',id:u.id,ship:sh.id});
     if(isVis(sh.c,sh.r)){ log(`${u.name} boards the ${sh.name}.`,'t'+u.team); sfx('step'); await sleep(120); }
@@ -2252,11 +2434,28 @@ async function aiWalls(t){
     if(!best) break; buildWall(t,best.q.c,best.q.r); await sleep(250);
   }
 }
+// the computer fortifies once enemies close on its keeps: a palisade or two on the approaches, traps a little farther out
+async function aiDefend(t){
+  if(turn<3||!isArmy(t)) return;
+  updateAIVision(t);
+  const keeps=KEEPS.filter((k,i)=>keepOwner[i]===t).map(([c,r])=>({c,r})); if(!keeps.length) return;
+  const foes=units.filter(f=>isArmy(f.team)&&f.team!==t&&aiCanSee(t,f.c,f.r)); if(!foes.length) return;
+  const threat=Math.min(...foes.map(f=>Math.min(...keeps.map(k=>hexDist(f,k))))); if(threat>10) return;
+  const spare=()=>gold[t]-Math.min(aiReserve(t),threat<=6?0:10)-4;   // an enemy at the gates outranks saving up for research
+  const pick=(tiles,lo,hi)=>{ let best=null;
+    for(const q of tiles){ const home=Math.min(...keeps.map(k=>hexDist(q,k))); if(home<lo||home>hi) continue;
+      const near=Math.min(...foes.map(f=>hexDist(q,f))), wallish=neighbors(q.c,q.r).filter(([c,r])=>blocked(key(c,r))||tileCost('ground',c,r)==null).length;
+      const sc=-near+1.2*wallish+Math.random(); if(!best||sc>best.sc) best={q,sc}; }
+    return best&&best.q; };
+  if(t!==DWARF&&threat<=7&&paliOf(t)<3&&spare()>=PALI_COST){ const q=pick(paliTiles(t),2,3); if(q){ buildPali(t,q.c,q.r); await sleep(250); } }
+  if(trapsOf(t)<TRAP_MAX&&spare()>=TRAP_COST){ const q=pick(trapTiles(t),2,4); if(q) buildTrap(t,Math.random()<0.5?'snare':'spike',q.c,q.r); }
+}
 async function aiAct(u){
   if(u.done) return;
   if(u.type.noattack) return aiShip(u);
   updateAIVision(u.team);
   if(u.key==='wizard'&&await aiCastSpell(u)) return;
+  if(u.key==='wizard'&&mana[u.team]>=ENCH_MANA+6){ const w=workActs(u).ench[0]; if(w){ await doWork(u,'ench',w.c,w.r); return; } }   // a spare Wizard beside one of its traps enchants it
   const info=reach(u), dm=distMapMulti(u.type.cls,aiSources(u.team),u.team,climbs(u));
   if(await aiTryBoard(u,info,dm)) return;
   let best=null;
@@ -2278,15 +2477,18 @@ async function aiAct(u){
     } else {
       let d=dm.get(k)??Infinity; if(!isFinite(d)) d=60;
       // a siege unit with nobody to shoot knocks down the wall nearest the way it wants to go
-      const wall=still?wallTargetsFrom(ghost,e.c,e.r).sort((a,b)=>(dm.get(key(a.c,a.r))??99)-(dm.get(key(b.c,b.r))??99))[0]:null;
+      const here=dm.get(k)??99, wall=still?[...wallTargetsFrom(ghost,e.c,e.r),...paliTargetsFrom(ghost,e.c,e.r).filter(q=>(dm.get(key(q.c,q.r))??99)<here)]   // only hack at a palisade that stands in the way
+        .sort((a,b)=>(dm.get(key(a.c,a.r))??99)-(dm.get(key(b.c,b.r))??99))[0]:null;
       const score=-d+tdef*0.3+grab+(wall?4:0);
       if(!best||score>best.score) best={score,e,tgt:null,wall};
     }
   }
   if(!best) return;
   const {e,tgt,wall}=best;
-  if(e.c!==u.c||e.r!==u.r){ const path=pathTo(info,e.c,e.r); await moveUnit(u,path); u.steps=path.length-1; await sleep(70); }
+  if(e.c!==u.c||e.r!==u.r){ const path=pathTo(info,e.c,e.r), ok=await moveUnit(u,path); u.steps=path.length-1; await sleep(70);
+    if(!ok){ if(units.includes(u)) await aiAttackFrom(u); return; } }   // a trap stopped it short: fight from where it stands
   if(tgt&&units.includes(tgt)){ u.moved=true; await performAttack(u,tgt); await sleep(180); }
+  else if(wall&&wall.pali&&palis.has(key(wall.c,wall.r))){ await attackPali(u,wall); await sleep(180); }
   else if(wall&&walls.has(key(wall.c,wall.r))){ await attackWall(u,wall); await sleep(180); }
   else if(!tgt) await aiAttackFrom(u);
 }
@@ -2327,6 +2529,7 @@ async function aiTeamTurn(t){
   }
   if(!over) await aiTower(t);
   if(!over) await aiWalls(t);
+  if(!over) await aiDefend(t);
   if(!over) aiScrip(t);
   if(!over) await aiRecruit(t);
   checkEnd();
@@ -2424,7 +2627,7 @@ function spawnBarbTower(){
 async function barbTurn(){
   const mine=()=>units.filter(u=>u.team===BARB_TEAM);
   if(!mine().length&&Math.random()>0.12) return;
-  mine().forEach(u=>{ u.done=false; u.moved=false; u.steps=0; u.mp=u.type.mv; });
+  mine().forEach(u=>{ u.done=false; u.moved=false; u.steps=0; u.mp=u.type.mv; u.held=u.snared>0; if(u.held){ u.mp=0; u.snared--; } });
   const towersB=mine().filter(u=>u.key==='barbtower');
   if(towersB.length<(MP?9:6)+(mapSize==='large'?3:0)&&Math.random()<(MP?0.25:0.12)*(mapSize==='large'?1.5:1)) spawnBarbTower();               // a new tower rises somewhere undiscovered
   for(const tw of towersB) if(units.includes(tw)&&Math.random()<0.5) spawnBarbUnit(tw);   // 50%: one more recruit
@@ -2445,7 +2648,7 @@ async function giantAct(u){   // no tower to guard: hits whatever it can reach, 
     }
   }
   if(best){
-    if(best.e.c!==u.c||best.e.r!==u.r){ const path=pathTo(info,best.e.c,best.e.r); await moveUnit(u,path); u.steps=path.length-1; }
+    if(best.e.c!==u.c||best.e.r!==u.r){ const path=pathTo(info,best.e.c,best.e.r), ok=await moveUnit(u,path); u.steps=path.length-1; if(!ok){ if(units.includes(u)) await aiAttackFrom(u); return; } }
     if(units.includes(best.t)){ u.moved=true; await performAttack(u,best.t); }
     return;
   }
@@ -2475,7 +2678,7 @@ async function barbAct(u){
     }
   }
   if(best){
-    if(best.e.c!==u.c||best.e.r!==u.r){ const path=pathTo(info,best.e.c,best.e.r); await moveUnit(u,path); u.steps=path.length-1; }
+    if(best.e.c!==u.c||best.e.r!==u.r){ const path=pathTo(info,best.e.c,best.e.r), ok=await moveUnit(u,path); u.steps=path.length-1; if(!ok){ if(units.includes(u)) await aiAttackFrom(u); return; } }
     if(units.includes(best.t)){ u.moved=true; await performAttack(u,best.t); }
     return;
   }
@@ -2497,7 +2700,10 @@ function unitNotes(u){
   const T=u.type, n=[], pos={c:u.c,r:u.r}, ink=(t,c)=>n.push(`<li style="color:${c||'inherit'}">${t}</li>`);
   if(u.aboard) ink('Aboard a ship.');
   if(u.team===ME&&!u.aboard&&inZoc(u)) ink('<b>Engaged:</b> enemies next to it. It can step away, but must stop if it moves next to another enemy.','#9a4a2a');
-  if(u.key==='scout') ink('Slips past enemy zones of control.');
+  if(u.key==='scout') ink('Slips past enemy zones of control, and spots hidden enemy traps in its sight.');
+  if(u.dug>0) ink(`<b>Dug in:</b> +${u.dug} defence. Moving loses it.`,'#7a5a2a');
+  else if(u.team===ME&&u.type.cls==='ground'&&u.type.mv>0&&!u.aboard) ink(`Stand still a whole turn to dig in: +1 defence each turn, up to +${DIG_MAX}.`,'#7a6a4a');
+  if(u.snared>0||u.held) ink(`<b>Snared:</b> cannot move${u.snared>0?` for ${u.snared} more turn${u.snared>1?'s':''}`:' this turn'}. It can still fight.`,'#8a5a1a');
   if(climbs(u)) ink('<b>Mountain climber:</b> may enter crags; climbing ends the move.','#a63d17');
   if(u.key==='steamtank') ink('<b>Iron giant:</b> cannot climb mountains or board ships.','#a63d17');
   if(u.type.shooter&&u.aboard) ink('Can fire from the ship, and shoots back at anyone who attacks it.','#2a5a8a');
@@ -2553,6 +2759,8 @@ function tipHTML(k){
   if(k==='scrip') return `<div class="top"><img src="assets/tf_scriptorium.webp" alt="" style="width:60px;height:auto"><div><h4>Scriptorium</h4><div class="cost">${SCRIP_COST} gold · one per army</div></div></div><p style="margin:6px 0 0">Build it on any open hex you can see. It lets you <b>research technologies</b> (armour, dirigibles, army secrets...). A gamble: each discovery lands at a random time. <b>Guard it:</b> an enemy who ends a move on it captures it, costs the owner their newest tech, and you learn one.</p>`;
   if(k==='tower') return `<div class="top"><img src="assets/f${ME}_fort.webp" alt="" style="width:60px;height:auto"><div><h4>Fort</h4><div class="cost">${towerCost(ME)} gold</div></div></div>
     <p style="margin:6px 0 0">Build it on a grass hex near your units. <b>+2 defence</b> to your unit standing there, <b>+${SUPPLY_PER_FORT} supply</b> (army size), and it recruits <b>2 units per turn</b> on adjacent hexes (ships too, if water is adjacent). Collapses if that unit is slain; enemies can raze it.</p>`;
+  if(k==='pali') return `<div class="top"><div><h4>Palisade</h4><div class="cost">${PALI_COST} gold · ${PALI_MAX} standing</div></div></div><p style="margin:6px 0 0">A wooden stockade that fills a whole hex, on meadow, hills or forest within 2 hexes of your units, keep or fort (never beside an enemy). <b>It blocks every ground unit, yours too.</b> Flyers go over but cannot land. Any unit can hack at it (${PALI_HP} health); fire and siege do double. A unit beside it can tear it down for ${WORK_REFUND.pali} gold back and build it elsewhere next turn.</p>`;
+  if(TRAP_KINDS.includes(k)) return `<div class="top"><div><h4>${trapName(ME,k)}</h4><div class="cost">${TRAP_COST} gold · ${TRAP_MAX} traps out at a time</div></div></div><p style="margin:6px 0 0">${k==='snare'?`The first enemy to walk onto it is held: <b>cannot move for ${SNARE_TURNS} turns</b> (Steam Tank and Hydra: 1), but can still fight.`:`The first enemy to walk onto it takes <b>${ME===DWARF?ROCK_DMG:SPIKE_DMG} damage</b> and stops there. It can kill.`} Hidden from the enemy; your own troops never set it off. Flyers only spring it if they land on it. Enemy Scouts can spot it. Set it within 2 hexes of your units, keep or fort, never beside an enemy. A Wizard beside it can enchant it for ${ENCH_MANA} mana: ${k==='snare'?'+1 turn held':`+${ENCH_DMG} damage`}.</p>`;
   if(k==='wall') return `<div class="top"><div><h4>Stone Wall</h4><div class="cost">${WALL_COST} gold · ${WALL_PER_TURN} a turn · ${WALL_MAX} standing</div></div></div><p style="margin:6px 0 0">Build it on meadow or hills within 2 hexes of your units or keep (never beside an enemy or within ${WALL_KEEP_GAP} hexes of a keep you don't hold). Enemy ground units cannot pass; flyers go over but cannot land. Your Dwarves walk through. <b>Only a Catapult, Dragon or Hydra</b> can knock it down, in one hit.</p>`;
   const T=typeOf(ME,k), rng=T.rng[0]===T.rng[1]?T.rng[0]:T.rng[0]+'–'+T.rng[1];
   const why = gold[ME]<costOf(k) ? `Need ${costOf(k)-gold[ME]} more gold.` : !spawnTiles(ME,k).length ? (k==='archertower'?'No open space next to your units.':T.cls==='water'?'No open water near your keeps or forts.':'No open space near your keeps or forts.') : '';
@@ -2584,12 +2792,12 @@ function refreshUI(){
   const hp=hvis&&sel&&previewFor(hvis);   // hovering a target while a unit is selected still previews the attack
   setHTML('card', shown ? cardHTML(shown,hp?`<b>${hvis.name}:</b> ${hp}`:'')
     : hover&&!explored.has(key(hover.c,hover.r)) ? '<div class="empty"><b>Unexplored</b><br>Send units this way to reveal the map.</div>'
-    : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; fires arrows at enemies within 4 hexes at the start of its owner's turn; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
+    : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenPali.has(key(hover.c,hover.r))?`<br>🪵 ${FACTIONS[seenPali.get(key(hover.c,hover.r))].short} palisade${palis.has(key(hover.c,hover.r))&&isVis(hover.c,hover.r)?` (${palis.get(key(hover.c,hover.r)).hp}/${PALI_HP})`:''}: blocks every ground unit. Hack it down; fire and siege do double.`:''}${(()=>{ const t=traps.get(key(hover.c,hover.r)); return t&&(t.team===ME||t.seen)?`<br>🪤 ${t.team===ME?'Your':FACTIONS[t.team].short} ${trapName(t.team,t.kind)}${t.ench?' (enchanted)':''}: ${t.kind==='snare'?'holds the first enemy to walk on it':`${trapDmg(t)} damage to the first enemy to walk on it`}.`:''; })()}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; fires arrows at enemies within 4 hexes at the start of its owner's turn; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
     : '<div class="empty">Select one of your units, or hover anything for details.</div>');
   // shop
   const shop=setHTML('shop',`<h3><span>${supplyLeft(ME)<=0?`<b style="color:#ffb070">Army at full supply (${supplyCap(ME)})</b>`:`Recruit at your keeps · ${Math.min(recruitsLeft(ME),supplyLeft(ME))} left this turn`}</span><span>${COIN} ${gold[ME]}</span></h3><div class="grid">${shopFor(ME).map(k=>{
     const T=typeOf(ME,k), ok=gold[ME]>=costOf(k)&&side===ME&&!busy&&!over&&spawnTiles(ME,k).length>0;
-    return `<div class="sw" data-k="${k}"><button class="sec ${recruitType===k?'on':''}" data-k="${k}" ${ok||recruitType===k?'':'disabled'}><span>${T.short}</span><span>${costOf(k)}${COIN}</span></button></div>`;}).join('')}<div class="sw" data-k="tower" style="grid-column:1/3"><button class="sec ${recruitType==='tower'?'on':''}" data-k="tower" ${(gold[ME]>=towerCost(ME)&&side===ME&&!busy&&!over&&towerTiles(ME).length)||recruitType==='tower'?'':'disabled'}><span>Fort (+${hasTech(ME,'masonry')?3:2} def, +${SUPPLY_PER_FORT} supply, 2 recruits)</span><span>${towerCost(ME)}${COIN}</span></button></div>${ME===DWARF?`<div class="sw" data-k="wall" style="grid-column:1/3"><button class="sec ${recruitType==='wall'?'on':''}" data-k="wall" ${(gold[ME]>=WALL_COST&&side===ME&&!busy&&!over&&wallTiles(ME).length)||recruitType==='wall'?'':'disabled'}><span>Stone Wall (${walls.size}/${WALL_MAX} standing · ${Math.max(0,WALL_PER_TURN-wallsBuilt)} left)</span><span>${WALL_COST}${COIN}</span></button></div>`:''}${scripEnabled()?(scripOf(ME)?`<div class="sw" data-k="research" style="grid-column:1/3"><button class="sec" data-k="research"><span>📜 Scriptorium${research[ME]?' · researching…':''}</span><span>${techs[ME].length} learned</span></button></div>`:`<div class="sw" data-k="scrip" style="grid-column:1/3"><button class="sec ${recruitType==='scrip'?'on':''}" data-k="scrip" ${(gold[ME]>=SCRIP_COST&&side===ME&&!busy&&!over&&scripTiles(ME).length)||recruitType==='scrip'?'':'disabled'}><span>Scriptorium (research)</span><span>${SCRIP_COST}${COIN}</span></button></div>`):''}</div>`);
+    return `<div class="sw" data-k="${k}"><button class="sec ${recruitType===k?'on':''}" data-k="${k}" ${ok||recruitType===k?'':'disabled'}><span>${T.short}</span><span>${costOf(k)}${COIN}</span></button></div>`;}).join('')}<div class="sw" data-k="tower" style="grid-column:1/3"><button class="sec ${recruitType==='tower'?'on':''}" data-k="tower" ${(gold[ME]>=towerCost(ME)&&side===ME&&!busy&&!over&&towerTiles(ME).length)||recruitType==='tower'?'':'disabled'}><span>Fort (+${hasTech(ME,'masonry')?3:2} def, +${SUPPLY_PER_FORT} supply, 2 recruits)</span><span>${towerCost(ME)}${COIN}</span></button></div>${ME!==DWARF?`<div class="sw" data-k="pali" style="grid-column:1/3"><button class="sec ${recruitType==='pali'?'on':''}" data-k="pali" ${(gold[ME]>=PALI_COST&&side===ME&&!busy&&!over&&paliTiles(ME).length)||recruitType==='pali'?'':'disabled'}><span>Palisade (${paliOf(ME)}/${PALI_MAX} standing)</span><span>${PALI_COST}${COIN}</span></button></div>`:''}${TRAP_KINDS.map(k=>`<div class="sw" data-k="${k}"><button class="sec ${recruitType===k?'on':''}" data-k="${k}" ${(gold[ME]>=TRAP_COST&&side===ME&&!busy&&!over&&trapTiles(ME).length)||recruitType===k?'':'disabled'}><span>${trapName(ME,k)} (${trapsOf(ME)}/${TRAP_MAX})</span><span>${TRAP_COST}${COIN}</span></button></div>`).join('')}${ME===DWARF?`<div class="sw" data-k="wall" style="grid-column:1/3"><button class="sec ${recruitType==='wall'?'on':''}" data-k="wall" ${(gold[ME]>=WALL_COST&&side===ME&&!busy&&!over&&wallTiles(ME).length)||recruitType==='wall'?'':'disabled'}><span>Stone Wall (${walls.size}/${WALL_MAX} standing · ${Math.max(0,WALL_PER_TURN-wallsBuilt)} left)</span><span>${WALL_COST}${COIN}</span></button></div>`:''}${scripEnabled()?(scripOf(ME)?`<div class="sw" data-k="research" style="grid-column:1/3"><button class="sec" data-k="research"><span>📜 Scriptorium${research[ME]?' · researching…':''}</span><span>${techs[ME].length} learned</span></button></div>`:`<div class="sw" data-k="scrip" style="grid-column:1/3"><button class="sec ${recruitType==='scrip'?'on':''}" data-k="scrip" ${(gold[ME]>=SCRIP_COST&&side===ME&&!busy&&!over&&scripTiles(ME).length)||recruitType==='scrip'?'':'disabled'}><span>Scriptorium (research)</span><span>${SCRIP_COST}${COIN}</span></button></div>`):''}</div>`);
   shop.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='research') openScriptorium(); else chooseRecruit(b.dataset.k); });
   shop.querySelectorAll('.sw').forEach(w=>{ w.onmouseenter=()=>showTip(w); w.onmouseleave=hideTip; });
   const cp=sel&&sel.cargo.length&&side===ME&&!busy?sel:null;
@@ -2599,10 +2807,19 @@ function refreshUI(){
   { const sp=sel&&sel.key==='wizard'&&sel.team===ME&&!sel.done&&!sel.aboard&&side===ME&&!busy&&!over?sel:null;
     const spEl=setHTML('spells',sp?`<h3><span>Wizard spells (instead of attacking)</span><span>🔮 ${mana[ME]}</span></h3><div class="grid">${Object.entries(SPELLS).map(([k,d])=>{ const ok=mana[ME]>=d.cost&&spellTargets(sp,k).length>0; return `<button class="sec ${spellMode===k?'on':''}" data-s="${k}" title="${d.desc}" ${ok||spellMode===k?'':'disabled'}><span>${d.name}</span><span>${d.cost}🔮</span></button>`; }).join('')}</div>`:'');
     spEl.querySelectorAll('button').forEach(b=>b.onclick=()=>startSpell(b.dataset.s)); }
+  { const wu=sel&&sel.team===ME&&side===ME&&!busy&&!over?sel:null, wa=wu?workActs(wu):null;
+    const btn=(k,label,n,extra)=>n?`<button class="sec ${workMode&&workMode.kind===k?'on':''}" data-w="${k}"><span>${label}${n>1?` (${n})`:''}</span><span>${extra||''}</span></button>`:'';
+    const any=wa&&(wa.tear.length||wa.pick.length||wa.ench.length);
+    const wel=setHTML('works',any?`<h3><span>Your works beside this unit (uses its turn)</span></h3><div class="grid">${btn('tear','Tear down',wa.tear.length,(()=>{ const v=[...new Set(wa.tear.map(q=>walls.has(key(q.c,q.r))?WORK_REFUND.wall:WORK_REFUND.pali))].sort((x,y)=>x-y); return `+${v.join('–')}${COIN}`; })())}${btn('pick','Pick up trap',wa.pick.length,`+${WORK_REFUND.trap}${COIN}`)}${btn('ench','Enchant trap',wa.ench.length,`${ENCH_MANA}🔮`)}</div>`:'');
+    wel.querySelectorAll('button').forEach(b=>b.onclick=()=>startWork(b.dataset.w)); }
   let h='Click one of your units to begin.';
   if(over) h='The battle is over.';
   else if(side!==ME) h=`${FACTIONS[side].name} is moving…`;
   else if(recruitType==='scrip') h='Click any open meadow or hill hex you can see to raise your Scriptorium. Guard it: an enemy who ends a move on it captures it.';
+  else if(workMode) h=workMode.kind==='tear'?'Click a highlighted wall or palisade to tear it down. You get some gold back and can build it again elsewhere next turn.':workMode.kind==='pick'?'Click a highlighted trap to pick it up. You can set it again next turn.':`Click a highlighted trap to enchant it (${ENCH_MANA} mana).`;
+  else if(recruitType==='pali') h=`Click a green hex to raise a palisade. It blocks every ground unit, yours too, until it is hacked down (${PALI_HP} health) or you tear it down.`;
+  else if(recruitType==='snare') h='Click a green hex to hide a snare. An enemy who walks onto it cannot move for 2 turns (Steam Tank and Hydra: 1). Only you can see it.';
+  else if(recruitType==='spike') h=`Click a green hex to hide a ${trapName(ME,'spike')}: ${ME===DWARF?ROCK_DMG:SPIKE_DMG} damage to the first enemy who walks onto it, and it stops there. Only you can see it.`;
   else if(recruitType==='wall') h='Click a green hex to raise a stone wall. Enemy ground units cannot pass it; your Dwarves can.';
   else if(recruitType==='tower') h=`Click a green grass hex to build a fort: +2 defence for your unit there, +${SUPPLY_PER_FORT} supply, and two recruits per turn on adjacent hexes. It collapses if that unit dies; enemies can raze it.`;
   else if(recruitType==='archertower') h='Click a green grass hex next to any of your units (or near a keep or fort) to build an Archer Tower. Grass only. It rests until next turn.';
@@ -2613,7 +2830,7 @@ function refreshUI(){
   else if(sel&&sel.aboard) h='Click a highlighted shore hex to disembark. Landing ends this unit\'s turn.';
   else if(sel&&sel.type.noattack) h=`Blue hex = sail (${sel.mp} movement left). Passengers unload onto adjacent land.`;
   else if(sel&&boardShips.length) h=`Blue hex = move (${sel.mp} left). Click a green-ringed ship to board it; the ship can still sail and land it this turn.`;
-  else if(sel&&sel.mp>0) h=(sel.type.stat?'Moving means it cannot fire this turn. ':'')+`Blue hex = move (${sel.mp} movement left). ${targets.length?(targets.every(t=>t.wall)?'Red-ringed wall = knock it down.':'Red-ringed enemy = attack.'):''}`;
+  else if(sel&&sel.mp>0) h=(sel.type.stat?'Moving means it cannot fire this turn. ':'')+`Blue hex = move (${sel.mp} movement left). ${targets.length?(targets.every(t=>t.wall||t.pali)?'Red-ringed wall or palisade = attack it.':'Red-ringed enemy = attack.'):''}`;
   else if(sel) h='No movement left. Choose a red-ringed enemy to attack, or press Wait.';
   else if(alive(ME).length&&alive(ME).every(u=>!actionable(u))) h='All units have acted. Recruit more, or end your turn.';
   document.getElementById('hint').textContent=h;
@@ -2894,6 +3111,8 @@ function drawUnit(u){
   u.cargo.forEach((cu,i)=>{ const cm=SPRM[cu.sprite]||SPR[cu.key], ci=IMG[cu.sprite], k2=(0.8*S)/cm.bw, cx=p.x+u.off.x+(i?0.42:-0.42)*S, cb=p.y+u.off.y+S*0.15;
     if(ci.complete&&ci.naturalWidth) ctx.drawImage(ci,cx-cm.cx*k2,cb-cm.bottom*k2,cm.w*k2,cm.h*k2); });
   ctx.restore();
+  if(u.dug>0&&!u.aboard&&u.alpha>0.5) drawEarthworks(u,p);
+  if((u.snared>0||u.held)&&u.alpha>0.5){ ctx.save(); ctx.font='700 '+Math.round(S*0.3)+'px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#e8c890'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const sx=p.x+u.off.x, sy=p.y+u.off.y-S*1.55; ctx.strokeText('➰ snared',sx,sy); ctx.fillText('➰ snared',sx,sy); ctx.restore(); }
   if(u.stun>0&&u.alpha>0.5){ ctx.save(); ctx.font='700 '+Math.round(S*0.32)+'px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff3a0'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const sx=p.x+u.off.x, sy=p.y+u.off.y-S*1.55; ctx.strokeText('✦ stunned',sx,sy); ctx.fillText('✦ stunned',sx,sy); ctx.restore(); }
   if(u.key==='merc'&&u.alpha>0.5){ const bx2=p.x+u.off.x+S*0.55, by2=p.y+u.off.y-S*1.55; ctx.beginPath(); ctx.arc(bx2,by2,S*0.24,0,Math.PI*2); ctx.fillStyle='#1b1710'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=FACTIONS[u.team].color; ctx.stroke(); ctx.fillStyle='#f1e3b0'; ctx.font='700 '+Math.round(S*0.3)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(u.rounds,bx2,by2+1); ctx.textBaseline='alphabetic'; }
   if(u.alpha>0.5){
@@ -2905,6 +3124,66 @@ function drawUnit(u){
   }
 }
 
+// ---- placeholder art for the defensive works, drawn in code
+function drawPali(s){   // a ring of sharpened logs filling the hex; logs go missing and lean as it takes damage
+  const {x,y}=center(s.c,s.r), n=16, R=S*0.74, hFull=S*0.6, dmg=s.hp!=null?1-Math.max(0,s.hp)/PALI_HP:0;
+  const posts=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; posts.push({i,px:x+Math.cos(a)*R,py:y+Math.sin(a)*R*TILT}); }
+  posts.sort((p,q)=>p.py-q.py);
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(x,y+S*0.02,R*1.08,R*TILT*1.08,0,0,7); ctx.fillStyle=s.dim?'rgba(40,30,20,0.5)':'rgba(84,62,38,0.6)'; ctx.fill();
+  let flag=false;
+  for(const p of posts){
+    if(!flag&&p.py>=y){ flag=true;   // the builders' pennant stands in the middle
+      ctx.strokeStyle='#3a2a18'; ctx.lineWidth=Math.max(1.5,S*0.05); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-S*1.05); ctx.stroke();
+      ctx.fillStyle=s.dim?'#555':FACTIONS[s.team].color; ctx.beginPath(); ctx.moveTo(x,y-S*1.05); ctx.lineTo(x+S*0.38,y-S*0.95); ctx.lineTo(x,y-S*0.84); ctx.closePath(); ctx.fill(); }
+    if(dmg>0&&((p.i*7)%n)/n<dmg*0.6) continue;   // knocked out
+    const lean=dmg>0.3?((p.i%3)-1)*dmg*0.3:0, h=hFull*(0.86+((p.i*13)%5)/22), w=S*0.17;
+    const g=ctx.createLinearGradient(p.px-w/2,0,p.px+w/2,0);
+    g.addColorStop(0,s.dim?'#3f3122':'#6e4f2c'); g.addColorStop(0.5,s.dim?'#5f4a32':'#b58d55'); g.addColorStop(1,s.dim?'#33281b':'#57401f');
+    ctx.save(); ctx.translate(p.px,p.py); ctx.rotate(lean);
+    ctx.beginPath(); ctx.moveTo(-w/2,0); ctx.lineTo(-w/2,-h); ctx.lineTo(0,-h-w*0.95); ctx.lineTo(w/2,-h); ctx.lineTo(w/2,0); ctx.closePath();
+    ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='#24180c'; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle='rgba(30,20,10,0.55)'; ctx.fillRect(-w/2,-h*0.62,w,Math.max(1.5,S*0.04));   // rope lashing
+    ctx.restore();
+  }
+  ctx.restore();
+  if(s.hp!=null&&s.hp<PALI_HP&&!s.dim){ const bw=S*0.9, bx=x-bw/2, by=y+S*0.5; ctx.fillStyle='#000c'; ctx.fillRect(bx-2,by-2,bw+4,8); ctx.fillStyle='#c9a05a'; ctx.fillRect(bx,by,bw*Math.max(0,s.hp)/PALI_HP,4); }
+}
+function drawTrap(c,r,t){   // only your own traps, and enemy traps a Scout has spotted
+  const {x,y}=center(c,r), rock=t.kind!=='snare'&&t.team===DWARF;
+  ctx.save(); ctx.globalAlpha=t.team===ME?0.92:0.8;
+  if(t.ench){ const g=ctx.createRadialGradient(x,y,1,x,y,S*0.6); g.addColorStop(0,'rgba(200,140,255,0.55)'); g.addColorStop(1,'rgba(200,140,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y,S*0.6,S*0.6*TILT,0,0,7); ctx.fill(); }
+  if(t.kind==='snare'){
+    ctx.strokeStyle='#c9a46a'; ctx.lineWidth=Math.max(2,S*0.07); ctx.beginPath(); ctx.ellipse(x,y,S*0.36,S*0.36*TILT,0,0,7); ctx.stroke();
+    ctx.lineWidth=Math.max(1.5,S*0.05); ctx.beginPath(); ctx.moveTo(x+S*0.36,y); ctx.quadraticCurveTo(x+S*0.55,y-S*0.1,x+S*0.5,y-S*0.38); ctx.stroke();
+    ctx.fillStyle='#5a3e22'; ctx.fillRect(x+S*0.46,y-S*0.48,S*0.08,S*0.14);
+  } else if(rock){
+    ctx.fillStyle='rgba(30,25,20,0.5)'; ctx.beginPath(); ctx.ellipse(x,y,S*0.42,S*0.42*TILT,0,0,7); ctx.fill();
+    for(const [ox,oy,rr] of [[-0.18,-0.05,0.17],[0.16,-0.08,0.15],[0,-0.24,0.16]]){ ctx.beginPath(); ctx.arc(x+ox*S,y+oy*S,rr*S,0,7); ctx.fillStyle='#8a8478'; ctx.fill(); ctx.strokeStyle='#3a362e'; ctx.lineWidth=1; ctx.stroke(); }
+  } else {
+    ctx.fillStyle='rgba(20,14,8,0.75)'; ctx.beginPath(); ctx.ellipse(x,y,S*0.4,S*0.4*TILT,0,0,7); ctx.fill();
+    ctx.fillStyle='#b9b4a8'; for(let i=0;i<5;i++){ const sx=x+(i-2)*S*0.13, sy=y+((i%2)?S*0.04:-S*0.02); ctx.beginPath(); ctx.moveTo(sx-S*0.04,sy); ctx.lineTo(sx,sy-S*0.2); ctx.lineTo(sx+S*0.04,sy); ctx.closePath(); ctx.fill(); }
+  }
+  if(t.team!==ME){ ctx.globalAlpha=1; ctx.font=`700 ${Math.round(S*0.26)}px sans-serif`; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='#000'; ctx.fillStyle='#ffcf6a'; ctx.strokeText('TRAP',x,y-S*0.45); ctx.fillText('TRAP',x,y-S*0.45); }
+  ctx.restore();
+}
+function drawEarthworks(u,p){   // a bank of dug earth across the front of a dug-in unit: taller at each level, stakes from level 2, sandbags and a pennant at 3
+  const lv=u.dug, x=p.x+u.off.x, base=p.y+u.off.y+S*0.16, rw=S*0.86, rh=S*(0.13+0.1*lv);
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(x,base,rw,rw*TILT*0.5,0,0,Math.PI); ctx.ellipse(x,base-rh*0.35,rw*0.97,rh,0,Math.PI,0,false); ctx.closePath();
+  const g=ctx.createLinearGradient(0,base-rh*1.35,0,base+rw*TILT*0.5); g.addColorStop(0,'#b08a58'); g.addColorStop(0.45,'#7a5a34'); g.addColorStop(1,'#3e2b16');
+  ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='#22160a'; ctx.lineWidth=Math.max(1.2,S*0.03); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x,base-rh*0.35,rw*0.97,rh,0,Math.PI*1.08,Math.PI*1.92); ctx.strokeStyle='#d8bd8a'; ctx.lineWidth=Math.max(1.2,S*0.035); ctx.stroke();   // sunlit lip
+  for(let i=-3;i<=3;i++){ const px=x+i*rw*0.27, py=base-rh*0.25+Math.abs(i)*S*0.02; ctx.fillStyle='rgba(40,26,12,0.45)'; ctx.beginPath(); ctx.arc(px,py,S*0.025,0,7); ctx.fill(); }   // clods
+  if(lv>=2) for(let i=-3;i<=3;i++){ if(!i) continue; const sx=x+i*rw*0.26, sy=base-rh*0.7+Math.abs(i)*S*0.03; ctx.strokeStyle='#e2c792'; ctx.lineWidth=Math.max(1.6,S*0.05); ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+i*S*0.05,sy-rh*1.0-S*0.08); ctx.stroke(); ctx.strokeStyle='#3a2a14'; ctx.lineWidth=1; ctx.stroke(); }
+  if(lv>=3){ for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.ellipse(x+i*rw*0.38,base-rh*1.0,S*0.15,S*0.075,0,0,7); ctx.fillStyle='#c9b48a'; ctx.fill(); ctx.strokeStyle='#5a4a30'; ctx.lineWidth=1; ctx.stroke(); }
+    const fx=x+rw*0.88, fy=base-rh*1.2; ctx.strokeStyle='#3a2a18'; ctx.lineWidth=Math.max(1.5,S*0.04); ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx,fy-S*0.6); ctx.stroke();
+    ctx.fillStyle=FACTIONS[u.team].color; ctx.beginPath(); ctx.moveTo(fx,fy-S*0.6); ctx.lineTo(fx+S*0.3,fy-S*0.52); ctx.lineTo(fx,fy-S*0.44); ctx.closePath(); ctx.fill(); }
+  // pips: one small shield per level, sitting on the left end of the health bar
+  const bw=S*1.15, bx=p.x-bw/2, by=p.y+u.off.y+S*0.52;
+  for(let i=0;i<lv;i++){ const px=bx+S*0.1+i*S*0.21, py=by-S*0.13; ctx.beginPath(); ctx.moveTo(px-S*0.085,py-S*0.085); ctx.lineTo(px+S*0.085,py-S*0.085); ctx.lineTo(px+S*0.085,py+S*0.01); ctx.lineTo(px,py+S*0.1); ctx.lineTo(px-S*0.085,py+S*0.01); ctx.closePath(); ctx.fillStyle='#e6c486'; ctx.fill(); ctx.strokeStyle='#2c1e0c'; ctx.lineWidth=1.2; ctx.stroke(); }
+  ctx.restore();
+}
 // ---- weather rendering (all drawn in code; layered over the map)
 const WX={type:null,ptype:null,level:0,last:0,parts:[],flash:0,bolt:null,nextBolt:0,fogTex:{},}
 function fogTexture(rgb){
@@ -3068,6 +3347,7 @@ function draw(){
     structs.push({c,r,y,kind:'keep',img:'f'+o+'_keep',dim:!isVis(c,r)}); });
   for(const [k,team] of seenWall){ const [c,r]=k.split(',').map(Number), {y}=center(c,r);
     structs.push({c,r,y,kind:'wall',team,dim:!isVis(c,r)}); }
+  for(const [k,team] of seenPali){ const {c,r}=xy(k), {y}=center(c,r); structs.push({c,r,y,kind:'pali',team,hp:(palis.get(k)||{}).hp,dim:!isVis(c,r)}); }
   for(const [k,team] of seenScrip){ const [c,r]=k.split(',').map(Number), {x,y}=center(c,r);
     ctx.save(); hexPath(x,y,S); ctx.clip(); ctx.translate(x,y); ctx.scale(1,TILT); if(TILEIMG.S) ctx.drawImage(TILEIMG.S,-S,-SQ*S*0.5,2*S,SQ*S); ctx.restore();
     hexPath(x,y,S*0.9); ctx.strokeStyle=FACTIONS[team].color; ctx.lineWidth=3; ctx.stroke(); }
@@ -3075,10 +3355,12 @@ function draw(){
   // fog of war
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r); if(visible.has(k)) continue; const {x,y}=center(c,r);
     hexPath(x,y,S*1.01); ctx.fillStyle=explored.has(k)?'rgba(10,14,28,0.48)':'#0b0906'; ctx.fill(); }
+  for(const [k,t] of traps){ if((t.team===ME||t.seen)&&explored.has(k)){ const {c,r}=xy(k); drawTrap(c,r,t); } }
   if(moveInfo&&sel){
     for(const [k,e] of moveInfo){ if(!canStop(sel,e)||(e.c===sel.c&&e.r===sel.r)) continue;
       const {x,y}=center(e.c,e.r); hexPath(x,y,S*0.94); ctx.fillStyle=`rgba(80,150,255,${0.28+0.08*pulse})`; ctx.fill(); ctx.strokeStyle='#9cc6ff'; ctx.lineWidth=2; ctx.stroke(); }
   }
+  if(workMode) for(const t of workMode.tiles){ const {x,y}=center(t.c,t.r); hexPath(x,y,S*0.94); ctx.fillStyle=`rgba(255,170,60,${0.26+0.12*pulse})`; ctx.fill(); ctx.strokeStyle='#ffc070'; ctx.lineWidth=3; ctx.stroke(); }
   for(const t of spawnSet){ const {x,y}=center(t.c,t.r); hexPath(x,y,S*0.94); ctx.fillStyle=`rgba(90,220,90,${0.28+0.1*pulse})`; ctx.fill(); ctx.strokeStyle='#a6f59a'; ctx.lineWidth=2; ctx.stroke(); }
   if(hover&&!busy){ const {x,y}=center(hover.c,hover.r); hexPath(x,y,S*0.97); ctx.strokeStyle='#ffffffaa'; ctx.lineWidth=2; ctx.stroke(); }
   const aura=auraPhase(now); if(aura>=0) drawAuraGround(aura);
