@@ -104,6 +104,10 @@
   #tip .stats b{display:block;font-size:15px}
   #tip .warn{margin-top:5px;color:#8a2a22;font-size:12px}
   #coach{position:absolute;z-index:12;left:50%;top:14px;transform:translateX(-50%);width:min(480px,calc(100% - 28px));background:var(--parch);color:var(--ink);border:2px solid #8a6a3a;border-radius:10px;padding:12px 14px 10px;box-shadow:0 10px 30px #000b;font-size:14px;line-height:1.45;display:none}
+  #lessonpick{flex-direction:column;gap:6px;width:min(380px,100%);margin:0 6px 12px auto;text-align:left}
+  #lessonpick .lp-h{text-align:right;font-family:Cinzel,Georgia,serif;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 6px #000}
+  #lessonpick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 14px;margin:0}
+  #lessonpick button small{font-size:12px;opacity:.85;font-weight:normal;text-transform:none;letter-spacing:0}
   #coach .step{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
   #coach h3{margin:2px 0 6px;font-family:Cinzel,Georgia,serif;font-size:18px;color:#5a2a10}
   #coach .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:9px}
@@ -311,7 +315,11 @@
   <div id="mappick"><span>Map size</span><button data-m="small">FAST GAME<small>(SMALL MAP)</small></button><button data-m="normal">NORMAL MAP</button><button data-m="large">LONG GAME<small>(LARGER MAP)</small></button></div>
   <button id="continue" style="display:none;margin:0 6px 10px">Continue</button>
   <button id="go" style="margin:0 6px 10px">Begin Battle</button>
-  <button id="train" class="sec" style="margin:0 6px 10px" title="A short guided lesson: moving, fighting, gold mines, recruiting and holding ground">Training</button>
+  <button id="train" class="sec" style="margin:0 6px 10px" title="Guided lessons: Basics, Waterways and Holding the Line">Training</button>
+  <div id="lessonpick" style="display:none"><div class="lp-h">Choose a lesson</div>
+    <button class="sec" data-lesson="basics"><b>1 · Basics</b><small>Moving, fighting, gold mines and recruiting</small></button>
+    <button class="sec" data-lesson="water"><b>2 · Waterways</b><small>Ships: board, sail, shoot from the deck and land far behind the lines</small></button>
+    <button class="sec" data-lesson="hold"><b>3 · Holding the Line</b><small>Dig in, palisades, traps, and a barbarian raid to stop</small></button></div>
   <button id="mpopen" class="sec" style="margin:0 6px 10px;font-size:16px;padding:10px 26px">⚔ Head to Head Online</button>
   <a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a>
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
@@ -2327,9 +2335,9 @@ function maybeAutoEnd(){
   refreshUI();
 }
 
-// ---------------------------------------------------------------- training: a guided first battle (the Basics lesson)
-// A fixed small map, your army only. Nobody else moves, nothing is saved, and nobody wins or loses.
-let TUT=null;   // {step, k:{...}, busy} while the lesson runs
+// ---------------------------------------------------------------- training: guided lessons (Basics, Waterways, Holding the Line)
+// A fixed small map, your army only (plus whatever the lesson brings in). Nobody else moves unless the lesson says so, nothing is saved, nobody wins or loses.
+let TUT=null;   // {id, L, steps, step, k:{...}, busy} while a lesson runs
 const TUT_SEED = 106;   // keep top-left, the Knight beside it, a hill 3 hexes off and a gold mine a short ride away
 const tutUnit = u => u&&units.includes(u)?{c:u.c,r:u.r}:null;
 const TUT_STEPS = [
@@ -2359,40 +2367,170 @@ const TUT_STEPS = [
   { title:'Holding ground', next:true,
     text:'Three things that keep a small army alive: a unit that has not moved yet can <b>Dig In</b> for +1 defence (and +2 if it digs again next turn). A unit that <b>steps next to an enemy must stop</b> there. And the Recruit panel sells <b>palisades</b> and hidden <b>traps</b> to guard the way to your keep.' },
   { title:'You know the basics', finish:true,
-    text:'Everything else (ships, Wizards, omens, Frost Giants, research...) explains itself with a quick tip the first time you meet it in a real battle. Each army has its own special unit and bonus, shown when you choose it.' }
+    text:'Everything else (Wizards, omens, Frost Giants, research...) explains itself with a quick tip the first time you meet it in a real battle. Each army has its own special unit and bonus, shown when you choose it. Two more lessons are waiting: <b>Waterways</b> and <b>Holding the Line</b>.' }
 ];
-function tutStart(){
-  TUT={step:-1,k:{},busy:false}; MP=null; ME=0; enemyCount=1; mapSize='small';   // not remembered: your own settings come back next time
-  newGame(TUT_SEED);
-  units=units.filter(u=>u.team===ME);   // no enemies or barbarians until the lesson brings them
-  omenNow=null; omenNext=null; refreshOmenPanel(); gold[ME]=12;
-  const ki=keepOwner.indexOf(ME); TUT.k.keep={c:KEEPS[ki][0],r:KEEPS[ki][1]}; TUT.k.cav=alive(ME).find(u=>u.key==='cavalry');
+function basicsSetup(){
+  TUT.k.cav=alive(ME).find(u=>u.key==='cavalry');
   { const K=TUT.k.keep, dm=distMapMulti('ground',[{c:K.c,r:K.r,d0:0}],ME);   // the closest gold mine you can walk to starts unclaimed, for the mine lesson
     const m=MINES.filter(q=>!q.mana&&dm.has(key(q.c,q.r))).sort((a,b)=>dm.get(key(a.c,a.r))-dm.get(key(b.c,b.r)))[0]; if(m){ mineOwner.set(key(m.c,m.r),null); TUT.k.mine={c:m.c,r:m.r}; } }
-  logEl.innerHTML=''; log('Training: a guided first battle. Nothing here is saved.','sys');
+}
+const tutFree = (c,r) => c>=0&&r>=0&&c<COLS&&r<ROWS&&tileCost('ground',c,r)!=null&&!blocked(key(c,r))&&!unitAt(c,r)&&tileCh(c,r)!=='K';
+function tutPlace(type,team,c,r){ const u=makeUnit(type,team,c,r); u.mp=mvOf(u); u.done=false; u.moved=false; if(!isArmy(team)){ u.home=-1; u.hc=c; u.hr=r; } units.push(u); return u; }
+function tutReveal(at,rad){ for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(hexDist({c,r},at)<=rad) explored.add(key(c,r)); updateVision(); }
+
+// ---- lesson 2: Waterways. The keep sits on a river; a gold mine on the far bank is a long march on foot, one turn by ship.
+const WATER_SEED = 21;
+function waterSetup(){
+  const K=TUT.k.keep, dm=distMapMulti('ground',[{c:K.c,r:K.r,d0:0}],ME);
+  units=[];
+  let best=null;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(tileCh(c,r)!=='~'||hexDist({c,r},K)>3) continue;
+    const shore=neighbors(c,r).filter(([a,b])=>tutFree(a,b)&&dm.has(key(a,b))&&dm.get(key(a,b))<=3); if(shore.length<2) continue;
+    const seen=new Map([[key(c,r),0]]), q=[[c,r]];   // where a ship can sail in one turn from here
+    while(q.length){ const [a,b]=q.shift(), d=seen.get(key(a,b)); if(d>=4) continue;
+      for(const [x,y] of neighbors(a,b)){ if(x<0||y<0||x>=COLS||y>=ROWS||tileCh(x,y)!=='~'||seen.has(key(x,y))) continue; seen.set(key(x,y),d+1); q.push([x,y]); } }
+    for(const [k,d] of seen){ if(d<2) continue; const D=xy(k);
+      for(const [gc,gr] of neighbors(D.c,D.r)){ if(gc<0||gr<0||gc>=COLS||gr>=ROWS||tileCh(gc,gr)!=='G'||unitAt(gc,gr)) continue;
+        const walk=dm.has(key(gc,gr))?dm.get(key(gc,gr)):99, sc=walk*10+d;
+        if(!best||sc>best.sc) best={sc,ship:{c,r},shore,dest:D,mine:{c:gc,r:gr},walk}; } } }
+  if(!best) return;
+  TUT.k.ship=tutPlace('ship',ME,best.ship.c,best.ship.r);
+  TUT.k.archer=tutPlace('archer',ME,best.shore[0][0],best.shore[0][1]);
+  TUT.k.cav=tutPlace('cavalry',ME,best.shore[1][0],best.shore[1][1]);
+  TUT.k.dest=best.dest; TUT.k.mine=best.mine; TUT.k.walk=best.walk;
+  mineOwner.set(key(best.mine.c,best.mine.r),null);
+}
+const WATER_STEPS = [
+  { title:'Waterways', next:true, hl:()=>[tutUnit(TUT.k.ship),TUT.k.mine], enter(){ tutReveal(TUT.k.mine,3); },
+    text:()=>`Rivers stop foot soldiers cold, but <b>ships</b> sail them. See the glowing gold mine across the water? ${TUT.k.walk>=99?'There is no road to it at all on foot.':`On foot it is a ${TUT.k.walk}-hex march around the river, about ${Math.ceil(TUT.k.walk/3)} turns for a Knight.`} By ship, your troops can be there <b>this turn</b>.` },
+  { title:'All aboard', hl:()=>[tutUnit(TUT.k.archer),tutUnit(TUT.k.ship)], done:()=>!!TUT.k.archer.aboard,
+    text:'A ship carries <b>2 land units</b>. Click your <b>Archer</b>, then click the <b>glowing ship</b> to walk it aboard.' },
+  { title:'Second passenger', hl:()=>[tutUnit(TUT.k.cav),tutUnit(TUT.k.ship)], done:()=>!!TUT.k.cav.aboard,
+    text:'Now the <b>Knight</b>: select it and click the ship. Boarding ends a unit\'s walking, but it can still land later this same turn.' },
+  { title:'Set sail', hl:()=>[TUT.k.dest], done:()=>hexDist(TUT.k.ship,TUT.k.mine)===1,
+    text:'Click the <b>ship</b> to select it, then click the <b>glowing water hex</b> beside the mine. Ships sail 4 hexes a turn, and their passengers ride along for free.' },
+  { title:'Fire from the deck', hl:()=>[tutUnit(TUT.k.raider)], dom:'#cargo button[data-fire]', done:()=>!units.includes(TUT.k.raider),
+    enter(){ const sh=TUT.k.ship, G=TUT.k.mine; let best=null;
+      for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const d=hexDist({c,r},sh); if(d<2||d>3||!tutFree(c,r)||(c===G.c&&r===G.r)) continue; const sc=hexDist({c,r},G); if(!best||sc<best.sc) best={c,r,sc}; }
+      if(best){ const b=tutPlace('barbrider',BARB_TEAM,best.c,best.r); b.hp=2; b.done=true; b.mp=0; TUT.k.raider=b; tutReveal(b,1);
+        const p=center(b.c,b.r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:800,color:'#ff6a5a'}); sfx('step'); } },
+    text:'A wounded raider guards the mine! With the ship selected, press <b>Fire Archer</b> in the <b>Aboard</b> panel, then click the raider. Archers aboard shoot at range 2–3, and shoot back at anyone who attacks their ship.' },
+  { title:'Land on the far bank', hl:()=>[TUT.k.mine], dom:'#cargo button[data-i]', done:()=>mineOwner.get(key(TUT.k.mine.c,TUT.k.mine.r))===ME,
+    text:'Select the ship, press <b>Unload Knight</b>, then click the <b>glowing mine</b>. Landing ends that unit\'s turn, so pick a beach the enemy cannot hit before you move again.' },
+  { title:'Guard your fleet', next:true,
+    text:'A ship has only 10 health and 1 defence, and <b>if it sinks, everyone aboard goes down with it</b>. Keep ships out of enemy archer range. Recruit ships at a keep within 4 hexes of a river. Steam Tanks are too heavy to board, and flyers do not need to. Frost and Storm omens stop every ship.' },
+  { title:'Masters of the river', finish:true,
+    text:'A ship can put two units behind enemy lines in one turn: grab a far mine, hit an undefended keep, or rescue a cut-off unit. The army that rules the rivers picks where the fight happens.' }
+];
+
+// ---- lesson 3: Holding the Line. Build defences, then a scripted barbarian raid runs into them.
+function holdSetup(){
+  const K=TUT.k.keep; units=[];
+  const spots=[]; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const d=hexDist({c,r},K); if(d<1||d>2||!tutFree(c,r)||'.h'.indexOf(tileCh(c,r))<0) continue; spots.push({c,r,d}); }
+  spots.sort((a,b)=>(b.c+b.r)-(a.c+a.r)||a.d-b.d);   // the side facing open country first
+  const [f1,f2,ar,wz]=spots;
+  TUT.k.foot=tutPlace('knight',ME,f1.c,f1.r); tutPlace('knight',ME,f2.c,f2.r); tutPlace('archer',ME,ar.c,ar.r); TUT.k.wiz=tutPlace('wizard',ME,wz.c,wz.r);
+  gold[ME]=30; mana[ME]=10;
+}
+const myTrap = () => { for(const [k,t] of traps) if(t.team===ME) return {k,c:xy(k).c,r:xy(k).r,t}; return null; };
+function raidPlan(b,g){   // where this raider can get to this turn for its goal
+  b.mp=mvOf(b); const rc=reach(b);
+  if(g.kind==='trap'){ const e=rc.get(key(g.at.c,g.at.r)); return e&&canStop(b,e)?{e,rc}:null; }
+  const t=g.kind==='hit'?g.u:g.at;
+  const e=[...rc.values()].filter(x=>canStop(b,x)&&hexDist(x,t)===1).sort((a,b2)=>a.cost-b2.cost)[0];
+  return e?{e,rc}:null;
+}
+function holdSpawn(){
+  const K=TUT.k.keep, mine=alive(ME), goals=[], tr=myTrap();
+  if(tr) goals.push({kind:'trap',at:{c:tr.c,r:tr.r}});
+  const dug=mine.filter(u=>u.dug>0)[0]||mine.filter(u=>u.key==='knight')[0]||mine[0]; if(dug) goals.push({kind:'hit',u:dug});
+  for(const [k,pl] of palis) if(pl.team===ME){ goals.push({kind:'pali',at:xy(k)}); break; }
+  TUT.k.raiders=[];
+  for(const g of goals){
+    const t=g.kind==='hit'?g.u:g.at, cands=[];
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ if(!tutFree(c,r)||traps.has(key(c,r))) continue; const d=hexDist({c,r},t);
+      if(d<2||d>4||alive(ME).some(u=>hexDist(u,{c,r})<=2)) continue; cands.push({c,r,d,far:hexDist({c,r},K)}); }
+    cands.sort((a,b)=>b.far-a.far||b.d-a.d);   // ride in from out of town
+    for(const q of cands){ const b=tutPlace('barbrider',BARB_TEAM,q.c,q.r);
+      if(raidPlan(b,g)){ b.goal=g; b.hp=7; b.done=true; b.mp=0; TUT.k.raiders.push(b); tutReveal(b,1); break; }
+      units=units.filter(x=>x!==b); }
+  }
+  for(const b of TUT.k.raiders){ const p=center(b.c,b.r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:900,color:'#ff6a5a'}); }
+  if(TUT.k.raiders.length){ sfx('step'); log(`${TUT.k.raiders.length} barbarian raider${TUT.k.raiders.length>1?'s':''} ride out of the wilds!`,'t'+BARB_TEAM); }
+}
+async function holdRaid(){
+  log('The raiders charge!','sys');
+  for(const b of TUT.k.raiders){
+    if(!units.includes(b)) continue; const g=b.goal, pl=raidPlan(b,g); if(!pl) continue;
+    ensureInView(center(b.c,b.r));
+    const path=pathTo(pl.rc,pl.e.c,pl.e.r); b.steps=path.length-1;
+    if(path.length>1&&!(await moveUnit(b,path))){ await sleep(600); continue; }   // the pit got it
+    if(g.kind==='hit'&&units.includes(g.u)&&hexDist(b,g.u)===1) await performAttack(b,g.u);
+    else if(g.kind==='pali'&&palis.has(key(g.at.c,g.at.r))&&hexDist(b,g.at)===1) await attackPali(b,{c:g.at.c,r:g.at.r,pali:true});
+    b.done=true; b.mp=0; await sleep(450);
+  }
+  TUT.k.raided=true;
+}
+const HOLD_STEPS = [
+  { title:'Holding the Line', next:true, hl:()=>[TUT.k.keep],
+    text:'Scouts report <b>barbarian raiders</b> riding for your keep. You will not out-fight them in the open, so make them pay for every hex: dig in, wall off the way, and hide a nasty surprise.' },
+  { title:'Dig in', hl:()=>[tutUnit(TUT.k.foot)], dom:'#works button[data-w="dig"]', done:()=>alive(ME).some(u=>u.dug>0),
+    text:'Select a <b>Foot Soldier</b> and press <b>⛏ Dig In</b> under its card. It gives up this turn for <b>+1 defence</b> (+2 if it digs again next turn). Only a unit that has not moved yet can dig, and moving loses it all.' },
+  { title:'Raise a palisade', dom:'#shop .sw[data-k="pali"] button', done:()=>paliOf(ME)>0,
+    text:'In the Recruit panel, click <b>Palisade</b> (8 gold), then a green hex. It fills the hex and blocks <b>every</b> ground unit, yours too, until it is hacked down (12 health). Close a gap so raiders must go around or chop through.' },
+  { title:'Hide a trap', dom:'#shop .sw[data-k="spike"] button', done:()=>{ const t=myTrap(); return !!t&&t.t.kind==='spike'; },
+    text:'Click <b>Spike Pit</b> (4 gold) and pick a green hex where a raider is likely to step. The enemy cannot see it. Whoever falls in takes <b>5 damage and their turn ends on the spot</b>. (A <b>Snare</b> holds a unit for 2 turns instead.)' },
+  { title:'Enchant the trap', hl:()=>{ const t=myTrap(); return [t,tutUnit(TUT.k.wiz)]; }, dom:'#works button[data-w="ench"]', done:()=>{ const t=myTrap(); return !!t&&t.t.ench; },
+    text:'Your <b>Wizard</b> can enchant a trap for 3 mana: <b>+3 damage</b> on a pit, one extra turn on a snare. Walk the Wizard next to the trap, then press <b>Enchant</b> under its card. If the walk uses up its turn, press End Turn and enchant next turn.' },
+  { title:'Brace yourselves', dom:'#end', raid:true, done:()=>!!TUT.k.raided, enter(){ holdSpawn(); },
+    text:'Here they come! Press <b>End Turn</b> and watch the raiders hit your line.' },
+  { title:'Counter-attack', next:'Skip', hl:()=>(TUT.k.raiders||[]).filter(b=>units.includes(b)).map(tutUnit), done:()=>(TUT.k.raiders||[]).every(b=>!units.includes(b)),
+    text:'The line held. Now finish them: the Archer shoots over your troops, the Wizard\'s spells hit from range 1–3, and a dug-in soldier keeps its bonus when it <b>attacks</b> (only moving loses it). End your turn when you need to: the raiders are done moving.' },
+  { title:'Moving the line', next:true,
+    text:'Battles move. A unit beside your own palisade or trap can <b>Tear down</b> or <b>Pick up</b> under Orders for half the gold back, and build it again elsewhere next turn (not while an enemy stands next to it). You can have 5 palisades and 3 traps out at once. Enemy <b>Scouts</b> spot traps, and spotted traps get walked around. The Dwarves build stone walls instead of palisades.' },
+  { title:'You can hold the line', finish:true,
+    text:'A small army that digs in behind palisades and traps can bleed a bigger one dry. Make them come to you, on ground you picked.' }
+];
+const LESSONS = {
+  basics:{title:'Basics', seed:TUT_SEED, setup:basicsSetup, steps:TUT_STEPS, next:'water'},
+  water: {title:'Waterways', seed:WATER_SEED, setup:waterSetup, steps:WATER_STEPS, next:'hold'},
+  hold:  {title:'Holding the Line', seed:TUT_SEED, setup:holdSetup, steps:HOLD_STEPS, raid:holdRaid}
+};
+function tutStart(id){
+  const L=LESSONS[id]||LESSONS.basics;
+  TUT={id:LESSONS[id]?id:'basics',L,steps:L.steps,step:-1,k:{},busy:false}; MP=null; ME=0; enemyCount=1; mapSize='small';   // not remembered: your own settings come back next time
+  newGame(L.seed);
+  units=units.filter(u=>u.team===ME);   // no enemies or barbarians until the lesson brings them
+  omenNow=null; omenNext=null; refreshOmenPanel(); gold[ME]=12;
+  const ki=keepOwner.indexOf(ME); TUT.k.keep={c:KEEPS[ki][0],r:KEEPS[ki][1]};
+  L.setup();
+  logEl.innerHTML=''; log(`Training: ${L.title}. Nothing here is saved.`,'sys');
   enterGame(); scrollToKeep(); tutGo(0);
 }
 function tutGo(i){
-  TUT.step=i; const st=TUT_STEPS[i]; TUT.busy=false;
+  TUT.step=i; const st=TUT.steps[i]; TUT.busy=false;
   if(st.enter) st.enter();
   const el=document.getElementById('coach'); el.style.display='block';
-  el.innerHTML=`<div class="step">Training · ${i+1} of ${TUT_STEPS.length}</div><h3>${st.title}</h3><div>${st.text}</div><div class="row"><button class="skip" id="tutleave">Leave training</button>${st.next?'<button id="tutnext">Next</button>':''}${st.finish?'<button class="sec" id="tuttitle">Back to title</button><button id="tutbattle">Start a real battle</button>':''}</div>`;
+  const nx=st.finish&&TUT.L.next&&LESSONS[TUT.L.next];
+  el.innerHTML=`<div class="step">${TUT.L.title} · ${i+1} of ${TUT.steps.length}</div><h3>${st.title}</h3><div>${typeof st.text==='function'?st.text():st.text}</div><div class="row"><button class="skip" id="tutleave">Leave training</button>${st.next?`<button ${st.next===true?'':'class="sec"'} id="tutnext">${st.next===true?'Next':st.next}</button>`:''}${st.finish?`<button class="sec" id="tuttitle">Back to title</button>${nx?`<button class="sec" id="tutlesson">Next lesson: ${nx.title}</button>`:''}<button id="tutbattle">Start a real battle</button>`:''}</div>`;
   const on=(id,f)=>{ const b=document.getElementById(id); if(b) b.onclick=f; };
   on('tutleave',()=>location.reload());
   on('tutnext',()=>{ sfx('step'); tutGo(i+1); });
   on('tuttitle',()=>location.reload());
+  on('tutlesson',()=>{ try{ sessionStorage.setItem('raysRealm.lesson',TUT.L.next); }catch(e){} location.reload(); });
   on('tutbattle',()=>{ try{ sessionStorage.setItem('raysRealm.toBattle','1'); }catch(e){} location.reload(); });
   refreshUI();
   if(st.dom){ const d=document.querySelector(st.dom); if(d) d.scrollIntoView({block:'nearest',behavior:'smooth'}); }
 }
 function tutRefresh(){   // after every UI refresh: keep the highlight on the right button, and move on once the step is done
   document.querySelectorAll('.coach-glow').forEach(e=>e.classList.remove('coach-glow'));
-  const st=TUT_STEPS[TUT.step]; if(!st) return;
+  const st=TUT.steps[TUT.step]; if(!st) return;
   if(st.dom){ const el=document.querySelector(st.dom); if(el) el.classList.add('coach-glow'); }
   if(st.done&&!TUT.busy&&!busy&&st.done()){ TUT.busy=true; const i=TUT.step; setTimeout(()=>{ if(TUT&&TUT.step===i){ sfx('recruit'); tutGo(i+1); } },650); }
 }
 function drawTutHighlights(pulse){
-  const st=TUT&&TUT_STEPS[TUT.step]; if(!st||!st.hl) return;
+  const st=TUT&&TUT.steps[TUT.step]; if(!st||!st.hl) return;
   for(const h of st.hl()){ if(!h) continue; const {x,y}=center(h.c,h.r);
     hexPath(x,y,S*0.98); ctx.fillStyle=`rgba(255,212,90,${0.12+0.12*pulse})`; ctx.fill(); ctx.strokeStyle=`rgba(255,212,90,${0.65+0.35*pulse})`; ctx.lineWidth=4.5; ctx.stroke(); }
 }
@@ -2702,7 +2840,7 @@ async function endTurn(){
   alive(ME).forEach(u=>u.done=true); clearSel(); recruitType=null; spawnSet=[];
   busy=true; refreshUI();
   if(MP){ await mpEndTurn(); return; }
-  if(TUT){ await sleep(500); turn++; side=ME; startTeamTurn(ME); busy=false; refreshUI(); banner('Your Turn'); sfx('turn'); log(`— Turn ${turn} —`,'sys'); return; }   // training: nobody else moves
+  if(TUT){ await sleep(500); const st=TUT.steps[TUT.step]; if(st&&st.raid) await TUT.L.raid(); turn++; side=ME; startTeamTurn(ME); busy=false; refreshUI(); banner('Your Turn'); sfx('turn'); log(`— Turn ${turn} —`,'sys'); return; }   // training: nobody else moves
   for(const t of ARMY_IDS.filter(x=>x!==ME)){
     if(over) break; if(elim[t]||!activeArmies[t]) continue;
     await aiTeamTurn(t);
@@ -3152,9 +3290,11 @@ const st=document.getElementById('storyscreen'), sv=document.getElementById('sto
   document.getElementById('storygo').onclick=()=>{ showArmy(myArmy); as.classList.remove('hidden'); st.classList.add('hidden'); sv.pause(); };
   document.getElementById('armyback').onclick=()=>{ as.classList.add('hidden'); openStory(); };
   go.onclick=openStory;
-  document.getElementById('train').onclick=()=>{ document.getElementById('title').classList.add('hidden'); tutStart(); };
+  document.getElementById('train').onclick=()=>{ const lp=document.getElementById('lessonpick'); lp.style.display=lp.style.display==='flex'?'none':'flex'; };
+  document.querySelectorAll('#lessonpick button').forEach(b=>b.onclick=()=>{ document.getElementById('title').classList.add('hidden'); tutStart(b.dataset.lesson); });
   document.getElementById('tipreset').onclick=e=>{ e.preventDefault(); tipsSeen=new Set(); try{ localStorage.removeItem(TIPS_KEY); }catch(err){} e.target.textContent='Done: the tips will show again.'; };
   try{ if(sessionStorage.getItem('raysRealm.toBattle')){ sessionStorage.removeItem('raysRealm.toBattle'); openStory(); } }catch(e){}   // "Start a real battle" from the end of training
+  try{ const nl=sessionStorage.getItem('raysRealm.lesson'); if(nl){ sessionStorage.removeItem('raysRealm.lesson'); document.getElementById('title').classList.add('hidden'); tutStart(nl); } }catch(e){}   // "Next lesson" from the end of a lesson
   document.getElementById('mpopen').onclick=()=>mpMenu();   // fresh map with the chosen number of enemies
   cont.onclick=()=>{
     const d=readSave();
