@@ -107,6 +107,10 @@
   #lessonpick{flex-direction:column;gap:6px;width:min(380px,100%);margin:0 6px 12px auto;text-align:left}
   #lessonpick .lp-h{text-align:right;font-family:Cinzel,Georgia,serif;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 6px #000}
   #lessonpick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 14px;margin:0}
+  #lparmies{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #lparmies button{flex-direction:row;align-items:center;gap:8px;font-size:13px;padding:7px 10px}
+  #lparmies button i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #0006}
+  #lparmies button:last-child{grid-column:1/3}
   #lessonpick button small{font-size:12px;opacity:.85;font-weight:normal;text-transform:none;letter-spacing:0}
   #coach .step{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
   #coach h3{margin:2px 0 6px;font-family:Cinzel,Georgia,serif;font-size:18px;color:#5a2a10}
@@ -319,7 +323,9 @@
   <div id="lessonpick" style="display:none"><div class="lp-h">Choose a lesson</div>
     <button class="sec" data-lesson="basics"><b>1 · Basics</b><small>Moving, fighting, gold mines and recruiting</small></button>
     <button class="sec" data-lesson="water"><b>2 · Waterways</b><small>Ships: board, sail, shoot from the deck and land far behind the lines</small></button>
-    <button class="sec" data-lesson="hold"><b>3 · Holding the Line</b><small>Dig in, palisades, traps, and a barbarian raid to stop</small></button></div>
+    <button class="sec" data-lesson="hold"><b>3 · Holding the Line</b><small>Dig in, palisades, traps, and a barbarian raid to stop</small></button>
+    <button class="sec" id="lptrials"><b>4 · Army Trials</b><small>Each army's special unit and bonus, hands on</small></button>
+    <div id="lparmies" style="display:none"><button class="sec" data-lesson="order"><i style="background:#4a8fe0"></i>Order of the Cross</button><button class="sec" data-lesson="dark"><i style="background:#a06ae0"></i>Dark Host</button><button class="sec" data-lesson="valk"><i style="background:#e8a73a"></i>Golden Valkyries</button><button class="sec" data-lesson="elf"><i style="background:#4fcf7a"></i>Emerald Court</button><button class="sec" data-lesson="dwarf"><i style="background:#d4562a"></i>Stonehold Clans</button></div></div>
   <button id="mpopen" class="sec" style="margin:0 6px 10px;font-size:16px;padding:10px 26px">⚔ Head to Head Online</button>
   <a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a>
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
@@ -2492,14 +2498,141 @@ const HOLD_STEPS = [
   { title:'You can hold the line', finish:true,
     text:'A small army that digs in behind palisades and traps can bleed a bigger one dry. Make them come to you, on ground you picked.' }
 ];
+// ---- lesson 4: Army Trials. One short trial per army: play as it and use its special unit and bonus.
+// Each finds its ground on a fixed map relative to that army's keep, so the steps never depend on luck.
+const trialRaider = (near,dist,hp,by) => {   // by: the unit meant to kill it; the raider is sized so one hit does it   // a barbarian raider exactly `dist` hexes from `near`, on open ground nobody else is next to
+  let best=null;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ if(!tutFree(c,r)||hexDist({c,r},near)!==dist||'GM'.includes(tileCh(c,r))) continue;
+    const crowd=alive(ME).filter(u=>hexDist(u,{c,r})<=1).length, sc=crowd*10+hexDist({c,r},TUT.k.keep)*-0.1; if(!best||sc<best.sc) best={c,r,sc}; }
+  if(!best) return null;
+  const b=tutPlace('barbrider',BARB_TEAM,best.c,best.r); b.hp=by?Math.max(1,Math.min(hp,calcDmg(by,b))):hp; b.done=true; b.mp=0; tutReveal(b,1);
+  const p=center(b.c,b.r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:800,color:'#ff6a5a'}); sfx('step');
+  return b;
+};
+const armyIntro = t => `<b>${ARMY_INFO[t].cmd}.</b><br><b>Special unit:</b> ${ARMY_INFO[t].unit}<br><b>Bonus:</b> ${ARMY_INFO[t].bonus}`;
+const nearKeep = (d,ok=()=>true) => { const K=TUT.k.keep, o=[]; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const q=hexDist({c,r},K); if(q>=1&&q<=d&&tutFree(c,r)&&!'GM'.includes(tileCh(c,r))&&ok(c,r)) o.push({c,r,q}); } return o.sort((a,b)=>a.q-b.q); };
+
+// Order of the Cross: Paladin heals and rallies
+function orderSetup(){
+  units=[]; const sp=nearKeep(3,(c,r)=>'.h'.includes(tileCh(c,r))).sort((a,b)=>(b.c+b.r)-(a.c+a.r));
+  const f=sp[0], pal=sp.filter(q=>hexDist(q,f)===2)[0]||sp[3];
+  TUT.k.foot=tutPlace('knight',ME,f.c,f.r); TUT.k.foot.hp=5; TUT.k.pal=tutPlace('paladin',ME,pal.c,pal.r);
+}
+const ORDER_STEPS = [
+  { title:'Order of the Cross', next:true, hl:()=>[tutUnit(TUT.k.pal)], text:()=>armyIntro(0) },
+  { title:'Healing Light', hl:()=>[tutUnit(TUT.k.pal),tutUnit(TUT.k.foot)], done:()=>hexDist(TUT.k.pal,TUT.k.foot)===1,
+    text:'Your <b>Foot Soldier</b> is badly hurt (5 of 12 health). Select the <b>Paladin</b> and move it right next to the soldier.' },
+  { title:'Rest beside the banner', dom:'#end', done:()=>turn>=2, enter(){ TUT.k.hp0=TUT.k.foot.hp; },
+    text:'Every friendly unit beside a Paladin heals <b>3 health</b> at the start of each of your turns, on top of normal resting. Press <b>End Turn</b> and watch.' },
+  { title:'Rally to the Banner', hl:()=>[tutUnit(TUT.k.raider)], done:()=>!units.includes(TUT.k.raider),
+    enter(){ TUT.k.raider=trialRaider(TUT.k.foot,1,5,TUT.k.foot); },
+    text:()=>`The soldier healed to <b>${TUT.k.foot.hp} health</b>. And a raider just ran up! Units beside a Paladin attack with <b>+1</b>. Select the <b>Foot Soldier</b>, hover the raider to see the boosted damage, then attack it.` },
+  { title:'Church Tithe', next:true,
+    text:'One more gift: every keep the Order holds pays <b>1 extra gold</b> each turn. More keeps, more Paladins.' },
+  { title:'Trial complete', finish:true,
+    text:'Keep the Paladin in the middle of your line, not out in front: everything beside it heals and hits harder.' }
+];
+
+// Dark Host: the Hydra flies over anything, strikes from 2 hexes, and every kill pays
+function darkSetup(){
+  units=[]; let best=null;
+  for(const S of nearKeep(2)){ const dm=distMapMulti('ground',[{c:S.c,r:S.r,d0:0}],ME);
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const q=hexDist({c,r},S); if(q<4||q>5||!tutFree(c,r)||'GM'.includes(tileCh(c,r))) continue;
+      const walk=dm.has(key(c,r))?dm.get(key(c,r)):99, sc=walk*10+q; if(!best||sc>best.sc) best={sc,S,T:{c,r},walk}; } }
+  TUT.k.hy=tutPlace('hydra',ME,best.S.c,best.S.r); TUT.k.T=best.T; TUT.k.walk=best.walk;
+}
+const DARK_STEPS = [
+  { title:'The Dark Host', next:true, hl:()=>[tutUnit(TUT.k.hy)], text:()=>armyIntro(1) },
+  { title:'Take wing', hl:()=>[TUT.k.T], done:()=>hexDist(TUT.k.hy,TUT.k.T)<=1&&TUT.k.hy.moved, enter(){ tutReveal(TUT.k.T,2); },
+    text:()=>`Select the <b>Hydra</b> and fly to the glowing hex. Rivers, forests and crags mean nothing to it. ${TUT.k.walk>=99?'No foot soldier could follow it there at all.':`A foot soldier would need ${TUT.k.walk} hexes of walking to get there.`}` },
+  { title:'Many heads', hl:()=>[tutUnit(TUT.k.raider)], done:()=>!units.includes(TUT.k.raider),
+    enter(){ TUT.k.g0=gold[ME]; TUT.k.raider=trialRaider(TUT.k.hy,2,6,TUT.k.hy); TUT.k.hy.done=false; },   // it landed with nothing in reach and was stood down: it has not attacked yet
+    text:'A raider! The Hydra\'s heads reach <b>2 hexes</b>, so it can strike without walking up, and a raider with a sword cannot hit back from there. Select the Hydra and attack.' },
+  { title:'Spoils of War', next:true,
+    text:()=>`See your gold? That kill paid <b>+${Math.max(0,gold[ME]-TUT.k.g0)} gold</b>. Every enemy unit the Dark Host destroys pays 2 gold, so the Host gets richer the harder it fights.` },
+  { title:'Trial complete', finish:true,
+    text:'The Hydra is your hammer: fly it to where the enemy is thin, kill from 2 hexes and get paid. It cost 22 gold, so never leave it surrounded.' }
+];
+
+// Golden Valkyries: fly over the river onto a far mine; mines pay more; cheap Mercenaries
+function valkSetup(){
+  units=[]; let best=null;
+  for(const S of nearKeep(2)){ const dm=distMapMulti('ground',[{c:S.c,r:S.r,d0:0}],ME);
+    for(const m of MINES){ if(m.mana||unitAt(m.c,m.r)) continue; const q=hexDist(m,S); if(q<2||q>3) continue;
+      const walk=dm.has(key(m.c,m.r))?dm.get(key(m.c,m.r)):99; if(!best||walk>best.walk) best={S,T:{c:m.c,r:m.r},walk}; } }
+  TUT.k.vk=tutPlace('valkyrie',ME,best.S.c,best.S.r); TUT.k.T=best.T; TUT.k.walk=best.walk;
+  mineOwner.set(key(best.T.c,best.T.r),null); gold[ME]=4;
+}
+const VALK_STEPS = [
+  { title:'The Golden Valkyries', next:true, hl:()=>[tutUnit(TUT.k.vk)], text:()=>armyIntro(2) },
+  { title:'Over the river', hl:()=>[TUT.k.T], done:()=>mineOwner.get(key(TUT.k.T.c,TUT.k.T.r))===ME, enter(){ tutReveal(TUT.k.T,2); },
+    text:()=>`Select the <b>Valkyrie</b> and fly onto the <b>glowing gold mine</b>. ${TUT.k.walk>=99?'There is no road there on foot.':`On foot that is a ${TUT.k.walk}-hex march.`} For her, it is one turn.` },
+  { title:'Gold Hoard', dom:'#end', done:()=>turn>=2, enter(){ TUT.k.g0=gold[ME]; },
+    text:'Valkyrie gold mines pay <b>3 gold a turn</b> instead of 2. Press <b>End Turn</b> to collect.' },
+  { title:'Hire a sword', dom:'#shop .sw[data-k="merc"] button', done:()=>alive(ME).some(u=>u.key==='merc'),
+    enter(){ gold[ME]=Math.max(gold[ME],4); recruitsUsed[ME]=0; },
+    text:()=>`You collected <b>${gold[ME]-TUT.k.g0} gold</b> this turn. Mercenaries cost the Valkyries only <b>2 gold</b> (3 for everyone else) and are hired right where you need them: click <b>Mercenary</b>, then any free hex you can see. No keep needed.` },
+  { title:'Trial complete', finish:true,
+    text:'Fly Valkyries out to grab far-off mines, then hire Mercenaries wherever the fighting is. The Valkyries win on gold.' }
+];
+
+// Emerald Court: Rangers in the trees, shooting from 4 hexes
+function elfSetup(){
+  units=[]; let best=null;
+  for(const S of nearKeep(2)){ for(const [c,r] of neighbors(S.c,S.r)){ if(c<0||r<0||c>=COLS||r>=ROWS||tileCh(c,r)!=='f'||unitAt(c,r)) continue; if(!best) best={S,F:{c,r}}; } }
+  TUT.k.rg=tutPlace('ranger',ME,best.S.c,best.S.r); TUT.k.F=best.F;
+}
+const ELF_STEPS = [
+  { title:'The Emerald Court', next:true, hl:()=>[tutUnit(TUT.k.rg)], text:()=>armyIntro(3) },
+  { title:'Into the trees', hl:()=>[TUT.k.F], done:()=>tileCh(TUT.k.rg.c,TUT.k.rg.r)==='f',
+    text:'Select the <b>Ranger</b> and step into the <b>glowing forest</b>. Forest costs other armies 2 moves; the Court walks it like open ground.' },
+  { title:'Longbow', hl:()=>[tutUnit(TUT.k.raider)], done:()=>!units.includes(TUT.k.raider), enter(){ TUT.k.raider=trialRaider(TUT.k.rg,4,4,TUT.k.rg); TUT.k.rg.done=false; },
+    text:'A raider, <b>4 hexes away</b>: out of reach of any other army\'s archers. Select the Ranger and shoot it from the trees.' },
+  { title:'Forest cover', next:true,
+    text:'In forest, the Court\'s units take <b>1 less damage</b> from every hit, on top of the forest\'s +1 defence, and every unit you have sees 1 hex farther. A Ranger in the trees, 4 hexes out, is very hard to punish.' },
+  { title:'Trial complete', finish:true,
+    text:'Fight from the forests: let the enemy walk through open ground into your longbows.' }
+];
+
+// Stonehold Clans: climb crags, build stone walls, Steam Tank
+const DWARF_SEED = 6;
+function dwarfSetup(){
+  units=[]; const K=TUT.k.keep, dm=distMapMulti('ground',[{c:K.c,r:K.r,d0:0}],ME); let best=null;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ if(tileCh(c,r)!=='^') continue;
+    for(const [a,b] of neighbors(c,r)){ if(a<0||b<0||a>=COLS||b>=ROWS||!'.h'.includes(tileCh(a,b))||!dm.has(key(a,b))||!tutFree(a,b)) continue;
+      const room=neighbors(a,b).filter(([x,y])=>tutFree(x,y)&&'.h'.includes(tileCh(x,y))).length, sc=room*10-dm.get(key(a,b));
+      if(room>=3&&(!best||sc>best.sc)) best={sc,S:{c:a,r:b},T:{c,r}}; } }
+  const S=best.S, ring=neighbors(S.c,S.r).filter(([x,y])=>tutFree(x,y)&&'.h'.includes(tileCh(x,y)));
+  TUT.k.war=tutPlace('knight',ME,S.c,S.r); TUT.k.tank=tutPlace('steamtank',ME,ring[0][0],ring[0][1]); TUT.k.T=best.T;
+  gold[ME]=12;
+}
+const DWARF_STEPS = [
+  { title:'The Stonehold Clans', next:true, hl:()=>[tutUnit(TUT.k.war),tutUnit(TUT.k.tank)], text:()=>armyIntro(DWARF) },
+  { title:'Take the high ground', hl:()=>[TUT.k.T], done:()=>tileCh(TUT.k.war.c,TUT.k.war.r)==='^', enter(){ tutReveal(TUT.k.T,2); },
+    text:'Dwarf Warriors and Ram Riders can climb <b>one crag hex a turn</b> (it uses all their moves). Select the <b>Warrior</b> and climb the glowing crag: +2 defence up there, and only flyers can follow.' },
+  { title:'Stone wall', dom:'#shop .sw[data-k="wall"] button', done:()=>[...walls.values()].some(t=>t===ME),
+    text:'Click <b>Stone Wall</b> (5 gold) in the Recruit panel, then a green hex. Your own troops walk through it; enemy foot soldiers cannot, and only siege weapons (Catapults, Dragons, Hydras) can break it. Palisades are wood; this is the Clans\' stone.' },
+  { title:'Steam Tank', hl:()=>[tutUnit(TUT.k.raider)], done:()=>!units.includes(TUT.k.raider), enter(){ TUT.k.raider=trialRaider(TUT.k.tank,2,7,TUT.k.tank); TUT.k.tank.done=false; },
+    text:'A raider! Select the <b>Steam Tank</b> (24 health, 3 defence) and fire at it from 2 hexes away. Too heavy to board ships or climb, but very hard to stop.' },
+  { title:'Forts and gold', next:true,
+    text:'The Clans build forts for <b>18 gold</b> instead of 25, and earn <b>1 extra gold</b> every turn. Build, then hold what you built.' },
+  { title:'Trial complete', finish:true,
+    text:'Wall off the open ground, put your Warriors on the crags, and let the Steam Tank grind forward. The Clans are never in a hurry.' }
+];
+
 const LESSONS = {
   basics:{title:'Basics', seed:TUT_SEED, setup:basicsSetup, steps:TUT_STEPS, next:'water'},
   water: {title:'Waterways', seed:WATER_SEED, setup:waterSetup, steps:WATER_STEPS, next:'hold'},
-  hold:  {title:'Holding the Line', seed:TUT_SEED, setup:holdSetup, steps:HOLD_STEPS, raid:holdRaid}
+  hold:  {title:'Holding the Line', seed:TUT_SEED, setup:holdSetup, steps:HOLD_STEPS, raid:holdRaid, next:'order'},
+  order: {title:'Trial: Order of the Cross', army:0, seed:TUT_SEED, setup:orderSetup, steps:ORDER_STEPS, next:'dark'},
+  dark:  {title:'Trial: Dark Host', army:1, seed:10, setup:darkSetup, steps:DARK_STEPS, next:'valk'},
+  valk:  {title:'Trial: Golden Valkyries', army:2, seed:199, setup:valkSetup, steps:VALK_STEPS, next:'elf'},
+  elf:   {title:'Trial: Emerald Court', army:3, seed:1, setup:elfSetup, steps:ELF_STEPS, next:'dwarf'},
+  dwarf: {title:'Trial: Stonehold Clans', army:DWARF, seed:DWARF_SEED, setup:dwarfSetup, steps:DWARF_STEPS}
 };
 function tutStart(id){
   const L=LESSONS[id]||LESSONS.basics;
-  TUT={id:LESSONS[id]?id:'basics',L,steps:L.steps,step:-1,k:{},busy:false}; MP=null; ME=0; enemyCount=1; mapSize='small';   // not remembered: your own settings come back next time
+  TUT={id:LESSONS[id]?id:'basics',L,steps:L.steps,step:-1,k:{},busy:false}; MP=null; ME=L.army||0; enemyCount=1; mapSize='small';   // not remembered: your own settings come back next time
   newGame(L.seed);
   units=units.filter(u=>u.team===ME);   // no enemies or barbarians until the lesson brings them
   omenNow=null; omenNext=null; refreshOmenPanel(); gold[ME]=12;
@@ -2511,6 +2644,7 @@ function tutStart(id){
 function tutGo(i){
   TUT.step=i; const st=TUT.steps[i]; TUT.busy=false;
   if(st.enter) st.enter();
+  if(sel&&units.includes(sel)&&sel.team===ME&&!busy) select(sel);   // the step may have brought in a new target: refresh what the selected unit can hit
   const el=document.getElementById('coach'); el.style.display='block';
   const nx=st.finish&&TUT.L.next&&LESSONS[TUT.L.next];
   el.innerHTML=`<div class="step">${TUT.L.title} · ${i+1} of ${TUT.steps.length}</div><h3>${st.title}</h3><div>${typeof st.text==='function'?st.text():st.text}</div><div class="row"><button class="skip" id="tutleave">Leave training</button>${st.next?`<button ${st.next===true?'':'class="sec"'} id="tutnext">${st.next===true?'Next':st.next}</button>`:''}${st.finish?`<button class="sec" id="tuttitle">Back to title</button>${nx?`<button class="sec" id="tutlesson">Next lesson: ${nx.title}</button>`:''}<button id="tutbattle">Start a real battle</button>`:''}</div>`;
@@ -3291,7 +3425,8 @@ const st=document.getElementById('storyscreen'), sv=document.getElementById('sto
   document.getElementById('armyback').onclick=()=>{ as.classList.add('hidden'); openStory(); };
   go.onclick=openStory;
   document.getElementById('train').onclick=()=>{ const lp=document.getElementById('lessonpick'); lp.style.display=lp.style.display==='flex'?'none':'flex'; };
-  document.querySelectorAll('#lessonpick button').forEach(b=>b.onclick=()=>{ document.getElementById('title').classList.add('hidden'); tutStart(b.dataset.lesson); });
+  document.querySelectorAll('#lessonpick button[data-lesson]').forEach(b=>b.onclick=()=>{ document.getElementById('title').classList.add('hidden'); tutStart(b.dataset.lesson); });
+  document.getElementById('lptrials').onclick=()=>{ const a=document.getElementById('lparmies'); a.style.display=a.style.display==='grid'?'none':'grid'; };
   document.getElementById('tipreset').onclick=e=>{ e.preventDefault(); tipsSeen=new Set(); try{ localStorage.removeItem(TIPS_KEY); }catch(err){} e.target.textContent='Done: the tips will show again.'; };
   try{ if(sessionStorage.getItem('raysRealm.toBattle')){ sessionStorage.removeItem('raysRealm.toBattle'); openStory(); } }catch(e){}   // "Start a real battle" from the end of training
   try{ const nl=sessionStorage.getItem('raysRealm.lesson'); if(nl){ sessionStorage.removeItem('raysRealm.lesson'); document.getElementById('title').classList.add('hidden'); tutStart(nl); } }catch(e){}   // "Next lesson" from the end of a lesson
