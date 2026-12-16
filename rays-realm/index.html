@@ -332,7 +332,7 @@
     <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin (one leads the army from the start); units next to a Paladin heal 3 health each turn and attack with +1; each keep the Order holds pays 1 extra gold. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
     <li><b>Dig in:</b> a foot or mounted unit that has not moved or attacked yet this turn can take the <b>Dig In</b> order (under its card) instead of acting: +1 defence. Dig in again on a later turn for +2, the most. Watch the earthworks and the little shields by its health bar. Moving loses it all.</li>
     <li><b>Palisades (every army but the Dwarves):</b> 8 gold, up to 5 standing. A wooden stockade that fills a hex on meadow, hills or forest within 2 hexes of your units, keep or fort, never beside an enemy. It blocks every ground unit, yours too; flyers go over but cannot land. Any unit can hack at it (12 health); fire and siege (Wizards, Dragons, the Hydra, Catapults) do double.</li>
-    <li><b>Traps:</b> 4 gold, 3 out at a time, placed like palisades. Hidden from the enemy, and your own troops never set them off. A <b>Snare</b> holds the first enemy to walk onto it: it cannot move for 2 turns (Steam Tank and Hydra: 1) but can still fight. A <b>Spike Pit</b> deals 5 damage and <b>ends that unit's turn</b> on the spot: no more moving or attacking (the Dwarves set <b>Rockfalls</b>: 7). Either can kill. Flyers only spring a trap if they land on it. Scouts (and Dirigibles) spot enemy traps in their sight, and then everyone can see them. A spotted trap is walked around, and any unit standing next to it can <b>Disarm</b> it (Orders panel, uses its turn). A Wizard beside your trap can enchant it for 3 mana: +3 damage, or one more turn held.</li>
+    <li><b>Traps:</b> 4 gold, 3 out at a time, placed like palisades. Hidden from the enemy, and your own troops never set them off. A <b>Snare</b> holds the first enemy to walk onto it: it cannot move for 2 turns (Steam Tank and Hydra: 1) but can still fight. A <b>Spike Pit</b> deals 5 damage and <b>ends that unit's turn</b> on the spot: no more moving or attacking (the Dwarves set <b>Rockfalls</b>: 7). Either can kill. Flyers only spring a trap if they land on it. Your <b>Scouts and Dirigibles</b> spot enemy traps in their sight, for your army only and only while they keep watching: move the spotter away, or lose it, and the trap is hidden again. While it is spotted, your troops walk around it, and any unit standing next to it can <b>Disarm</b> it (Orders panel, uses its turn). So destroy spotted traps quickly, and kill enemy Scouts near your own traps. A Wizard beside your trap can enchant it for 3 mana: +3 damage, or one more turn held.</li>
     <li><b>Moving your works:</b> a unit beside one of your walls, palisades or traps can spend its turn tearing it down or picking it up (never while an enemy stands next to it). You get half the cost back, and the slot frees up next turn, so you can rebuild where the fighting has moved.</li>
     <li><b>Stone walls (Dwarves):</b> 5 gold each, on meadow or hills within 2 hexes of a Dwarf unit or keep; 2 a turn, 12 standing, never beside an enemy or within 3 hexes of a keep the Dwarves don't hold. Enemy and barbarian ground units cannot pass; flyers go over but cannot land; Dwarves walk through. Only a Catapult, Dragon or Hydra can knock a wall down, and one hit does it.</li>
     <li><b>Omens:</b> from round 4 on, the sky or the land sometimes turns on everyone. Each omen is announced one round ahead (see the Omens panel). Fog Bank: everyone sees 1 hex less. Thunderstorm: ships cannot sail and ranged units lose 1 range. Hard Frost: rivers freeze for 2–3 rounds so units can walk across (ships are stuck), then the ice cracks: anyone still on it takes 4 damage and is thrown onto the nearest bank. Bountiful Harvest: mines pay double. Plague: the largest army loses 2 health on each unit that can move. Frost Giants Spotted: huge Frost Giants appear at random places, march on the nearest army and attack anyone, then retreat to the mountains after 6 rounds; slay one for 15 gold.</li>
@@ -1514,7 +1514,7 @@ const tilesFor = (team,type) => type==='wall' ? wallTiles(team) : type==='pali' 
 // ---------------------------------------------------------------- defensive works: palisades, traps, tearing down
 const paliOf = t => { let n=0; for(const p of palis.values()) if(p.team===t) n++; return n; };
 const trapsOf = t => { let n=0; for(const p of traps.values()) if(p.team===t) n++; return n; };
-const trapWarn = (u,k) => { const t=traps.get(k); return !!t&&t.team!==u.team&&t.seen; };   // a spotted enemy trap: nobody walks into it on purpose
+const trapWarn = (u,k) => { const t=traps.get(k); return !!t&&t.team!==u.team&&trapSeenBy(t,k,u.team); };   // an enemy trap your spotter is watching: nobody walks into it on purpose
 const trapName = (team,kind) => kind==='snare' ? 'Snare' : team===DWARF ? 'Rockfall' : 'Spike Pit';
 const xy = k => { const [c,r]=k.split(',').map(Number); return {c,r}; };
 // works go up near your own units, keeps or forts and never beside an enemy: no digging traps on the enemy's front porch
@@ -1540,7 +1540,7 @@ function buildPali(team,c,r){
     log(`${FACTIONS[team].short} raises a palisade (-${PALI_COST}g).`,'t'+team); sfx('recruit'); }
 }
 function buildTrap(team,kind,c,r){
-  gold[team]-=TRAP_COST; traps.set(key(c,r),{team,kind,ench:false,seen:false});
+  gold[team]-=TRAP_COST; traps.set(key(c,r),{team,kind,ench:false});
   if(team===ME){ log(`You hide a ${trapName(team,kind)} (-${TRAP_COST}g). Only you can see it.`,'t'+team); sfx('step'); }
 }
 // enemy palisades a unit could hack at from (c,r)
@@ -1585,7 +1585,7 @@ function workActs(u){
     if((walls.get(k)===u.team||(palis.get(k)||{}).team===u.team)&&quiet(c,r)) out.tear.push({c,r});
     const t=traps.get(k);
     if(t&&t.team===u.team){ if(quiet(c,r)) out.pick.push({c,r}); if(u.key==='wizard'&&!t.ench&&mana[u.team]>=ENCH_MANA) out.ench.push({c,r}); }
-    if(t&&t.team!==u.team&&t.seen&&(c!==u.c||r!==u.r)) out.disarm.push({c,r}); }   // a spotted enemy trap next to it
+    if(t&&t.team!==u.team&&(c!==u.c||r!==u.r)&&trapSeenBy(t,k,u.team)) out.disarm.push({c,r}); }   // an enemy trap next to it that its army's spotter is watching
   return out;
 }
 async function doWork(u,kind,c,r){
@@ -1666,13 +1666,18 @@ async function springTrap(u,k){
     checkEnd();
   }
 }
-// Scouts and Dirigibles spot enemy traps within their sight; once spotted, everyone can see that trap (and can disarm it)
+// Scouts and Dirigibles spot enemy traps in their sight. Only their own army sees the trap, and only while one of them is watching:
+// walk the spotter away (or lose it) and the trap is hidden again. Checked live, nothing is stored.
 const SPOTTERS = {scout:1, dirigible:1};
-function scoutTraps(t){
-  if(!traps.size) return;
-  for(const s of units){ if(s.team!==t||!SPOTTERS[s.key]||s.aboard) continue; const rad=(s.type.vision||VISION)+(t===3?1:0);
-    for(const [k,tr] of traps){ if(tr.team===t||tr.seen) continue; const q=xy(k); if(hexDist(s,q)<=rad){ tr.seen=true;
-      if(t===ME&&logEl){ log(`Your ${s.type.short||s.type.name} spots a hidden ${trapName(tr.team,tr.kind)}!`,'sys'); const P=center(q.c,q.r); addText(P.x,P.y-S*1.0,'Trap!','#ffcf6a'); } } } }
+const spotRad = s => (s.type.vision||VISION)+(s.team===3?1:0);
+const spotterOn = (team,q) => units.find(s=>s.team===team&&SPOTTERS[s.key]&&!s.aboard&&hexDist(s,q)<=spotRad(s));
+const trapSeenBy = (t,k,team) => t.team!==team&&!!spotterOn(team,xy(k));
+const watchesTrapOf = (s,team) => !!SPOTTERS[s.key]&&!s.aboard&&[...traps].some(([k,t])=>t.team===team&&hexDist(s,xy(k))<=spotRad(s));   // an enemy spotter with eyes on one of this army's traps
+function scoutTraps(t){   // tell the player when one of their spotters picks up a trap (or loses sight of it)
+  if(t!==ME||!traps.size) return;
+  for(const [k,tr] of traps){ if(tr.team===ME) continue; const s=spotterOn(ME,xy(k)), now=!!s;
+    if(now&&!tr.shown&&logEl){ const q=xy(k); log(`Your ${s.type.short||s.type.name} spots a hidden ${trapName(tr.team,tr.kind)}! Destroy it before you lose sight of it.`,'sys'); const P=center(q.c,q.r); addText(P.x,P.y-S*1.0,'Trap!','#ffcf6a'); }
+    tr.shown=now; }
 }
 function buildScrip(team,c,r){
   gold[team]-=SCRIP_COST; scrip.set(key(c,r),team);
@@ -2499,7 +2504,7 @@ const HOLD_STEPS = [
   { title:'Counter-attack', next:'Skip', hl:()=>(TUT.k.raiders||[]).filter(b=>units.includes(b)).map(tutUnit), done:()=>(TUT.k.raiders||[]).every(b=>!units.includes(b)),
     text:'The line held. Now finish them: the Archer shoots over your troops, the Wizard\'s spells hit from range 1–3, and a dug-in soldier keeps its bonus when it <b>attacks</b> (only moving loses it). End your turn when you need to: the raiders are done moving.' },
   { title:'Moving the line', next:true,
-    text:'Battles move. A unit beside your own palisade or trap can <b>Tear down</b> or <b>Pick up</b> under Orders for half the gold back, and build it again elsewhere next turn (not while an enemy stands next to it). You can have 5 palisades and 3 traps out at once. Enemy <b>Scouts</b> and Dirigibles spot traps, and a spotted trap gets walked around or <b>disarmed</b> by a unit standing next to it. The Dwarves build stone walls instead of palisades.' },
+    text:'Battles move. A unit beside your own palisade or trap can <b>Tear down</b> or <b>Pick up</b> under Orders for half the gold back, and build it again elsewhere next turn (not while an enemy stands next to it). You can have 5 palisades and 3 traps out at once. Enemy <b>Scouts</b> and Dirigibles spot traps while they watch them, and a spotted trap gets walked around or <b>disarmed</b>. Kill a Scout near your traps and they are hidden again. The Dwarves build stone walls instead of palisades.' },
   { title:'You can hold the line', finish:true,
     text:'A small army that digs in behind palisades and traps can bleed a bigger one dry. Make them come to you, on ground you picked.' }
 ];
@@ -2687,7 +2692,7 @@ const TIPS = {
   giant:  ['Frost Giants','A Frost Giant attacks anyone it can reach, then retreats to the mountains after 6 rounds. Slay one for 15 gold.'],
   wall:   ['Stone walls','The Dwarves build stone walls. Your ground troops cannot pass; only a Catapult, Dragon or Hydra can knock one down.'],
   pali:   ['Palisades','An enemy palisade blocks the way. Any unit can hack at it, and fire and siege weapons do double damage.'],
-  trap:   ['Spotted trap','You spotted an enemy trap. Your units walk around it, or one standing next to it can <b>Disarm</b> it (Orders panel, uses its turn).'],
+  trap:   ['Spotted trap','Your spotter sees an enemy trap. Only you can see it, and only while a Scout or Dirigible keeps watching. Walk around it, or have a unit standing next to it <b>Disarm</b> it (Orders panel) before you lose sight of it.'],
   dig:    ['Dig in','Enemies are close. A unit that has not moved or attacked yet this turn can take the Dig In order (under its card): +1 defence, +2 if it digs again next turn. Moving loses it.'],
   heal:   ['Resting','Wounded units heal a little each turn they do not fight, faster within 2 hexes of your keeps and forts.'],
   fort:   ['Forts','A fort gives +2 defence to your unit on it, +2 supply, recruits 2 units a turn on the hexes beside it, and fires arrows at nearby enemies.'],
@@ -2716,7 +2721,7 @@ function tipsPoll(){
     ['giant', ()=>units.some(u=>u.key==='frostgiant'&&see(u))],
     ['wall',  ()=>[...seenWall.values()].some(t=>t!==ME)],
     ['pali',  ()=>[...seenPali.values()].some(t=>t!==ME)],
-    ['trap',  ()=>[...traps.values()].some(t=>t.team!==ME&&t.seen)],
+    ['trap',  ()=>[...traps].some(([k,t])=>trapSeenBy(t,k,ME))],
     ['dig',   ()=>!!sel&&canDig(sel)&&units.some(f=>f.team!==ME&&isArmy(f.team)&&see(f)&&hexDist(f,sel)<=4)],
     ['heal',  ()=>turn>=2&&mine.some(u=>u.hp<u.type.hp)],
     ['fort',  ()=>[...towers.values()].includes(ME)||[...seenTower.values()].some(t=>t!==ME)],
@@ -2766,7 +2771,7 @@ function distMapMulti(cls,sources,team,climb){
         let tc=tileCost(cls,nc,nr,team,climb);
         if(tc==null&&cls==='ground'&&palis.size){ const pz=palis.get(key(nc,nr)); if(pz&&pz.team!==team) tc=(tileCh(nc,nr)==='f'?2:1)+6; }
         if(tc==null&&cls==='ground'&&walls.size){ const w=walls.get(key(nc,nr)); if(w!=null&&w!==team){ const open=tileCost(cls,nc,nr,w,climb); if(open!=null) tc=open+5; } }
-        if(tc!=null&&cls==='ground'&&traps.size){ const tz=traps.get(key(nc,nr)); if(tz&&tz.team!==team&&tz.seen) tc+=4; }   // a spotted enemy trap: go around if that's short, else come up and disarm it
+        if(tc!=null&&cls==='ground'&&traps.size){ const tz=traps.get(key(nc,nr)); if(tz&&tz.team!==team&&trapSeenBy(tz,key(nc,nr),team)) tc+=4; }   // a spotted enemy trap: go around if that's short, else come up and disarm it
         if(tc==null) continue;
         if(climb&&tileCh(nc,nr)==='^') tc=2;   // about a turn's walk
         const nk=key(nc,nr), nd=dist+tc;
@@ -2895,7 +2900,7 @@ async function aiAct(u){
       for(const t of tgs){
         const dmg=calcDmg(ghost,t,chargeOf(u,e.steps)), kill=dmg>=t.hp;
         const ctr=kill?0:counterInfo(ghost,t,dmg);
-        const sc=100+dmg+(kill?9:0)+(1-t.hp/t.type.hp)*3-ctr*0.7+tdef*0.6+grab*0.6;
+        const sc=100+dmg+(kill?9:0)+(1-t.hp/t.type.hp)*3-ctr*0.7+tdef*0.6+grab*0.6+(traps.size&&watchesTrapOf(t,u.team)?(kill?10:5):0);   // blind the enemy: hit the spotter watching our trap
         if(!best||sc>best.score) best={score:sc,e,tgt:t};
       }
     } else {
@@ -3128,8 +3133,8 @@ function unitNotes(u){
   const T=u.type, n=[], pos={c:u.c,r:u.r}, ink=(t,c)=>n.push(`<li style="color:${c||'inherit'}">${t}</li>`);
   if(u.aboard) ink('Aboard a ship.');
   if(u.team===ME&&!u.aboard&&inZoc(u)) ink('<b>Engaged:</b> enemies next to it. It can step away, but must stop if it moves next to another enemy.','#9a4a2a');
-  if(u.key==='scout') ink('Slips past enemy zones of control, and spots hidden enemy traps in its sight.');
-  if(u.key==='dirigible') ink('Spots hidden enemy traps in its sight.');
+  if(u.key==='scout') ink('Slips past enemy zones of control, and spots hidden enemy traps in its sight (only while it watches them).');
+  if(u.key==='dirigible') ink('Spots hidden enemy traps in its sight (only while it watches them).');
   if(u.dug>0) ink(`<b>Dug in:</b> +${Math.min(u.dug,DIG_MAX)} defence. Moving loses it.${u.team===ME&&canDig(u)?' It can dig deeper this turn.':''}`,'#7a5a2a');
   else if(u.team===ME&&canDig(u)) ink(`Has not moved yet: it can <b>Dig In</b> for +1 defence (up to +${DIG_MAX}).`,'#7a6a4a');
   if(u.snared>0||u.held) ink(`<b>Snared:</b> cannot move${u.snared>0?` for ${u.snared} more turn${u.snared>1?'s':''}`:' this turn'}. It can still fight.`,'#8a5a1a');
@@ -3208,6 +3213,7 @@ function showTip(w){
 }
 function hideTip(){ document.getElementById('tip').style.display='none'; }
 function refreshUI(){
+  scoutTraps(ME);
   updateVision(); chatVisible(); { const gb=document.getElementById('givebtn'); if(gb) gb.style.display=(gameStarted&&!over&&!TUT)?'':'none';   /* training has nothing to give up, and must never touch your saved game */ }
   const p=document.getElementById('turn');
   setHTML('turn',`<b>Turn ${turn}</b><span class="pill" style="background:${FACTIONS[side].color}">${side===ME?'Your move':FACTIONS[side].short+' moves'}</span><div class="stats3">
@@ -3221,7 +3227,7 @@ function refreshUI(){
   const hp=hvis&&sel&&previewFor(hvis);   // hovering a target while a unit is selected still previews the attack
   setHTML('card', shown ? cardHTML(shown,hp?`<b>${hvis.name}:</b> ${hp}`:'')
     : hover&&!explored.has(key(hover.c,hover.r)) ? '<div class="empty"><b>Unexplored</b><br>Send units this way to reveal the map.</div>'
-    : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenPali.has(key(hover.c,hover.r))?`<br>🪵 ${FACTIONS[seenPali.get(key(hover.c,hover.r))].short} palisade${palis.has(key(hover.c,hover.r))&&isVis(hover.c,hover.r)?` (${palis.get(key(hover.c,hover.r)).hp}/${PALI_HP})`:''}: blocks every ground unit. Hack it down; fire and siege do double.`:''}${(()=>{ const t=traps.get(key(hover.c,hover.r)); return t&&(t.team===ME||t.seen)?`<br>🪤 ${t.team===ME?'Your':FACTIONS[t.team].short} ${trapName(t.team,t.kind)}${t.ench?' (enchanted)':''}: ${t.kind==='snare'?'holds the first enemy to walk on it':`${trapDmg(t)} damage to the first enemy to walk on it`}.`:''; })()}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; fires arrows at enemies within 4 hexes at the start of its owner's turn; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
+    : hover ? `<div class="empty"><b>${TERR[tileCh(hover.c,hover.r)].name}</b>${mineInfo(hover)}<br>${TERR[tileCh(hover.c,hover.r)].note||'Open ground.'}${seenScrip.has(key(hover.c,hover.r))?`<br>📜 ${FACTIONS[seenScrip.get(key(hover.c,hover.r))].short} Scriptorium: research hub. Walk a unit onto it to capture it.`:''}${seenWall.has(key(hover.c,hover.r))?'<br>🧱 Dwarf stone wall: blocks other armies\' ground units. Only a Catapult, Dragon or Hydra can knock it down.':''}${seenPali.has(key(hover.c,hover.r))?`<br>🪵 ${FACTIONS[seenPali.get(key(hover.c,hover.r))].short} palisade${palis.has(key(hover.c,hover.r))&&isVis(hover.c,hover.r)?` (${palis.get(key(hover.c,hover.r)).hp}/${PALI_HP})`:''}: blocks every ground unit. Hack it down; fire and siege do double.`:''}${(()=>{ const t=traps.get(key(hover.c,hover.r)); return t&&(t.team===ME||trapSeenBy(t,key(hover.c,hover.r),ME))?`<br>🪤 ${t.team===ME?'Your':FACTIONS[t.team].short} ${trapName(t.team,t.kind)}${t.ench?' (enchanted)':''}: ${t.kind==='snare'?'holds the first enemy to walk on it':`${trapDmg(t)} damage to the first enemy to walk on it`}.`:''; })()}${seenTower.has(key(hover.c,hover.r))?`<br>🏯 ${FACTIONS[seenTower.get(key(hover.c,hover.r))].short} fort: +2 defence and +${SUPPLY_PER_FORT} supply for its owner; fires arrows at enemies within 4 hexes at the start of its owner's turn; recruits 2 units per turn nearby${towerSpent(key(hover.c,hover.r))?' (used this turn)':''}.`:''}</div>`
     : '<div class="empty">Select one of your units, or hover anything for details.</div>');
   // shop
   const shop=setHTML('shop',`<h3><span>${supplyLeft(ME)<=0?`<b style="color:#ffb070">Army at full supply (${supplyCap(ME)})</b>`:`Recruit at your keeps · ${Math.min(recruitsLeft(ME),supplyLeft(ME))} left this turn`}</span><span>${COIN} ${gold[ME]}</span></h3><div class="grid">${shopFor(ME).map(k=>{
@@ -3605,7 +3611,7 @@ function drawPaliDrawn(s){   // fallback while the art loads: a ring of sharpene
   ctx.restore();
   if(s.hp!=null&&s.hp<PALI_HP&&!s.dim){ const bw=S*0.9, bx=x-bw/2, by=y+S*0.5; ctx.fillStyle='#000c'; ctx.fillRect(bx-2,by-2,bw+4,8); ctx.fillStyle='#c9a05a'; ctx.fillRect(bx,by,bw*Math.max(0,s.hp)/PALI_HP,4); }
 }
-function drawTrap(c,r,t){   // only your own traps, and enemy traps a Scout has spotted
+function drawTrap(c,r,t){   // only your own traps, and enemy traps one of your Scouts or Dirigibles is watching right now
   const k=t.kind==='snare'?'trap_snare':t.team===DWARF?'trap_rockfall':'trap_spike'; if(!artReady(k)) return drawTrapDrawn(c,r,t);
   const {x,y}=center(c,r), i=STRUCT_IMG[k], w=S*1.35, h=w*i.naturalHeight/i.naturalWidth;
   ctx.save();
@@ -3838,7 +3844,7 @@ function draw(){
   // fog of war
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const k=key(c,r); if(visible.has(k)) continue; const {x,y}=center(c,r);
     hexPath(x,y,S*1.01); ctx.fillStyle=explored.has(k)?'rgba(10,14,28,0.48)':'#0b0906'; ctx.fill(); }
-  for(const [k,t] of traps){ if((t.team===ME||t.seen)&&explored.has(k)){ const {c,r}=xy(k); drawTrap(c,r,t); } }
+  for(const [k,t] of traps){ if((t.team===ME||trapSeenBy(t,k,ME))&&explored.has(k)){ const {c,r}=xy(k); drawTrap(c,r,t); } }
   if(moveInfo&&sel){
     for(const [k,e] of moveInfo){ if(!canStop(sel,e)||(e.c===sel.c&&e.r===sel.r)) continue;
       const {x,y}=center(e.c,e.r); hexPath(x,y,S*0.94); ctx.fillStyle=`rgba(80,150,255,${0.28+0.08*pulse})`; ctx.fill(); ctx.strokeStyle='#9cc6ff'; ctx.lineWidth=2; ctx.stroke(); }
