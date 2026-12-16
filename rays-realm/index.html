@@ -104,14 +104,6 @@
   #tip .stats b{display:block;font-size:15px}
   #tip .warn{margin-top:5px;color:#8a2a22;font-size:12px}
   #coach{position:absolute;z-index:12;left:50%;top:14px;transform:translateX(-50%);width:min(480px,calc(100% - 28px));background:var(--parch);color:var(--ink);border:2px solid #8a6a3a;border-radius:10px;padding:12px 14px 10px;box-shadow:0 10px 30px #000b;font-size:14px;line-height:1.45;display:none}
-  #lessonpick{flex-direction:column;gap:6px;width:min(380px,100%);margin:0 6px 12px auto;text-align:left}
-  #lessonpick .lp-h{text-align:right;font-family:Cinzel,Georgia,serif;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 6px #000}
-  #lessonpick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 14px;margin:0}
-  #lparmies{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #lparmies button{flex-direction:row;align-items:center;gap:8px;font-size:13px;padding:7px 10px}
-  #lparmies button i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #0006}
-  #lparmies button:last-child{grid-column:1/3}
-  #lessonpick button small{font-size:12px;opacity:.85;font-weight:normal;text-transform:none;letter-spacing:0}
   #coach .step{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
   #coach h3{margin:2px 0 6px;font-family:Cinzel,Georgia,serif;font-size:18px;color:#5a2a10}
   #coach .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:9px}
@@ -251,6 +243,18 @@
   @media(max-height:700px){#victory .qscroll{width:min(88vw,330px);margin:-24px 0 -20px auto}}
   #givebtn{position:fixed;top:8px;left:8px;z-index:7;padding:8px 15px;font:700 14px/1.2 system-ui,sans-serif;letter-spacing:.06em;color:#e7c9c4;background:#2a0f0cd0;border:1px solid #7a2a22;border-radius:5px;cursor:pointer;opacity:.7}
   #givebtn:hover{opacity:1;background:#5a1a14}
+  #trainscreen{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
+  #trainscreen.hidden{display:none}
+  #trainscreen .tbox{background:linear-gradient(#3b281a,#2a1d14);border:3px solid #1a1109;border-radius:12px;padding:20px 22px;width:min(460px,92vw);max-height:90vh;overflow-y:auto;color:#f3e6c4;box-shadow:0 10px 40px #000}
+  #trainscreen h3{margin:0 0 4px;font-family:Cinzel,Georgia,serif;font-size:26px;color:#e8c34a;text-align:center}
+  #trainscreen p{margin:0 0 14px;font-size:14px;text-align:center;opacity:.85}
+  #trainscreen h4{margin:14px 0 6px;font-family:Cinzel,Georgia,serif;font-size:14px;letter-spacing:.08em;color:#e8c34a;text-transform:uppercase}
+  #trainscreen h4:first-child{margin-top:0}
+  #tlist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 6px;padding:9px 13px}
+  #tlist button .tx{display:flex;flex-direction:column;gap:2px}
+  #tlist button small{font-size:12px;opacity:.85;font-weight:normal;text-transform:none;letter-spacing:0}
+  #tlist button i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #0007}
+  #trainscreen .grow{display:flex;justify-content:center;margin-top:12px}
   #giveask{position:fixed;inset:0;z-index:12;background:#000b;display:flex;align-items:center;justify-content:center}
   #giveask.hidden{display:none}
   #giveask .gbox{background:linear-gradient(#3b281a,#2a1d14);border:3px solid #1a1109;border-radius:12px;padding:22px 26px;max-width:min(420px,90vw);text-align:center;color:#f3e6c4;box-shadow:0 10px 40px #000}
@@ -297,6 +301,7 @@
   <div class="box"><h2>Realm Conquered!</h2><div class="tag">You have conquered the realm — it's Miller time!</div><div class="qscroll"><video class="qvid" src="assets/scroll-unroll.mp4" muted playsinline preload="auto"></video><div class="qin"><div class="qt" id="qvt"></div><div class="qb" id="qvb"></div></div></div><button id="again2">Play Again</button><a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a></div></div>
 <div id="quotescene" class="scene hidden"><div class="qscroll"><video class="qvid" src="assets/scroll-unroll.mp4" muted playsinline preload="auto"></video><div class="qin"><div class="qt" id="qlt"></div><div class="qb" id="qlb"></div></div></div><div class="qhint" id="qhint">Preparing the realm&hellip;</div></div>
 <button id="givebtn" style="display:none" title="Surrender this battle">I GIVE UP</button>
+<div id="trainscreen" class="hidden"><div class="tbox"><h3>Training</h3><p>Short guided lessons. Nothing you do in training is saved.</p><div id="tlist"></div><div class="grow"><button class="sec" id="tback">Back</button></div></div></div>
 <div id="giveask" class="hidden"><div class="gbox"><h3>Give up?</h3><p>Are you sure? Your army will surrender and the battle will be lost.</p><div class="grow"><button id="giveyes">Yes, I give up</button><button id="giveno" class="sec">Keep fighting</button></div></div></div>
 <div id="giveup" class="scene hidden"><video id="givevid" src="assets/giveup.mp4" preload="auto" playsinline></video><div class="shade"></div></div>
 <div id="defeat" class="scene hidden"><video id="defvid" src="assets/defeat.mp4" preload="auto" playsinline></video><div class="shade"></div><div id="deftext">DEFEAT</div></div>
@@ -319,13 +324,7 @@
   <div id="mappick"><span>Map size</span><button data-m="small">FAST GAME<small>(SMALL MAP)</small></button><button data-m="normal">NORMAL MAP</button><button data-m="large">LONG GAME<small>(LARGER MAP)</small></button></div>
   <button id="continue" style="display:none;margin:0 6px 10px">Continue</button>
   <button id="go" style="margin:0 6px 10px">Begin Battle</button>
-  <button id="train" class="sec" style="margin:0 6px 10px" title="Guided lessons: Basics, Waterways and Holding the Line">Training</button>
-  <div id="lessonpick" style="display:none"><div class="lp-h">Choose a lesson</div>
-    <button class="sec" data-lesson="basics"><b>1 · Basics</b><small>Moving, fighting, gold mines and recruiting</small></button>
-    <button class="sec" data-lesson="water"><b>2 · Waterways</b><small>Ships: board, sail, shoot from the deck and land far behind the lines</small></button>
-    <button class="sec" data-lesson="hold"><b>3 · Holding the Line</b><small>Dig in, palisades, traps, and a barbarian raid to stop</small></button>
-    <button class="sec" id="lptrials"><b>4 · Army Trials</b><small>Each army's special unit and bonus, hands on</small></button>
-    <div id="lparmies" style="display:none"><button class="sec" data-lesson="order"><i style="background:#4a8fe0"></i>Order of the Cross</button><button class="sec" data-lesson="dark"><i style="background:#a06ae0"></i>Dark Host</button><button class="sec" data-lesson="valk"><i style="background:#e8a73a"></i>Golden Valkyries</button><button class="sec" data-lesson="elf"><i style="background:#4fcf7a"></i>Emerald Court</button><button class="sec" data-lesson="dwarf"><i style="background:#d4562a"></i>Stonehold Clans</button></div></div>
+  <button id="train" class="sec" style="margin:0 6px 10px" title="Guided lessons and army trials">Training</button>
   <button id="mpopen" class="sec" style="margin:0 6px 10px;font-size:16px;padding:10px 26px">⚔ Head to Head Online</button>
   <a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a>
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
@@ -2621,14 +2620,14 @@ const DWARF_STEPS = [
 ];
 
 const LESSONS = {
-  basics:{title:'Basics', seed:TUT_SEED, setup:basicsSetup, steps:TUT_STEPS, next:'water'},
-  water: {title:'Waterways', seed:WATER_SEED, setup:waterSetup, steps:WATER_STEPS, next:'hold'},
-  hold:  {title:'Holding the Line', seed:TUT_SEED, setup:holdSetup, steps:HOLD_STEPS, raid:holdRaid, next:'order'},
-  order: {title:'Trial: Order of the Cross', army:0, seed:TUT_SEED, setup:orderSetup, steps:ORDER_STEPS, next:'dark'},
-  dark:  {title:'Trial: Dark Host', army:1, seed:10, setup:darkSetup, steps:DARK_STEPS, next:'valk'},
-  valk:  {title:'Trial: Golden Valkyries', army:2, seed:199, setup:valkSetup, steps:VALK_STEPS, next:'elf'},
-  elf:   {title:'Trial: Emerald Court', army:3, seed:1, setup:elfSetup, steps:ELF_STEPS, next:'dwarf'},
-  dwarf: {title:'Trial: Stonehold Clans', army:DWARF, seed:DWARF_SEED, setup:dwarfSetup, steps:DWARF_STEPS}
+  basics:{title:'Basics',blurb:'Moving, fighting, gold mines and recruiting', seed:TUT_SEED, setup:basicsSetup, steps:TUT_STEPS, next:'water'},
+  water: {title:'Waterways',blurb:'Ships: board, sail, shoot from the deck, land far behind the lines', seed:WATER_SEED, setup:waterSetup, steps:WATER_STEPS, next:'hold'},
+  hold:  {title:'Holding the Line',blurb:'Dig in, palisades, traps, and a barbarian raid to stop', seed:TUT_SEED, setup:holdSetup, steps:HOLD_STEPS, raid:holdRaid, next:'order'},
+  order: {title:'Trial: Order of the Cross',blurb:'The Paladin: healing, rallying, and the Tithe', army:0, seed:TUT_SEED, setup:orderSetup, steps:ORDER_STEPS, next:'dark'},
+  dark:  {title:'Trial: Dark Host',blurb:'The Hydra: fly over anything, strike from 2, get paid per kill', army:1, seed:10, setup:darkSetup, steps:DARK_STEPS, next:'valk'},
+  valk:  {title:'Trial: Golden Valkyries',blurb:'Valkyries: grab far mines, richer mines, cheap Mercenaries', army:2, seed:199, setup:valkSetup, steps:VALK_STEPS, next:'elf'},
+  elf:   {title:'Trial: Emerald Court',blurb:'Rangers: forest walking and range-4 longbows', army:3, seed:1, setup:elfSetup, steps:ELF_STEPS, next:'dwarf'},
+  dwarf: {title:'Trial: Stonehold Clans',blurb:'Climbing crags, stone walls and the Steam Tank', army:DWARF, seed:DWARF_SEED, setup:dwarfSetup, steps:DWARF_STEPS}
 };
 function tutStart(id){
   const L=LESSONS[id]||LESSONS.basics;
@@ -3424,9 +3423,17 @@ const st=document.getElementById('storyscreen'), sv=document.getElementById('sto
   document.getElementById('storygo').onclick=()=>{ showArmy(myArmy); as.classList.remove('hidden'); st.classList.add('hidden'); sv.pause(); };
   document.getElementById('armyback').onclick=()=>{ as.classList.add('hidden'); openStory(); };
   go.onclick=openStory;
-  document.getElementById('train').onclick=()=>{ const lp=document.getElementById('lessonpick'); lp.style.display=lp.style.display==='flex'?'none':'flex'; };
-  document.querySelectorAll('#lessonpick button[data-lesson]').forEach(b=>b.onclick=()=>{ document.getElementById('title').classList.add('hidden'); tutStart(b.dataset.lesson); });
-  document.getElementById('lptrials').onclick=()=>{ const a=document.getElementById('lparmies'); a.style.display=a.style.display==='grid'?'none':'grid'; };
+  { // Training screen: every lesson in LESSONS, lessons first, then one trial per army. A new lesson only needs adding to LESSONS.
+    const ts=document.getElementById('trainscreen'), ids=Object.keys(LESSONS);
+    const row=id=>{ const L=LESSONS[id], dot=L.army!=null?`<i style="background:${FACTIONS[L.army].color}"></i>`:'';
+      return `<button class="sec" data-lesson="${id}">${dot}<span class="tx"><b>${L.army!=null?FACTIONS[L.army].name:L.title}</b><small>${L.blurb||''}</small></span></button>`; };
+    const lessons=ids.filter(id=>LESSONS[id].army==null), trials=ids.filter(id=>LESSONS[id].army!=null);
+    document.getElementById('tlist').innerHTML=`<h4>Lessons</h4>${lessons.map((id,n)=>row(id).replace('<b>',`<b>${n+1} · `)).join('')}<h4>Army Trials</h4>${trials.map(row).join('')}`;
+    document.getElementById('train').onclick=()=>ts.classList.remove('hidden');
+    document.getElementById('tback').onclick=()=>ts.classList.add('hidden');
+    ts.onclick=e=>{ if(e.target===ts) ts.classList.add('hidden'); };
+    ts.querySelectorAll('button[data-lesson]').forEach(b=>b.onclick=()=>{ ts.classList.add('hidden'); document.getElementById('title').classList.add('hidden'); tutStart(b.dataset.lesson); });
+  }
   document.getElementById('tipreset').onclick=e=>{ e.preventDefault(); tipsSeen=new Set(); try{ localStorage.removeItem(TIPS_KEY); }catch(err){} e.target.textContent='Done: the tips will show again.'; };
   try{ if(sessionStorage.getItem('raysRealm.toBattle')){ sessionStorage.removeItem('raysRealm.toBattle'); openStory(); } }catch(e){}   // "Start a real battle" from the end of training
   try{ const nl=sessionStorage.getItem('raysRealm.lesson'); if(nl){ sessionStorage.removeItem('raysRealm.lesson'); document.getElementById('title').classList.add('hidden'); tutStart(nl); } }catch(e){}   // "Next lesson" from the end of a lesson
