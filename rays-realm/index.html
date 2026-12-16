@@ -3532,16 +3532,17 @@ function drawIce(now){
     ctx.stroke();
     const tw=0.5+0.5*Math.sin(now/260+sd); ctx.fillStyle=`rgba(255,255,255,${0.9*tw*L})`; ctx.beginPath(); ctx.arc(x+Math.cos(sd)*S*0.4,y+Math.sin(sd*2)*S*0.25,1.6+tw*1.4,0,7); ctx.fill(); }
 }
-function drawWeather(w,h,now){
+function drawWeather(w0,h0,now){   // weather is drawn over the part of the map on screen only: painting the whole (often huge) map every frame bogged slower computers down
   const dt=Math.min(0.05,(now-WX.last)/1000||0.016); WX.last=now;
   WX.level+=((omenNow?1:0)-WX.level)*Math.min(1,dt*1.4);
   if(omenNow) WX.type=omenNow.type;
   if(!omenNow&&WX.level<0.01){ WX.level=0; WX.type=null; WX.parts.length=0; WX.ptype=null; return; }
-  const type=WX.type; if(!type) return; const L=WX.level, area=w*h;
+  const type=WX.type; if(!type) return; const L=WX.level;
+  const v=viewRect(), vx=v.w?v.sx:0, vy=v.w?v.sy:0, w=v.w||w0, h=v.h||h0, area=w*h;
   if(WX.ptype!==type){ WX.ptype=type; WX.parts=[]; WX.flash=0; WX.nextBolt=now+2500;
     const div={frost:6500,storm:2600,harvest:9000,giants:4500}[type], n=div?Math.min(1500,Math.round(area/div)):0;
     for(let i=0;i<n;i++) WX.parts.push({x:Math.random()*w,y:Math.random()*h,v:Math.random(),ph:Math.random()*6.28}); }
-  ctx.save();
+  ctx.save(); ctx.translate(vx,vy);
   if(type==='frost'){
     ctx.fillStyle=`rgba(150,195,255,${0.12*L})`; ctx.fillRect(0,0,w,h);
     ctx.fillStyle=`rgba(255,255,255,${0.85*L})`;
@@ -3557,36 +3558,38 @@ function drawWeather(w,h,now){
       if(WX.bolt&&WX.flash>0.45){ ctx.strokeStyle=`rgba(240,246,255,${Math.min(1,WX.flash*1.4)})`; ctx.lineWidth=3; ctx.shadowColor='#bcd4ff'; ctx.shadowBlur=18; ctx.beginPath(); WX.bolt.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke(); ctx.shadowBlur=0; }
       WX.flash=Math.max(0,WX.flash-dt*3.3); }
   } else if(type==='fog'||type==='plague'){
-    const rgb=type==='fog'?'205,214,225':'120,180,70', tex=fogTexture(rgb);
+    // soft haze is painted into a quarter-size buffer, then stretched over the screen in one pass (it looks the same and costs a fraction)
+    const rgb=type==='fog'?'205,214,225':'120,180,70', tex=fogTexture(rgb), Q=0.25;
+    const pc=WX.pc||(WX.pc=document.createElement('canvas')), bw=Math.max(1,Math.ceil(w*Q)), bh=Math.max(1,Math.ceil(h*Q));
+    if(pc.width!==bw||pc.height!==bh){ pc.width=bw; pc.height=bh; }
+    const pg=pc.getContext('2d'); pg.setTransform(1,0,0,1,0,0); pg.clearRect(0,0,bw,bh); pg.setTransform(Q,0,0,Q,0,0);
+    const mainCtx=ctx; ctx=pg;
     if(type==='fog'){
-      ctx.fillStyle=`rgba(190,200,215,${0.10*L})`; ctx.fillRect(0,0,w,h);
-      tileFog(tex,now*0.012,now*0.003,0.425*L,w,h); tileFog(tex,-now*0.02+200,now*0.005+90,0.35*L,w,h);
+      ctx.fillStyle='rgba(190,200,215,0.10)'; ctx.fillRect(0,0,w,h);
+      tileFog(tex,now*0.012+vx,now*0.003+vy,0.425,w,h); tileFog(tex,-now*0.02+200+vx,now*0.005+90+vy,0.35,w,h);   // +vx/vy: the clouds stay put on the map when you scroll
+      ctx=mainCtx; ctx.globalAlpha=L; ctx.imageSmoothingEnabled=true; ctx.drawImage(pc,0,0,w,h); ctx.globalAlpha=1;
     } else {
-      // plague: green haze built off-screen, then the middle is rubbed clear so only the edges stay thick
-      const pc=WX.pc||(WX.pc=document.createElement('canvas'));
-      if(pc.width!==w||pc.height!==h){ pc.width=w; pc.height=h; }
-      const pg=pc.getContext('2d'); pg.setTransform(1,0,0,1,0,0); pg.clearRect(0,0,w,h);
-      const mainCtx=ctx; ctx=pg;
+      // plague: green haze, then the middle is rubbed clear so only the edges stay thick
       ctx.fillStyle='rgba(80,130,40,0.22)'; ctx.fillRect(0,0,w,h);
-      tileFog(tex,now*0.012,now*0.003,0.85,w,h); tileFog(tex,-now*0.02+200,now*0.005+90,0.7,w,h);
+      tileFog(tex,now*0.012+vx,now*0.003+vy,0.85,w,h); tileFog(tex,-now*0.02+200+vx,now*0.005+90+vy,0.7,w,h);
       ctx.globalCompositeOperation='destination-out';
       const rg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.12,w/2,h/2,Math.hypot(w,h)*0.5);
       rg.addColorStop(0,'rgba(0,0,0,0.95)'); rg.addColorStop(0.45,'rgba(0,0,0,0.7)'); rg.addColorStop(1,'rgba(0,0,0,0)');
       ctx.fillStyle=rg; ctx.fillRect(0,0,w,h); ctx.globalCompositeOperation='source-over';
-      ctx=mainCtx; ctx.globalAlpha=L; ctx.drawImage(pc,0,0); ctx.globalAlpha=1;
+      ctx=mainCtx; ctx.globalAlpha=L; ctx.imageSmoothingEnabled=true; ctx.drawImage(pc,0,0,w,h); ctx.globalAlpha=1;
     }
     if(type==='plague'){ ctx.fillStyle=`rgba(20,30,10,${0.8*L})`; for(let i=0;i<16;i++){ const a=now/900+i*1.7, cx=((i*173)%w), cy=((i*97)%h); ctx.beginPath(); ctx.arc(cx+Math.sin(a*1.3)*70,cy+Math.cos(a*1.7)*50,1.6,0,7); ctx.fill(); } }
   } else if(type==='harvest'){
     ctx.fillStyle=`rgba(255,190,70,${0.07*L})`; ctx.fillRect(0,0,w,h);
     for(const p of WX.parts){ p.y-=(6+p.v*16)*dt; p.x+=Math.sin(now/1100+p.ph)*8*dt; if(p.y<-4){ p.y=h+4; p.x=Math.random()*w; } const tw=0.4+0.6*Math.abs(Math.sin(now/500+p.ph));
       ctx.fillStyle=`rgba(255,226,120,${0.8*tw*L})`; ctx.beginPath(); ctx.arc(p.x,p.y,1+p.v*1.8,0,7); ctx.fill(); }
-    for(const m of MINES){ if(!explored.has(key(m.c,m.r))) continue; const {x,y}=center(m.c,m.r), k=0.6+0.4*Math.sin(now/380+m.c);
+    for(const m of MINES){ if(!explored.has(key(m.c,m.r))) continue; const q=center(m.c,m.r), x=q.x-vx, y=q.y-vy, k=0.6+0.4*Math.sin(now/380+m.c); if(x<-S*2||y<-S*2||x>w+S*2||y>h+S*2) continue;
       const g=ctx.createRadialGradient(x,y,0,x,y,S*1.1); g.addColorStop(0,`rgba(255,215,90,${0.55*k*L})`); g.addColorStop(1,'rgba(255,215,90,0)'); ctx.fillStyle=g; ctx.fillRect(x-S*1.2,y-S*1.2,S*2.4,S*2.4); }
   } else if(type==='giants'){
     const k=0.6+0.4*Math.sin(now/420); const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.3,w/2,h/2,Math.max(w,h)*0.75); g.addColorStop(0,'rgba(20,60,120,0)'); g.addColorStop(1,`rgba(40,110,200,${0.55*k*L})`); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
     for(const p of WX.parts){ p.y+=(20+p.v*50)*dt; p.x+=Math.sin(now/700+p.ph)*16*dt; if(p.y>h+6){ p.y=-6; p.x=Math.random()*w; } const tw=0.5+0.5*Math.abs(Math.sin(now/300+p.ph));
       ctx.fillStyle=p.v>0.5?`rgba(235,248,255,${0.9*tw*L})`:`rgba(160,215,255,${0.9*tw*L})`; ctx.beginPath(); ctx.arc(p.x,p.y,1.2+p.v*2.2,0,7); ctx.fill(); }
-    for(const u of units){ if(u.key!=='frostgiant'||!unitVisible(u)) continue; const {x,y}=center(u.c,u.r); const gg=ctx.createRadialGradient(x,y,0,x,y,S*2.2); gg.addColorStop(0,`rgba(130,200,255,${0.45*k*L})`); gg.addColorStop(1,'rgba(130,200,255,0)'); ctx.fillStyle=gg; ctx.fillRect(x-S*2.3,y-S*2.3,S*4.6,S*4.6); }
+    for(const u of units){ if(u.key!=='frostgiant'||!unitVisible(u)) continue; const q=center(u.c,u.r), x=q.x-vx, y=q.y-vy; const gg=ctx.createRadialGradient(x,y,0,x,y,S*2.2); gg.addColorStop(0,`rgba(130,200,255,${0.45*k*L})`); gg.addColorStop(1,'rgba(130,200,255,0)'); ctx.fillStyle=gg; ctx.fillRect(x-S*2.3,y-S*2.3,S*4.6,S*4.6); }
   }
   ctx.restore();
 }
