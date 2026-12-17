@@ -49,6 +49,8 @@
   #foes .row.tri button small { display:block; margin-top:3px; font:600 9px/1 "Segoe UI",Helvetica,Arial,sans-serif; letter-spacing:.12em; color:#8fa0d8; }
   #foes button:disabled { opacity:.35; cursor:not-allowed; }
   #foes .lbl.sub { margin-top:14px; }
+  #foes .blurb.mine { min-height:2.9em; margin:8px 0 0; font-size:12px; }
+  #mine-row button { flex:1 1 calc(33% - 8px); min-width:0; padding:8px 8px 8px 10px; font-size:11px; }
   #foes .blurb { margin-top:10px; min-height:3.4em; font-size:13px; line-height:1.45; color:#b9c4ee; letter-spacing:.02em; }
   .btn:hover { background:rgba(127,232,255,.22); box-shadow:0 0 22px rgba(127,232,255,.4); }
   .btn.ghost { border-color:rgba(130,142,200,.25); background:rgba(14,16,30,.6); font-weight:600; }
@@ -95,7 +97,7 @@
   <div class="menu">
     <h1>AK<br><span>ASSAULT</span></h1>
     <h2>The Battle for Planet X392</h2>
-    <div id="foes"><div class="lbl">Choose your enemy</div><div class="row" id="foe-row"></div><div class="lbl sub">Enemy armies</div><div class="row tri" id="count-row"></div><div class="lbl sub">Map size</div><div class="row tri" id="map-row"></div><div class="blurb" id="foe-blurb"></div></div>
+    <div id="foes"><div class="lbl">Choose your army</div><div class="row" id="mine-row"></div><div class="blurb mine" id="mine-blurb"></div><div class="lbl sub">Choose your enemy</div><div class="row" id="foe-row"></div><div class="lbl sub">Enemy armies</div><div class="row tri" id="count-row"></div><div class="lbl sub">Map size</div><div class="row tri" id="map-row"></div><div class="blurb" id="foe-blurb"></div></div>
     <button class="btn" id="start">Start Skirmish</button>
     <button class="btn ghost" id="howto-btn">How to play</button>
     <div id="music-hint">♪ Click anywhere for music</div>

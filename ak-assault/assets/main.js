@@ -2,7 +2,7 @@ import { createGame, step, issue as simIssue, MAP_SIZES } from './sim/game.js';
 import { UPGRADES } from './data/defs.js';
 import { createAI } from './ai/ai.js';
 import { PERSONALITIES } from './ai/personalities.js';
-import { FACTIONS, RIVALS } from './data/factions.js';
+import { FACTIONS, RIVALS, PLAYABLE, foeLineup } from './data/factions.js';
 import { createRenderer } from './render/scene.js';
 import { setImageUrl, TEAM_COLORS } from './render/looks.js';
 import { registerArt } from './art/manifest.js';
@@ -66,6 +66,7 @@ registerArt(setImageUrl);
 
 // ---- choosing the enemy army on the title screen ----
 let foe = (() => { try { const v = localStorage.getItem('ak-foe'); return RIVALS.includes(v) ? v : 'vanguard'; } catch { return 'vanguard'; } })();
+let mine = (() => { try { const v = localStorage.getItem('ak-mine'); return PLAYABLE.includes(v) ? v : 'frontline'; } catch { return 'frontline'; } })();
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -73,14 +74,16 @@ let mapSize = MAP_SIZES[load('ak-map')] ? load('ak-map') : 'small';
 let wantedEnemies = Math.max(1, Math.min(3, Number(load('ak-enemies')) || 1));
 // The chosen army is enemy 1; any further enemies are the next rival armies in order, so every army on the map is different.
 const enemyCountNow = () => mapSize === 'small' ? 1 : wantedEnemies; // the small map is a duel
-const foeList = () => { const i = RIVALS.indexOf(foe); return Array.from({ length: enemyCountNow() }, (_, k) => RIVALS[(i + k) % RIVALS.length]); };
+const foeList = () => foeLineup(mine, foe, enemyCountNow()); // never your own army, never the same army twice
 const SIZE_BLURB = { small: 'DUEL · 64×64', normal: 'SKIRMISH · 96×96', large: 'WAR · 128×128' };
 function showFoe() {
-  for (const b of $('foe-row').children) b.classList.toggle('on', b.dataset.foe === foe);
+  for (const b of $('mine-row').children) b.classList.toggle('on', b.dataset.mine === mine);
+  $('mine-blurb').textContent = FACTIONS[mine].perk;
+  for (const b of $('foe-row').children) { b.classList.toggle('on', b.dataset.foe === foeList()[0]); b.disabled = b.dataset.foe === mine; } // you cannot fight your own army
   for (const b of $('count-row').children) { b.classList.toggle('on', Number(b.dataset.n) === enemyCountNow()); b.disabled = mapSize === 'small' && Number(b.dataset.n) > 1; }
   for (const b of $('map-row').children) b.classList.toggle('on', b.dataset.size === mapSize);
   const list = foeList();
-  $('foe-blurb').textContent = FACTIONS[foe].blurb + (list.length > 1 ? `  Also on the map: ${list.slice(1).map(f => FACTIONS[f].name).join(' and ')}, all against each other and you.` : '');
+  $('foe-blurb').textContent = FACTIONS[list[0]].blurb + (list.length > 1 ? `  Also on the map: ${list.slice(1).map(f => FACTIONS[f].name).join(' and ')}, all against each other and you.` : '');
 }
 for (const n of [1, 2, 3]) {
   const b = document.createElement('button'); b.dataset.n = n; b.innerHTML = `${n} enem${n > 1 ? 'ies' : 'y'}`; b.style.setProperty('--c', '#8fa0d8');
@@ -92,6 +95,11 @@ for (const [id, label] of [['small', 'Small'], ['normal', 'Normal'], ['large', '
   b.addEventListener('click', () => { mapSize = id; save('ak-map', id); if (id !== 'small' && wantedEnemies === 1 && load('ak-enemies') == null) { wantedEnemies = 2; save('ak-enemies', 2); } showFoe(); }); // Small only caps the count while it is selected; the saved choice comes back on a big map
   $('map-row').appendChild(b);
 }
+for (const id of PLAYABLE) {
+  const b = document.createElement('button'); b.dataset.mine = id; b.textContent = FACTIONS[id].name.replace('The ', ''); b.style.setProperty('--c', hex(FACTIONS[id].color));
+  b.addEventListener('click', () => { mine = id; save('ak-mine', id); showFoe(); });
+  $('mine-row').appendChild(b);
+}
 for (const id of RIVALS) {
   const b = document.createElement('button'); b.dataset.foe = id; b.textContent = FACTIONS[id].name; b.style.setProperty('--c', hex(FACTIONS[id].color));
   b.addEventListener('click', () => { foe = id; save('ak-foe', id); showFoe(); });
@@ -101,9 +109,9 @@ showFoe();
 
 function startGame() {
   const foes = foeList(); currentFoes = foes;
-  game = createGame({ factions: ['frontline', ...foes], mapSize }); ctx.game = game;
-  TEAM_COLORS[0] = FACTIONS.frontline.color; foes.forEach((f, i) => { TEAM_COLORS[i + 1] = FACTIONS[f].color; }); // team colours follow the armies
-  $('vs-title').textContent = `AK ASSAULT · VS ${foes.map(f => FACTIONS[f].name.toUpperCase()).join(' · ')}`;
+  game = createGame({ factions: [mine, ...foes], mapSize }); ctx.game = game;
+  TEAM_COLORS[0] = FACTIONS[mine].color; foes.forEach((f, i) => { TEAM_COLORS[i + 1] = FACTIONS[f].color; }); // team colours follow the armies
+  $('vs-title').textContent = `AK ASSAULT · ${FACTIONS[mine].name.replace('The ', '').toUpperCase()} VS ${foes.map(f => FACTIONS[f].name.toUpperCase()).join(' · ')}`;
   ais = foes.map((f, i) => createAI(game, i + 1, PERSONALITIES[f]));
   renderer.setGame(game); input.reset(); hud.resetMenus();
   renderer.setCamera(14, 18, 1);
