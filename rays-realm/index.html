@@ -346,13 +346,14 @@
     <li><b>Mercenaries</b> cost 3 gold and match a Foot Soldier. They are hired on the spot: place one on any hex you can see, not just near a keep. A contract lasts 5 rounds (a badge shows the rounds left), or until he is killed. Three at a time at most. They don't use up your keep recruits or count towards your supply.</li>
     <li><b>Ships</b> are unarmed transports that carry 2 land units. Walk a unit onto a ship to board, sail up to 4 hexes, then select the ship and press Unload to land passengers on any adjacent shore, all in the same turn. Boarding uses up the unit's walking, and landing ends its turn (no attack after landing). <b>Unload all</b> lands everyone at once, each on a free shore hex. Archers, Crossbowmen and Rangers can <b>fire from the deck</b> (a unit that has fired stays aboard until next turn), and when a ship is attacked and stays afloat, every one of them shoots back, however close or far the attacker is. Steam Tanks are too heavy to board.</li>
     <li>Forests: +1 defence, cost 2 to enter (free for the Emerald Court). Hills: +1 defence and +1 sight for a foot unit standing on them (flyers get neither). Crags and river block foot soldiers; cross at the fords. Dwarf warriors and ram riders can climb crags (+2 defence), one crag hex per turn.</li>
-    <li><b>Forts:</b> pay 25 gold to build one on any grass hex near your units. It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
+    <li><b>Forts:</b> pay 25 gold to build one on any grass or hill hex near your units (a hill fort keeps the hill's defence, sight and high ground). It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
     <li><b>Disband:</b> select one of your units and press Disband (press again to confirm) to release it from your army and free its supply slot. Undo brings it back the same turn.</li>
     <li><b>Scriptorium (Normal and Long Game maps):</b> raise one on any open hex you can see (30 gold) to research technologies: armour, whetstones, dirigibles and a secret of your own army. Each discovery is paid for up front and lands at a random time, and a fire can destroy the work. If an enemy ends a move on your Scriptorium it is captured: you lose your newest discovery and the capturer learns one.</li>
     <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 2 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy, and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
     <li><b>Fog of war:</b> every army, yours and theirs, sees only 3 hexes around its units, keeps and forts (scouts and archer towers see 4). Explored ground stays revealed, but enemies in the dark are hidden.</li>
     <li><b>Healing:</b> wounded units that stay out of battle recover 5% of their health each turn, or 10% if they end within 2 hexes of a keep or fort you hold.</li>
-    <li>Defenders counter-attack if the attacker is within their range.</li>
+    <li>Defenders counter-attack if the attacker is within their range and in their line of sight.</li>
+    <li><b>Line of sight:</b> forests and crags <b>between</b> two units block seeing and shooting (the hex a unit stands in never hides it). A unit on Hills or Crags sees and shoots over forests, and can be shot back; crags block everyone. Flyers, and anything shooting at a flyer, ignore it, and Catapults lob over. The Emerald Court see and shoot through one forest hex. Enemies you lose sight of vanish from your map.</li>
     <li><b>Saving:</b> the game saves itself at the start of each of your turns and when you close the page, and you can press <b>Save</b> (or S) any time on your turn. Use <b>Continue</b> on this screen to pick up where you left off. There is one save slot per browser; it is cleared when a battle is won or lost.</li>
     <li><b>Enemy armies:</b> choose to face 1, 2 or 3 computer armies before a New Battle; they are drawn at random from the other armies, four armies at most in a battle. Any empty corner keeps are abandoned: march in to claim them for loot and income (the enemy may grab them too).</li>
     <li><b>Head to Head Online:</b> play a friend on another computer. One of you picks an army and creates a match, then texts the 5-letter code; the other joins and picks a different army. Only your two armies are on the map, with twice the barbarians. Each turn is sent automatically when you press End Turn. If the connection drops, the guest reconnects on their own; the host can use Resume match.</li>
@@ -490,8 +491,8 @@ let COLS = 25, ROWS = 19, MAP = [], KEEPS = [], START = [], mapSeed = 0, groundR
 const MINES = [];
 // . meadow  h hills  f forest  ~ river  ^ crags  G gold mine  K keep
 const TERR = {
-  '.':{name:'Meadow',def:0}, 'f':{name:'Forest',def:1,note:'Costs 2 to enter, +1 defence (the Emerald Court walk through it freely).'}, 'M':{name:'Mana Crystal Mine',def:0,note:'End a move here to seize it. Held crystal mines give +2 mana each turn, and Wizards beside one heal 2 health a turn.'}, 'h':{name:'Hills',def:1,note:'+1 defence and +1 sight for a foot unit standing here (not flyers). Costs 1 to enter.'},
-  '~':{name:'River',def:0,note:'Ships only (dragons fly over).'}, '^':{name:'Crags',def:2,note:'+2 defence. Only flyers can cross, plus Dwarf foot soldiers and ram riders at one crag hex a turn.'},
+  '.':{name:'Meadow',def:0}, 'f':{name:'Forest',def:1,note:'Costs 2 to enter, +1 defence (the Emerald Court walk through it freely). Blocks line of sight: you cannot see or shoot past it, only into it.'}, 'M':{name:'Mana Crystal Mine',def:0,note:'End a move here to seize it. Held crystal mines give +2 mana each turn, and Wizards beside one heal 2 health a turn.'}, 'h':{name:'Hills',def:1,note:'+1 defence and +1 sight for a foot unit standing here (not flyers). High ground: see and shoot over forests. Costs 1 to enter.'},
+  '~':{name:'River',def:0,note:'Ships only (dragons fly over).'}, '^':{name:'Crags',def:2,note:'+2 defence. Only flyers can cross, plus Dwarf foot soldiers and ram riders at one crag hex a turn. Blocks line of sight; a unit up on the crag sees and shoots over forests.'},
   'G':{name:'Gold Mine',def:0,note:`End a move here to seize it. Held mines pay +${MINE_INCOME} gold each turn.`},
   'K':{name:'Keep',def:2,note:'+2 defence. Pays +2 gold each turn. Recruits appear within 2 hexes of a keep you hold. Walk onto an enemy keep to capture it.'}
 };
@@ -641,11 +642,33 @@ function hexDist(a,b){
   const dx=a.c-b.c, dz=(a.r-(a.c-(a.c&1))/2)-(b.r-(b.c-(b.c&1))/2);
   return Math.max(Math.abs(dx),Math.abs(dz),Math.abs(dx+dz));
 }
+// ---- Line of sight. Forests and crags BETWEEN two hexes block the view and the shot (the hex a unit stands in never hides it).
+// High ground (Hills or Crags) at either end sees over forests, never through crags. The Emerald Court see through one forest hex.
+// Flyers (shooting or being shot) and Catapults (they lob over) ignore it. Vision follows the same rule.
+const cubeRound = (x,y,z) => { let rx=Math.round(x), ry=Math.round(y), rz=Math.round(z); const dx=Math.abs(rx-x), dy=Math.abs(ry-y), dz=Math.abs(rz-z);
+  if(dx>dy&&dx>dz) rx=-ry-rz; else if(dy>dz) ry=-rx-rz; else rz=-rx-ry; return {x:rx,y:ry,z:rz}; };
+function losLine(a,b,eps){   // the hexes strictly between a and b
+  const A=toCube(a.c,a.r), B=toCube(b.c,b.r), n=hexDist(a,b), out=[];
+  for(let i=1;i<n;i++){ const t=i/n, q=cubeRound(A.x+(B.x-A.x)*t+eps, A.y+(B.y-A.y)*t+eps, A.z+(B.z-A.z)*t-2*eps); out.push({c:q.x, r:q.z+(q.x-(q.x&1))/2}); }
+  return out;
+}
+const HIGH = ch => ch==='h'||ch==='^';   // (a line hugging the map edge can round just off it: off-map hexes count as open)
+function clearLine(a,b,team){
+  if(hexDist(a,b)<=1) return true;
+  const high=HIGH(tileCh(a.c,a.r))||HIGH(tileCh(b.c,b.r)), woodsOk=team===3?1:0;
+  const ok=eps=>{ let woods=0; for(const q of losLine(a,b,eps)){ if(q.c<0||q.r<0||q.c>=COLS||q.r>=ROWS) continue; const ch=tileCh(q.c,q.r); if(ch==='^') return false; if(ch==='f'&&!high&&++woods>woodsOk) return false; } return true; };
+  return ok(1e-6)||ok(-1e-6);   // a line that runs exactly along a hex edge is clear if either side is
+}
+const lobs = u => u.key==='catapult';
+const shotClear = (a,ac,ar,d) => a.type.cls==='fly'||d.type.cls==='fly'||lobs(a)||clearLine({c:ac,r:ar},d,a.team);
 function visTiles(src,out){
+  const air=new Set(units.filter(u=>u.type.cls==='fly'&&!u.aboard).map(u=>key(u.c,u.r)));   // a flyer is above the trees: seen within sight range whatever is in between
   for(const q of src){
     const rad=Math.max(1,((q.type&&q.type.vision)||VISION)+(q.team===3?1:0)+(q.type&&q.type.cls==='fly'?0:tileCh(q.c,q.r)==='h'?1:0)+(hasTech(q.team,'cart')?1:0)-(omenIs('fog')&&!hasTech(q.team,'almanac')?1:0));   // Emerald Court units see 1 hex farther; so do foot units standing on hills (not flyers)
     for(let r=Math.max(0,q.r-rad-1);r<=Math.min(ROWS-1,q.r+rad+1);r++)
-      for(let c=Math.max(0,q.c-rad);c<=Math.min(COLS-1,q.c+rad);c++) if(hexDist(q,{c,r})<=rad) out.add(key(c,r));
+      for(let c=Math.max(0,q.c-rad);c<=Math.min(COLS-1,q.c+rad);c++){ if(hexDist(q,{c,r})>rad) continue;
+        const fly=q.los?q.los.fly:(q.type&&q.type.cls==='fly'), team=q.los?q.los.team:q.team;
+        if(fly||air.has(key(c,r))||clearLine(q,{c,r},team)) out.add(key(c,r)); }
   }
 }
 // Dwarf foot soldiers and ram riders can climb crags, one crag hex per turn
@@ -668,7 +691,7 @@ const ARMY_INFO=[
  {unit:'Paladin (9 gold): 16 health, 3 defence. A holy champion who leads your army from the first turn.', bonus:'Healing Light and Rally to the Banner: friendly units beside a Paladin heal 3 health at the start of each of your turns and attack with +1. Church Tithe: each keep you hold pays 1 extra gold.', cmd:'Lord Ray, Head of the Order of the Cross', text:"The oldest banner in the realm. Lord Ray's knights march under the red cross, sworn to guard the crown and the common folk alike. Disciplined, well-armoured and proud, the Order fights shoulder to shoulder and has never yielded its keep. Where the Cross is raised, the realm still has a king worth defending."},
  {unit:'Hydra (22 gold): replaces the Dragon. 22 health, 9 attack and 5 moves; flies over anything and its many heads strike up to 2 hexes away.', bonus:'Spoils of War: gain 2 gold for every enemy unit you destroy.', cmd:'Warlord Szarok, Head of the Dark Host', text:"Scaled, patient and merciless, the Dark Host crept out of the southern marshes to claim the realm that once shunned them. Warlord Szarok wears the plate of fallen champions over his own armoured hide and wastes nothing: not an hour, not a soldier, not a grudge. Fear is the Host's first weapon. The sword is only the second."},
  {unit:'Valkyrie (8 gold): a winged flyer with 3 moves that ignores rivers, forests and crags.', bonus:'Gold Hoard: your gold mines pay +1 gold and Mercenaries cost only 2.', cmd:'Empress Joy, Head of the Golden Valkyries', text:"Empress Joy leads the Golden Valkyries, shield-maidens forged in the northern passes and loyal to no throne but hers. They ride light, strike first and take their gold in battle. Where the Valkyries pass, mines change hands and keeps fall quiet. Join her, and glory is paid in advance."},
- {unit:'Elven Ranger (6 gold): longbow with range 2–4 and 4-hex sight.', bonus:'Forest Sight: your units see 1 hex farther, take 1 less damage in forest and walk through forest with no movement penalty.', cmd:'Lord Aelindor, Head of the Emerald Court', text:"Ancient, graceful and cold as the green deep forest, the Emerald Court has watched the human kingdoms rise and fall for a thousand years. Lord Aelindor wears armour of living emerald and fights with the calm of one who has already seen the ending. The Court does not seek war. It simply never loses one."}
+ {unit:'Elven Ranger (6 gold): longbow with range 2–4 and 4-hex sight.', bonus:'Forest Sight: your units see 1 hex farther, see and shoot through one forest hex, take 1 less damage in forest and walk through forest with no movement penalty.', cmd:'Lord Aelindor, Head of the Emerald Court', text:"Ancient, graceful and cold as the green deep forest, the Emerald Court has watched the human kingdoms rise and fall for a thousand years. Lord Aelindor wears armour of living emerald and fights with the calm of one who has already seen the ending. The Court does not seek war. It simply never loses one."}
 ];
 ARMY_INFO[DWARF]={unit:'Crossbowman (6 gold, range 1–2) and Steam Tank (20 gold): 24 health, 8 attack, 3 defence. The Dwarves field no archers and no dragons.', bonus:'Master Builders: stone walls only siege can break, forts for 18 gold, 1 extra gold every turn, and warriors and ram riders who climb mountains.', cmd:'Thane Durgan Stonehand, Head of the Stonehold Clans', text:"Under the crags the Stonehold Clans have hammered, brewed and kept their grudges for longer than any crown has lasted. Thane Durgan Stonehand does not charge when he can build, and does not retreat from anything he has built. His clans walk the mountain paths no army can follow, and the iron beasts of their forges are never in a hurry. They do not need to be."};
 let myArmy=0; try{ const a=+localStorage.getItem('raysRealm.myArmy'); if(isArmy(a)) myArmy=a; }catch(e){}   // the army you pick on the title screen for a game against the computer
@@ -1404,7 +1427,7 @@ const canStop = (u,e) => !blocked(key(e.c,e.r)) && !trapWarn(u,key(e.c,e.r)) && 
 function targetsFrom(u,c,r){
   if(u.type.noattack) return [];
   if(u.team===ME) updateVision();
-  return units.filter(t => t.team!==u.team && (u.team===ME?visible.has(key(t.c,t.r)):aiCanSee(u.team,t.c,t.r)) && (d=>d>=u.type.rng[0]&&d<=rmax(u))(hexDist({c,r},t)));
+  return units.filter(t => t.team!==u.team && (u.team===ME?visible.has(key(t.c,t.r)):aiCanSee(u.team,t.c,t.r)) && (d=>d>=u.type.rng[0]&&d<=rmax(u))(hexDist({c,r},t)) && shotClear(u,c,r,t));
 }
 function calcDmg(a,d,charge){
   const atk=a.type.atk+(charge&&a.type.charge?(hasTech(a.team,'horses')?3:2):0)+(hasTech(a.team,'whet')&&a.type.rng[1]===1&&a.type.cls==='ground'?1:0)+atkBonus(a);
@@ -1416,10 +1439,10 @@ const shootersOn = s => s.cargo.filter(p=>p.type.shooter);
 function counterInfo(a,d,dmgToD){
   if(d.hp-dmgToD<=0) return 0;
   const hit=a.aboard||a;   // anything fired back at a passenger lands on the ship
-  if(d.cargo.length) return shootersOn(d).reduce((n,p)=>n+calcDmg(p,hit,false),0);   // archers aboard answer any attack, from any distance
+  if(d.cargo.length) return shootersOn(d).filter(p=>shotClear(p,d.c,d.r,hit)).reduce((n,p)=>n+calcDmg(p,hit,false),0);   // archers aboard answer any attack they can see, from any distance
   if(d.type.noattack) return 0;
   const dist=hexDist(hit,d);
-  if(dist<d.type.rng[0]||dist>rmax(d)) return 0;
+  if(dist<d.type.rng[0]||dist>rmax(d)||!shotClear(d,d.c,d.r,hit)) return 0;   // no line of sight, no return fire
   return calcDmg(d,hit,false);
 }
 // a passenger who can shoot: what it can hit from its ship
@@ -1455,7 +1478,7 @@ function spawnTiles(team,type){
 function towerTiles(team){
   const out=[], mine=units.filter(u=>u.team===team), owned=KEEPS.filter((k,i)=>keepOwner[i]===team);
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    if(tileCh(c,r)!=='.'||towers.has(key(c,r))||blocked(key(c,r))||traps.has(key(c,r))) continue;
+    if(!'.h'.includes(tileCh(c,r))||towers.has(key(c,r))||blocked(key(c,r))||traps.has(key(c,r))) continue;   // meadow or hills (a hill fort keeps the hill's defence, sight and high ground)
     const occ=unitAt(c,r); if(occ&&occ.team!==team) continue;
     if(mine.some(u=>hexDist(u,{c,r})<=2)||owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=2)) out.push({c,r});
   }
@@ -1670,9 +1693,9 @@ async function springTrap(u,k){
 // walk the spotter away (or lose it) and the trap is hidden again. Checked live, nothing is stored.
 const SPOTTERS = {scout:1, dirigible:1};
 const spotRad = s => (s.type.vision||VISION)+(s.team===3?1:0);
-const spotterOn = (team,q) => units.find(s=>s.team===team&&SPOTTERS[s.key]&&!s.aboard&&hexDist(s,q)<=spotRad(s));
+const spotterOn = (team,q) => units.find(s=>s.team===team&&SPOTTERS[s.key]&&!s.aboard&&hexDist(s,q)<=spotRad(s)&&(s.type.cls==='fly'||clearLine(s,q,team)));
 const trapSeenBy = (t,k,team) => t.team!==team&&!!spotterOn(team,xy(k));
-const watchesTrapOf = (s,team) => !!SPOTTERS[s.key]&&!s.aboard&&[...traps].some(([k,t])=>t.team===team&&hexDist(s,xy(k))<=spotRad(s));   // an enemy spotter with eyes on one of this army's traps
+const watchesTrapOf = (s,team) => !!SPOTTERS[s.key]&&!s.aboard&&[...traps].some(([k,t])=>t.team===team&&hexDist(s,xy(k))<=spotRad(s)&&(s.type.cls==='fly'||clearLine(s,xy(k),s.team)));   // an enemy spotter with eyes on one of this army's traps
 function scoutTraps(t){   // tell the player when one of their spotters picks up a trap (or loses sight of it)
   if(t!==ME||!traps.size) return;
   for(const [k,tr] of traps){ if(tr.team===ME) continue; const s=spotterOn(ME,xy(k)), now=!!s;
@@ -1994,8 +2017,8 @@ const isVis = (c,r) => visible.has(key(c,r));
 const unitVisible = u => u.team===ME || isVis(u.c,u.r);
 function visionSources(){
   return [...units.filter(u=>u.team===ME),
-    ...KEEPS.filter((k,i)=>keepOwner[i]===ME).map(([c,r])=>({c,r})),
-    ...[...towers].filter(([k,t])=>t===ME).map(([k])=>{ const [c,r]=k.split(',').map(Number); return {c,r}; })];
+    ...KEEPS.filter((k,i)=>keepOwner[i]===ME).map(([c,r])=>({c,r,los:{team:ME}})),
+    ...[...towers].filter(([k,t])=>t===ME).map(([k])=>{ const [c,r]=k.split(',').map(Number); return {c,r,los:{team:ME}}; })];
 }
 function updateVision(){
   visible=new Set(); visTiles(visionSources(),visible);
@@ -2006,7 +2029,7 @@ function updateVision(){
   for(const b of units) if(b.key==='barbtower'&&!barbSeen.has(b.id)&&visible.has(key(b.c,b.r))){ barbSeen.add(b.id); if(logEl) log('You have discovered a Barbarian Tower!','sys'); }
   scoutTraps(ME);
 }
-function revealAround(c,r,rad=VISION){ const t=new Set(); visTiles([{c,r,type:{vision:rad}}],t); t.forEach(k=>explored.add(k)); }
+function revealAround(c,r,rad=VISION,u=null){ const t=new Set(); visTiles([{c,r,type:{vision:rad},los:{team:u?u.team:ME,fly:!!u&&u.type.cls==='fly'}}],t); t.forEach(k=>explored.add(k)); }
 function ensureInView(pt){
   const sc=document.getElementById('scroller'); if(!sc||(sc.scrollWidth<=sc.clientWidth&&sc.scrollHeight<=sc.clientHeight)) return;
   const m=90, x0=sc.scrollLeft, y0=sc.scrollTop;
@@ -2019,7 +2042,7 @@ async function moveUnit(u,path){   // returns false if a trap stopped the move (
   if(!mpReplaying&&path.length>1){ u.dug=0; u.digAt=null; }   // leaving the earthworks
   mpRec({k:'move',id:u.id,path:path.map(p=>({c:p.c,r:p.r}))});
   for(let i=1;i<path.length;i++){
-    if(u.team===ME) revealAround(path[i].c,path[i].r,(u.type.vision||VISION)+(u.team===3?1:0)+(hasTech(u.team,'cart')?1:0)+(u.type.cls!=='fly'&&tileCh(path[i].c,path[i].r)==='h'?1:0));
+    if(u.team===ME) revealAround(path[i].c,path[i].r,(u.type.vision||VISION)+(u.team===3?1:0)+(hasTech(u.team,'cart')?1:0)+(u.type.cls!=='fly'&&tileCh(path[i].c,path[i].r)==='h'?1:0),u);
     // animate and make footstep noise only for steps you can actually see (either end of the step in view)
     if(u.team!==ME && !isVis(path[i-1].c,path[i-1].r) && !isVis(path[i].c,path[i].r)) continue;
     const a=center(path[i-1].c,path[i-1].r), b=center(path[i].c,path[i].r);
@@ -2095,13 +2118,13 @@ async function strike(a,d,amount,counter){
 // ---- Wizard spells: cast instead of attacking, paid in mana
 const canSeeUnit = (t,u) => t===ME ? unitVisible(u) : aiCanSee(t,u.c,u.r);
 function spellTargets(w,s){
-  return units.filter(u=>!u.aboard&&hexDist(w,u)<=SPELL_RANGE&&canSeeUnit(w.team,u)&&(s==='heal'?(u.team===w.team&&u.hp<u.type.hp):(u.team!==w.team&&!(s==='flash'&&u.stun>0))));
+  return units.filter(u=>!u.aboard&&hexDist(w,u)<=SPELL_RANGE&&canSeeUnit(w.team,u)&&(u.type.cls==='fly'||clearLine(w,u,w.team))&&(s==='heal'?(u.team===w.team&&u.hp<u.type.hp):(u.team!==w.team&&!(s==='flash'&&u.stun>0))));
 }
 function chainFrom(w,first){
   const list=[first];
   while(list.length<CHAIN_DMG.length){
     const last=list[list.length-1];
-    const nxt=units.filter(u=>u.team!==w.team&&!u.aboard&&!list.includes(u)&&hexDist(last,u)<=2&&canSeeUnit(w.team,u)).sort((a,b)=>hexDist(last,a)-hexDist(last,b))[0];
+    const nxt=units.filter(u=>u.team!==w.team&&!u.aboard&&!list.includes(u)&&hexDist(last,u)<=2&&canSeeUnit(w.team,u)&&(u.type.cls==='fly'||clearLine(last,u,w.team))).sort((a,b)=>hexDist(last,a)-hexDist(last,b))[0];
     if(!nxt) break; list.push(nxt);
   }
   return list;
@@ -2428,7 +2451,7 @@ const WATER_STEPS = [
     text:'Click the <b>ship</b> to select it, then click the <b>glowing water hex</b> beside the mine. Ships sail 4 hexes a turn, and their passengers ride along for free.' },
   { title:'Fire from the deck', hl:()=>[tutUnit(TUT.k.raider)], dom:'#cargo button[data-fire]', done:()=>!units.includes(TUT.k.raider),
     enter(){ const sh=TUT.k.ship, G=TUT.k.mine; let best=null;
-      for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const d=hexDist({c,r},sh); if(d<2||d>3||!tutFree(c,r)||(c===G.c&&r===G.r)) continue; const sc=hexDist({c,r},G); if(!best||sc<best.sc) best={c,r,sc}; }
+      for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const d=hexDist({c,r},sh); if(d<2||d>3||!tutFree(c,r)||(c===G.c&&r===G.r)||!clearLine(sh,{c,r},ME)) continue; const sc=hexDist({c,r},G); if(!best||sc<best.sc) best={c,r,sc}; }
       if(best){ const b=tutPlace('barbrider',BARB_TEAM,best.c,best.r); b.hp=2; b.done=true; b.mp=0; TUT.k.raider=b; tutReveal(b,1);
         const p=center(b.c,b.r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:800,color:'#ff6a5a'}); sfx('step'); } },
     text:'A wounded raider guards the mine! With the ship selected, press <b>Fire Archer</b> in the <b>Aboard</b> panel, then click the raider. Archers aboard shoot at range 2–3, and shoot back at anyone who attacks their ship.' },
@@ -2513,6 +2536,7 @@ const HOLD_STEPS = [
 const trialRaider = (near,dist,hp,by) => {   // by: the unit meant to kill it; the raider is sized so one hit does it   // a barbarian raider exactly `dist` hexes from `near`, on open ground nobody else is next to
   let best=null;
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ if(!tutFree(c,r)||hexDist({c,r},near)!==dist||'GM'.includes(tileCh(c,r))) continue;
+    if(by&&!shotClear(by,by.c,by.r,{c,r,type:{cls:'ground'}})) continue;   // the shooter needs a clear line to it
     const crowd=alive(ME).filter(u=>hexDist(u,{c,r})<=1).length, sc=crowd*10+hexDist({c,r},TUT.k.keep)*-0.1; if(!best||sc<best.sc) best={c,r,sc}; }
   if(!best) return null;
   const b=tutPlace('barbrider',BARB_TEAM,best.c,best.r); b.hp=by?Math.max(1,Math.min(hp,calcDmg(by,b))):hp; b.done=true; b.mp=0; tutReveal(b,1);
@@ -2683,6 +2707,7 @@ function drawTutHighlights(pulse){
 const TIPS_KEY = 'raysRealm.tips';
 let tipsSeen = new Set(); try{ tipsSeen=new Set(JSON.parse(localStorage.getItem(TIPS_KEY)||'[]')); }catch(e){}
 const TIPS = {
+  los:    ['Line of sight','Forests and crags between your shooter and the enemy block the shot. Get a clear line, or climb Hills or Crags to shoot over the trees. Flyers and Catapults ignore cover.'],
   enemy:  ['Enemy sighted','Hover over any unit to see its health, attack and defence. With one of your units selected, the red-ringed enemies are the ones it can attack.'],
   sprung: ['Ambush!','One of your units walked into a hidden trap. Snares hold a unit in place for a couple of turns; spike pits and rockfalls hurt and end that unit\'s turn. Scouts and Dirigibles spot traps before you walk into them.'],
   supply: ['Army at full size','You have hit your supply cap. Take more keeps or gold mines, or build a fort, to field more units.'],
@@ -2722,6 +2747,7 @@ function tipsPoll(){
     ['wall',  ()=>[...seenWall.values()].some(t=>t!==ME)],
     ['pali',  ()=>[...seenPali.values()].some(t=>t!==ME)],
     ['trap',  ()=>[...traps].some(([k,t])=>trapSeenBy(t,k,ME))],
+    ['los',   ()=>!!sel&&sel.team===ME&&sel.type.rng[1]>1&&!lobs(sel)&&sel.type.cls!=='fly'&&units.some(f=>f.team!==ME&&f.type.cls!=='fly'&&hexDist(sel,f)>=2&&hexDist(sel,f)<=rmax(sel)&&!clearLine(sel,f,ME)&&explored.has(key(f.c,f.r)))],
     ['dig',   ()=>!!sel&&canDig(sel)&&units.some(f=>f.team!==ME&&isArmy(f.team)&&see(f)&&hexDist(f,sel)<=4)],
     ['heal',  ()=>turn>=2&&mine.some(u=>u.hp<u.type.hp)],
     ['fort',  ()=>[...towers.values()].includes(ME)||[...seenTower.values()].some(t=>t!==ME)],
@@ -2741,8 +2767,8 @@ function resetAIFog(){
 function updateAIVision(t){
   const F=aiFog[t]; if(!F) return;
   const src=[...units.filter(u=>u.team===t),
-    ...KEEPS.filter((k,i)=>keepOwner[i]===t).map(([c,r])=>({c,r})),
-    ...[...towers].filter(([k,tm])=>tm===t).map(([k])=>{ const [c,r]=k.split(',').map(Number); return {c,r}; })];
+    ...KEEPS.filter((k,i)=>keepOwner[i]===t).map(([c,r])=>({c,r,los:{team:t}})),
+    ...[...towers].filter(([k,tm])=>tm===t).map(([k])=>{ const [c,r]=k.split(',').map(Number); return {c,r,los:{team:t}}; })];
   F.visible=new Set(); visTiles(src,F.visible);
   F.visible.forEach(k=>F.explored.add(k));
   for(const m of MINES){ const k=key(m.c,m.r); if(F.visible.has(k)) F.seenMine.set(k,mineOwner.get(k)); }
@@ -2972,7 +2998,7 @@ async function fortVolleys(t){
   for(const [k,tm] of [...towers]){ if(tm!==t||over) continue;
     const [c,r]=k.split(',').map(Number), shooter=makeUnit('archertower',t,c,r); uid--;
     shooter.name=t===ME?'Your fort':FACTIONS[t].short+' fort'; shooter.type={...shooter.type,atk:FORT_ATK,rng:[1,FORT_RANGE]};
-    const foes=units.filter(u=>u.team!==t&&!u.aboard&&hexDist(u,{c,r})<=FORT_RANGE&&(t!==ME||isVis(u.c,u.r)));
+    const foes=units.filter(u=>u.team!==t&&!u.aboard&&hexDist(u,{c,r})<=FORT_RANGE&&(t!==ME||isVis(u.c,u.r))&&shotClear(shooter,c,r,u));
     if(!foes.length) continue;
     const lethal=u=>calcDmg(shooter,u,false)>=u.hp?1:0;
     foes.sort((a,b)=>lethal(b)-lethal(a)||a.hp-b.hp||hexDist(a,{c,r})-hexDist(b,{c,r}));
