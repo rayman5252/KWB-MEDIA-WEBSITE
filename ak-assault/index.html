@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AK Assault: The Battle for Planet X392-4 | KWB Media LLC</title>
+<meta name="description" content="AK Assault: The Battle for Planet X392-4. A StarCraft-style real-time strategy game built with AI that plays in your browser. Mine ore, build a base, and fight up to three rival armies on maps up to 128x128.">
+<link rel="canonical" href="https://www.kwbmedia.com/ak-assault/">
+<meta property="og:title" content="AK Assault | KWB Media LLC">
+<meta property="og:image" content="https://www.kwbmedia.com/ak-assault/assets/art/title.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+<style>
+  :root { --cyan:#7fe8ff; --blue:#3aa0ff; --red:#ff4a3a; --ink:#0b0a14; --panel:rgba(14,16,30,.92); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#000; color:#dfe6ff; font-family:"Segoe UI",Helvetica,Arial,sans-serif; overflow:hidden; user-select:none; }
+  #sitelink { position:absolute; top:14px; left:16px; z-index:5; color:#9fb4e8; font-size:13px; letter-spacing:.06em; text-decoration:none; background:rgba(5,6,12,.55); padding:6px 12px; border:1px solid rgba(127,232,255,.35); border-radius:4px; }
+  #sitelink:hover,#sitelink:focus-visible { color:#fff; border-color:#7fe8ff; outline:none; }
+  [hidden] { display:none !important; }
+
+  /* ---------- title screen ---------- */
+  #title { position:fixed; inset:0; background:#05060c url("assets/art/home-screen.webp") center/cover no-repeat; }
+  #title video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
+  #title::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(5,6,14,.92) 0%,rgba(5,6,14,.7) 34%,rgba(5,6,14,0) 62%),linear-gradient(0deg,rgba(5,6,14,.7),rgba(5,6,14,0) 35%); }
+  #title .menu { position:absolute; left:6vw; top:50%; transform:translateY(-50%); max-width:min(520px,88vw); }
+  #title h1 { margin:0; font-size:clamp(44px,7.5vw,104px); letter-spacing:.06em; line-height:.95; font-weight:800; text-shadow:0 0 28px rgba(127,232,255,.35); }
+  #title h1 span { color:var(--cyan); }
+  #title h2 { margin:.7em 0 1.6em; font-size:clamp(14px,1.7vw,22px); font-weight:500; letter-spacing:.3em; text-transform:uppercase; color:#aab4d8; }
+  .btn { display:block; width:100%; max-width:340px; margin:0 0 12px; padding:14px 22px; font:700 16px/1 "Segoe UI",Helvetica,Arial,sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#e9fbff; background:rgba(20,40,70,.65); border:1px solid var(--cyan); cursor:pointer; text-align:left; transition:.15s; clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px)); }
+  /* a bright streak that runs around each button's outline (a rotating conic gradient, masked down to a 2px ring) */
+  @property --spin { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+  .btn { position:relative; border-color:rgba(127,232,255,.28); }
+  .btn::before, .btn::after { content:""; position:absolute; inset:-1px; padding:2px; pointer-events:none; box-sizing:border-box;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); }
+  .btn::before { background:conic-gradient(from var(--spin),transparent 0 62%,rgba(127,232,255,.15) 74%,#7fe8ff 92%,#fff 100%); animation:btnspin 3.2s linear infinite; }
+  .btn::after { background:conic-gradient(from calc(var(--spin) + 180deg),transparent 0 70%,rgba(167,139,255,.2) 82%,#b9a2ff 96%,#fff 100%); animation:btnspin 3.2s linear infinite; opacity:.85; } /* a second, violet streak chasing from the opposite side */
+  .btn.ghost { border-color:rgba(130,142,200,.25); }
+  .btn.ghost::before { animation-duration:4.4s; } .btn.ghost::after { animation-duration:4.4s; }
+  .btn:hover::before, .btn:hover::after { animation-duration:1.2s; }
+  @keyframes btnspin { to { --spin:360deg; } }
+  @media (prefers-reduced-motion: reduce) { .btn::before, .btn::after { animation:none; } }
+  #music-hint { margin-top:18px; font-size:12px; letter-spacing:.25em; text-transform:uppercase; color:#8fa0d8; opacity:0; transition:opacity .4s; animation:hintpulse 2.2s ease-in-out infinite; pointer-events:none; }
+  #music-hint.show { opacity:1; } @keyframes hintpulse { 50% { color:#7fe8ff; } }
+  #foes { margin:0 0 20px; max-width:380px; } #foes .lbl { font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:#8fa0d8; margin-bottom:8px; }
+  #foes .row { display:flex; gap:8px; flex-wrap:wrap; }
+  #foes button { flex:1 1 calc(50% - 8px); min-width:150px; text-align:left; cursor:pointer; padding:9px 12px 9px 14px; font:700 12px/1.2 "Segoe UI",Helvetica,Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#cfd8ff; background:rgba(14,18,34,.7); border:1px solid rgba(130,142,200,.3); border-left:4px solid var(--c); transition:.15s; }
+  #foes button:hover { background:rgba(40,52,90,.75); }
+  #foes button.on { color:#fff; background:rgba(30,44,80,.85); border-color:var(--c); box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent); }
+  #foes .row.tri button { flex:1 1 30%; min-width:0; text-align:center; padding:9px 6px; border-left:1px solid rgba(130,142,200,.3); border-bottom:3px solid var(--c); }
+  #foes .row.tri button small { display:block; margin-top:3px; font:600 9px/1 "Segoe UI",Helvetica,Arial,sans-serif; letter-spacing:.12em; color:#8fa0d8; }
+  #foes button:disabled { opacity:.35; cursor:not-allowed; }
+  #foes .lbl.sub { margin-top:14px; }
+  #foes .blurb { margin-top:10px; min-height:3.4em; font-size:13px; line-height:1.45; color:#b9c4ee; letter-spacing:.02em; }
+  .btn:hover { background:rgba(127,232,255,.22); box-shadow:0 0 22px rgba(127,232,255,.4); }
+  .btn.ghost { border-color:rgba(130,142,200,.25); background:rgba(14,16,30,.6); font-weight:600; }
+  #howto { display:none; margin-top:14px; padding:14px 18px; font-size:13px; line-height:1.7; color:#c9d3f5; background:rgba(8,10,22,.82); border-left:3px solid var(--cyan); max-width:420px; }
+  #howto.open { display:block; }
+  #howto b { color:var(--cyan); }
+
+  /* ---------- game ---------- */
+  #game { position:fixed; inset:0; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #topbar { position:absolute; top:0; left:0; right:0; display:flex; gap:28px; align-items:center; padding:8px 18px; background:linear-gradient(180deg,rgba(8,9,20,.85),rgba(8,9,20,0)); font-weight:700; letter-spacing:.08em; pointer-events:none; }
+  #topbar div { font-size:15px; } #topbar small { color:#8f9bc8; font-weight:600; margin-right:8px; letter-spacing:.2em; font-size:11px; }
+  #topbar .warn b { color:#ff7b6b; }
+  #topbar .title { margin-left:auto; color:#6c7aa8; font-size:12px; letter-spacing:.25em; }
+  #selbox { position:fixed; display:none; border:1px solid #59ff8a; background:rgba(89,255,138,.12); pointer-events:none; z-index:5; }
+  #mute { pointer-events:auto; background:rgba(8,9,20,.6); color:#8f9bc8; border:1px solid #3a4470; font:700 11px inherit; letter-spacing:.18em; padding:4px 10px; cursor:pointer; } #mute.off { color:#ff7b6b; border-color:#ff7b6b; }
+  #paused { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:clamp(40px,7vw,90px); letter-spacing:.3em; background:rgba(4,5,12,.45); pointer-events:none; z-index:15; } #paused small { font-size:14px; letter-spacing:.2em; color:#8f9bc8; margin-top:10px; }
+  #end-stats { display:flex; gap:34px; margin:0 0 1.6em; } #end-stats div { text-align:center; } #end-stats b { display:block; font-size:26px; } #end-stats small { color:#8f9bc8; letter-spacing:.2em; font-size:11px; }
+  #zoombtns { position:absolute; right:14px; top:46px; display:flex; flex-direction:column; gap:6px; z-index:5; } #zoombtns button { width:34px; height:34px; font:700 20px inherit; color:#c9d3f5; background:rgba(8,9,20,.7); border:1px solid #3a4470; cursor:pointer; } #zoombtns button:hover { border-color:var(--cyan); }
+  #game.grabbing, #game.grabbing canvas { cursor:grabbing; }
+  #toast { position:absolute; left:50%; bottom:200px; transform:translateX(-50%); padding:8px 18px; background:var(--panel); border:1px solid var(--cyan); font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  #toast.show { opacity:1; }
+  #bottom { position:absolute; left:0; right:0; bottom:0; height:176px; display:grid; grid-template-columns:176px 1fr 420px; gap:10px; padding:8px; background:linear-gradient(0deg,rgba(6,7,16,.96),rgba(6,7,16,.88)); border-top:1px solid #2b3560; }
+  #mini { width:160px; height:160px; border:1px solid #3a4680; background:#111; cursor:crosshair; }
+  #selpanel { padding:8px 14px; overflow:hidden; border:1px solid #232b52; background:var(--panel); font-size:13px; }
+  #selpanel h3 { margin:0 0 6px; font-size:16px; letter-spacing:.1em; color:var(--cyan); text-transform:uppercase; }
+  .sub { color:#9fb0e0; margin:5px 0; } .hint { color:#7683b3; line-height:1.7; padding-top:10px; }
+  .bar { height:8px; background:#1a1f3a; border:1px solid #2b3560; } .bar div { height:100%; background:#59ff8a; } .bar.prog div { background:var(--cyan); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { padding:4px 10px; background:#1b2348; border:1px solid #33407a; }
+  #cmdcard { padding:6px; border:1px solid #232b52; background:var(--panel); display:grid; grid-template-columns:repeat(4,1fr); gap:5px; align-content:start; }
+  .cmd { position:relative; height:56px; padding:6px; background:#17214a; color:#e6eeff; border:1px solid #3a4a90; cursor:pointer; text-align:left; font:inherit; }
+  .cmd:hover { background:#22306a; border-color:var(--cyan); } .cmd b { display:block; color:var(--cyan); font-size:14px; line-height:1.1; } .cmd span { font-size:11px; line-height:1.1; display:block; }
+  .cmd i { position:absolute; right:5px; top:5px; font-style:normal; color:#ffd66b; font-size:11px; } .cmd em { position:absolute; left:6px; bottom:3px; font-style:normal; font-size:9px; color:#ff9a8a; }
+  .cmd.off { opacity:.45; }
+  #end { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(4,5,12,.72); text-align:center; z-index:20; }
+  #end h1 { font-size:clamp(48px,9vw,120px); letter-spacing:.14em; margin:0; } #end h1.win { color:#59ff8a; text-shadow:0 0 30px rgba(89,255,138,.5); } #end h1.lose { color:var(--red); text-shadow:0 0 30px rgba(255,74,58,.5); }
+  #end p { color:#b9c4ee; margin:.8em 0 1.6em; } #end .btn { text-align:center; }
+</style>
+</head>
+<body>
+<div id="title">
+  <a id="sitelink" href="../ai-game-fun.html">&larr; KWB Media &middot; AI Game Fun</a>
+  <video id="title-video" src="assets/art/home-screen.mp4" poster="assets/art/home-screen.webp" autoplay muted playsinline preload="auto"></video>
+  <div class="menu">
+    <h1>AK<br><span>ASSAULT</span></h1>
+    <h2>The Battle for Planet X392</h2>
+    <div id="foes"><div class="lbl">Choose your enemy</div><div class="row" id="foe-row"></div><div class="lbl sub">Enemy armies</div><div class="row tri" id="count-row"></div><div class="lbl sub">Map size</div><div class="row tri" id="map-row"></div><div class="blurb" id="foe-blurb"></div></div>
+    <button class="btn" id="start">Start Skirmish</button>
+    <button class="btn ghost" id="howto-btn">How to play</button>
+    <div id="music-hint">♪ Click anywhere for music</div>
+    <div id="howto">
+      <b>Goal:</b> destroy every enemy building.<br>
+      <b>Economy:</b> select workers, right-click glowing ore crystals; they haul it to your Command Center.<br>
+      <b>Build:</b> select a worker, press <b>B</b>, pick a structure, click to place. Depots raise your supply cap. Barracks → Factory.<br>
+      <b>Train:</b> select a building and press its hotkey (W worker, R rifleman, T light tank).<br>
+      <b>Command:</b> click a unit to select (double-click: all of that type) · drag a box to select several (Shift adds) · right-click move/attack/mine · Shift queues · Ctrl+1-9 groups · S stop · H hold position (stand ground, shoot only what comes in range) · P patrol (click point A, then B) · Y rally point (or right-click ground with a building selected; right-click ore to auto-mine) · Space pause.<br>
+      <b>Camera:</b> arrow keys or screen edge · mouse wheel or +/− zoom · middle-mouse drag or Alt + drag moves the map, wheel or +/− zooms · click the minimap.
+    </div>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <canvas id="c"></canvas>
+  <div id="topbar">
+    <div><small>ORE</small><b id="ore">0</b></div>
+    <div><small>SUPPLY</small><b id="supply">0/0</b></div>
+    <div><small>TIME</small><b id="time">0:00</b></div>
+    <div class="title" id="vs-title">AK ASSAULT · PLANET X392</div>
+    <div><button id="mute" title="Sound on/off (Shift+M)">SOUND ON</button></div>
+  </div>
+  <div id="paused" hidden>PAUSED<small>press Space to resume</small></div>
+  <div id="zoombtns"><button id="zoomin" title="Zoom in (+)">+</button><button id="zoomout" title="Zoom out (−)">−</button></div>
+  <div id="selbox"></div>
+  <div id="toast"></div>
+  <div id="bottom">
+    <canvas id="mini" width="160" height="160"></canvas>
+    <div id="selpanel"></div>
+    <div id="cmdcard"></div>
+  </div>
+  <div id="end" hidden>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-sub"></p>
+    <div id="end-stats"></div>
+    <button class="btn" id="again">Play again</button>
+  </div>
+</div>
+<script type="module" src="assets/main.js"></script>
+</body>
+</html>
