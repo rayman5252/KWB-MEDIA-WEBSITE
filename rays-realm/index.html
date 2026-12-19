@@ -330,7 +330,7 @@
   <a class="back" href="/ai-game-fun.html">&larr; Back to AI Game Fun</a>
   <div id="musicnote" style="display:none;margin-top:10px;font-size:13px;opacity:.85;text-shadow:0 2px 6px #000">♪ Click anywhere to start the music</div>
   <details><summary>How to play</summary><ul>
-    <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin (one leads the army from the start); units next to a Paladin heal 3 health each turn and attack with +1; each keep the Order holds pays 1 extra gold. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
+    <li><b>Armies:</b> each army recruits one special unit and has its own bonus. Order of the Cross: the Paladin (one leads the army from the start); the Paladin moves 3, and units within 2 hexes of one heal 3 health each turn and attack with +1; each keep the Order holds pays 1 extra gold and 1 extra mana. Dark Host: the Hydra (9 attack; replaces the Dragon) and 2 gold for every enemy unit destroyed. Golden Valkyries: the winged Valkyrie, mines that pay +1 gold, and Mercenaries for 2 gold. Emerald Court: the Elven Ranger (range 2–4), 1 extra hex of sight and 1 less damage in forest. Stonehold Clans (Dwarves): sturdier warriors, Crossbowmen instead of Archers, the Steam Tank instead of the Dragon, forts for 18 gold, 1 extra gold every turn, stone walls, and foot soldiers and ram riders that climb mountains.</li>
     <li><b>Dig in:</b> a foot or mounted unit that has not moved or attacked yet this turn can take the <b>Dig In</b> order (under its card) instead of acting: +1 defence. Dig in again on a later turn for +2, the most. Watch the earthworks and the little shields by its health bar. Moving loses it all.</li>
     <li><b>Palisades (every army but the Dwarves):</b> 8 gold, up to 5 standing. A wooden stockade that fills a hex on meadow, hills or forest within 2 hexes of your units, keep or fort, never beside an enemy. It blocks every ground unit, yours too; flyers go over but cannot land. Any unit can hack at it (12 health); fire and siege (Wizards, Dragons, the Hydra, Catapults) do double.</li>
     <li><b>Traps:</b> 4 gold, 3 out at a time, placed like palisades. Hidden from the enemy, and your own troops never set them off. A <b>Snare</b> holds the first enemy to walk onto it: it cannot move for 2 turns (Steam Tank and Hydra: 1) but can still fight. A <b>Spike Pit</b> deals 5 damage and <b>ends that unit's turn</b> on the spot: no more moving or attacking (the Dwarves set <b>Rockfalls</b>: 7). Either can kill. Flyers only spring a trap if they land on it. Your <b>Scouts and Dirigibles</b> spot enemy traps in their sight, for your army only and only while they keep watching: move the spotter away, or lose it, and the trap is hidden again. While it is spotted, your troops walk around it, and any unit standing next to it can <b>Disarm</b> it (Orders panel, uses its turn). So destroy spotted traps quickly, and kill enemy Scouts near your own traps. A Wizard beside your trap can enchant it for 3 mana: +3 damage, or one more turn held.</li>
@@ -381,7 +381,7 @@ const DWARF = 5, ARMY_IDS = [0,1,2,3,DWARF], TEAMS = 6;
 const isArmy = t => ARMY_IDS.includes(t);
 const perArmy = fill => Array.from({length:TEAMS},()=>typeof fill==='function'?fill():fill);
 const padArmy = (a,fill) => perArmy(fill).map((v,i)=>a&&a[i]!==undefined?a[i]:v);
-const SPRM = {f5_knight:{w:303,h:410,cx:149,bottom:409,bw:300}, f5_crossbow:{w:300,h:388,cx:149,bottom:387,bw:300}, f5_cavalry:{w:328,h:461,cx:171,bottom:460,bw:300}, f5_scout:{w:315,h:396,cx:149,bottom:395,bw:300}, f5_catapult:{w:335,h:320,cx:162,bottom:319,bw:300}, f5_wizard:{w:300,h:354,cx:149,bottom:353,bw:300}, f5_merc:{w:316,h:396,cx:158,bottom:395,bw:300}, f5_archertower:{w:300,h:355,cx:149,bottom:354,bw:300}, f5_ship:{w:300,h:367,cx:149,bottom:366,bw:300}, f5_dirigible:{w:300,h:377,cx:149,bottom:376,bw:300}, f5_steamtank:{w:300,h:332,cx:149,bottom:331,bw:300}, f0_dirigible:{w:300,h:379,cx:149,bottom:378,bw:300}, f1_dirigible:{w:300,h:381,cx:149,bottom:380,bw:300}, f2_dirigible:{w:300,h:380,cx:149,bottom:379,bw:300}, f3_dirigible:{w:301,h:373,cx:150,bottom:372,bw:300}, f4_frostgiant:{w:472,h:537,cx:233,bottom:569,bw:252}, f1_hydra:{w:362,h:386,cx:196,bottom:385,bw:300}, f0_merc:{w:335,h:438,cx:184,bottom:437,bw:300}, f1_merc:{w:336,h:438,cx:184,bottom:437,bw:300}, f2_merc:{w:332,h:441,cx:181,bottom:440,bw:300}, f3_merc:{w:333,h:437,cx:182,bottom:436,bw:300}, f1_archer:{w:323,h:451,cx:152,bottom:450,bw:300}, f1_archertower:{w:302,h:374,cx:149,bottom:373,bw:300}, f1_catapult:{w:340,h:304,cx:155,bottom:303,bw:300}, f1_cavalry:{w:339,h:467,cx:188,bottom:466,bw:300}, f1_dragon:{w:332,h:356,cx:149,bottom:355,bw:300}, f1_knight:{w:319,h:416,cx:167,bottom:415,bw:300}, f1_scout:{w:300,h:390,cx:149,bottom:389,bw:300}, f1_ship:{w:300,h:369,cx:149,bottom:368,bw:300}, f1_wizard:{w:302,h:367,cx:149,bottom:366,bw:300}, f2_archer:{w:323,h:454,cx:150,bottom:453,bw:300}, f2_archertower:{w:301,h:416,cx:149,bottom:415,bw:300}, f2_catapult:{w:356,h:307,cx:162,bottom:306,bw:300}, f2_cavalry:{w:312,h:467,cx:160,bottom:466,bw:300}, f2_dragon:{w:332,h:358,cx:149,bottom:357,bw:300}, f2_knight:{w:337,h:410,cx:186,bottom:409,bw:300}, f2_scout:{w:300,h:415,cx:149,bottom:414,bw:300}, f2_ship:{w:300,h:361,cx:149,bottom:360,bw:300}, f2_valkyrie:{w:484,h:511,cx:241,bottom:510,bw:300}, f2_wizard:{w:300,h:357,cx:149,bottom:356,bw:300}, f3_archer:{w:327,h:455,cx:149,bottom:454,bw:300}, f3_archertower:{w:300,h:445,cx:149,bottom:444,bw:300}, f3_catapult:{w:325,h:313,cx:150,bottom:312,bw:300}, f3_cavalry:{w:312,h:466,cx:160,bottom:465,bw:300}, f3_dragon:{w:333,h:358,cx:150,bottom:357,bw:300}, f3_knight:{w:344,h:464,cx:190,bottom:463,bw:300}, f3_ranger:{w:313,h:445,cx:149,bottom:444,bw:300}, f3_scout:{w:300,h:410,cx:149,bottom:409,bw:300}, f3_ship:{w:300,h:367,cx:149,bottom:366,bw:300}, f3_wizard:{w:300,h:357,cx:149,bottom:356,bw:300}, f0_paladin:{w:302,h:475,cx:149,bottom:474,bw:300}};   // per-sprite metrics for the new army art (falls back to SPR by unit type)
+const SPRM = {f5_knight:{w:303,h:410,cx:149,bottom:409,bw:300}, f5_crossbow:{w:300,h:388,cx:149,bottom:387,bw:300}, f5_cavalry:{w:328,h:461,cx:171,bottom:460,bw:300}, f5_scout:{w:315,h:396,cx:149,bottom:395,bw:300}, f5_catapult:{w:335,h:320,cx:162,bottom:319,bw:300}, f5_wizard:{w:300,h:354,cx:149,bottom:353,bw:300}, f5_merc:{w:316,h:396,cx:158,bottom:395,bw:300}, f5_archertower:{w:300,h:355,cx:149,bottom:354,bw:300}, f5_ship:{w:300,h:367,cx:149,bottom:366,bw:300}, f5_dirigible:{w:300,h:377,cx:149,bottom:376,bw:300}, f5_steamtank:{w:300,h:332,cx:149,bottom:331,bw:300}, f0_dirigible:{w:300,h:379,cx:149,bottom:378,bw:300}, f1_dirigible:{w:300,h:381,cx:149,bottom:380,bw:300}, f2_dirigible:{w:300,h:380,cx:149,bottom:379,bw:300}, f3_dirigible:{w:301,h:373,cx:150,bottom:372,bw:300}, f4_frostgiant:{w:472,h:537,cx:233,bottom:569,bw:252}, f1_hydra:{w:362,h:386,cx:196,bottom:385,bw:300}, f0_merc:{w:335,h:438,cx:184,bottom:437,bw:300}, f1_merc:{w:336,h:438,cx:184,bottom:437,bw:300}, f2_merc:{w:332,h:441,cx:181,bottom:440,bw:300}, f3_merc:{w:333,h:437,cx:182,bottom:436,bw:300}, f1_archer:{w:323,h:451,cx:152,bottom:450,bw:300}, f1_archertower:{w:302,h:374,cx:149,bottom:373,bw:300}, f1_catapult:{w:340,h:304,cx:155,bottom:303,bw:300}, f1_cavalry:{w:339,h:467,cx:188,bottom:466,bw:300}, f1_dragon:{w:332,h:356,cx:149,bottom:355,bw:300}, f1_knight:{w:319,h:416,cx:167,bottom:415,bw:300}, f1_scout:{w:300,h:390,cx:149,bottom:389,bw:300}, f1_ship:{w:300,h:369,cx:149,bottom:368,bw:300}, f1_wizard:{w:302,h:367,cx:149,bottom:366,bw:300}, f2_archer:{w:323,h:454,cx:150,bottom:453,bw:300}, f2_archertower:{w:301,h:416,cx:149,bottom:415,bw:300}, f2_catapult:{w:356,h:307,cx:162,bottom:306,bw:300}, f2_cavalry:{w:312,h:467,cx:160,bottom:466,bw:300}, f2_dragon:{w:332,h:358,cx:149,bottom:357,bw:300}, f2_knight:{w:337,h:410,cx:186,bottom:409,bw:300}, f2_scout:{w:300,h:415,cx:149,bottom:414,bw:300}, f2_ship:{w:300,h:361,cx:149,bottom:360,bw:300}, f2_valkyrie:{w:484,h:511,cx:241,bottom:510,bw:300}, f2_wizard:{w:300,h:357,cx:149,bottom:356,bw:300}, f3_archer:{w:327,h:455,cx:149,bottom:454,bw:300}, f3_archertower:{w:300,h:445,cx:149,bottom:444,bw:300}, f3_catapult:{w:325,h:313,cx:150,bottom:312,bw:300}, f3_cavalry:{w:312,h:466,cx:160,bottom:465,bw:300}, f3_dragon:{w:333,h:358,cx:150,bottom:357,bw:300}, f3_knight:{w:344,h:464,cx:190,bottom:463,bw:300}, f3_ranger:{w:313,h:445,cx:149,bottom:444,bw:300}, f3_scout:{w:300,h:410,cx:149,bottom:409,bw:300}, f3_ship:{w:300,h:367,cx:149,bottom:366,bw:300}, f3_wizard:{w:300,h:357,cx:149,bottom:356,bw:300}, f0_paladin:{w:300,h:623,cx:149,bottom:622,bw:345}};   // per-sprite metrics for the new army art (falls back to SPR by unit type)
 const SPECIAL = {paladin:0, hydra:1, valkyrie:2, ranger:3, crossbow:5, steamtank:5};   // army-only units: the sprite exists for that army alone
 const spriteKey = (team,type) => 'f'+team+'_'+type;   // each army's mercenaries wear its colours; barbarians keep the plain one (f4_merc)
 const TILEIMG = {};
@@ -534,8 +534,8 @@ const TYPES = {
   dragon:  {name:'Dragon', short:'Dragon', cost:18, hp:22, atk:7, def:2, mv:5, rng:[1,2], cls:'fly', siege:true,
             desc:'Flies over anything. Fire breath reaches 2 hexes. The terror of the field.'},
   // ---- army-only units (each army recruits exactly one)
-  paladin: {name:'Paladin', short:'Paladin', cost:9, hp:16, atk:7, def:3, mv:2, rng:[1,1], cls:'ground', only:0,
-            desc:'The Order\'s holy champion: 16 hit points and 3 defence. Healing Light: friendly units within 1 hex of a Paladin heal 3 health at the start of your turn. Rally to the Banner: friendly units right beside a Paladin attack with +1.'},
+  paladin: {name:'Paladin', short:'Paladin', cost:9, hp:16, atk:7, def:3, mv:3, rng:[1,1], cls:'ground', only:0,
+            desc:'The Order\'s mounted holy champion: 16 hit points, 3 defence and 3 moves. Healing Light: friendly units within 2 hexes of a Paladin heal 3 health at the start of your turn. Rally to the Banner: friendly units within 2 hexes of a Paladin attack with +1.'},
   dirigible:{name:'Dirigible', short:'Dirigible', cost:7, hp:6, atk:0, def:0, mv:5, rng:[0,0], cls:'fly', noattack:true, vision:5, tech:true,
             desc:'A patched-canvas scout airship unlocked by the Dirigibles tech. Flies over anything, sees 5 hexes, spots hidden traps, and cannot attack. Fragile: keep it away from archers.'},
   hydra:   {name:'Hydra', short:'Hydra', cost:22, hp:22, atk:9, def:2, mv:5, rng:[1,2], cls:'fly', only:1, siege:true,
@@ -558,7 +558,7 @@ const TEAM_TYPES = { 5:{
   archertower:retitle('archertower','Crossbow Tower','Crossbow Tower','A manned stone tower that cannot move. 16 hit points, fires 1–4 hexes and sees 4. Can be built on grass or hills (hills add their defence and sight), next to any of your units, even far from home.')
 }};
 const typeOf = (team,k) => (TEAM_TYPES[team]&&TEAM_TYPES[team][k])||TYPES[k];
-const PALADIN_HEAL = 3, SPOILS = 2;
+const PALADIN_HEAL = 3, PALADIN_REACH = 2, SPOILS = 2;
 // ---- Scriptorium & research (Normal and Long Game maps). Each army researches shared techs plus one of its own; discoveries are a gamble.
 const SCRIP_COST = 30, MISHAP = 0.10;
 const TECHS = {
@@ -575,7 +575,7 @@ const TECHS = {
   almanac: {name:'Almanac',           cost:28, desc:'Fog Bank and Thunderstorm omens no longer hurt you.'},
   charter: {name:'Mercenary Charter', cost:28, desc:'Mercenaries cost 1 less and serve 3 rounds longer.'},
   airships:{name:'Dirigibles',        cost:24, desc:'Unlocks the Dirigible: a fast flying scout (7 gold) with 5 sight and no attack.', humanOnly:true},
-  oath:    {name:"Crusader's Oath",   cost:28, army:0, desc:"The Paladin's healing reaches 2 hexes."},
+  oath:    {name:"Crusader's Oath",   cost:28, army:0, desc:'Allies within 2 hexes of a Paladin gain +1 defence.'},
   blood:   {name:'Blood Rites',       cost:28, army:1, desc:'Dark Host units heal 2 health whenever they slay an enemy.'},
   legion:  {name:'Winged Legion',     cost:28, army:2, desc:'Valkyries gain +1 move and +1 defence.'},
   archery: {name:'Master Archers',    cost:28, army:3, desc:'Elven Rangers gain +1 attack and +1 range.'},
@@ -585,7 +585,7 @@ const AI_TECH_ORDER = ['plate','whet','mining','cart','medic','horses','ARMY','m
 const MANA_CAP = 60, MANA_CRYSTAL = 3;
 let mana=perArmy(0);   // spent on research and Wizard spells
 const crystalsOf = t => MINES.filter(m=>m.mana&&mineOwner.get(key(m.c,m.r))===t).length;
-const manaIncome = t => keepsOf(t) + (scripOf(t)?1:0) + MANA_CRYSTAL*crystalsOf(t);
+const manaIncome = t => keepsOf(t)*(t===0?2:1) + (scripOf(t)?1:0) + MANA_CRYSTAL*crystalsOf(t);
 const SPELLS = {
   heal:     {name:'Heal',            cost:3, color:'#7ee07a', desc:'Restores 6 health to a friendly unit within 3 hexes.'},
   flash:    {name:'Flash',           cost:6, color:'#fff3a0', desc:'Stuns an enemy within 3 hexes: it cannot move or attack on its next turn.'},
@@ -605,7 +605,7 @@ const capOf = s => s.type.cap + (hasTech(s.team,'ships')?1:0);
 const mvOf = u => u.type.mv + (u.type.mv>0&&u.type.cls==='ground'&&hasTech(u.team,'march')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.key==='steamtank'&&hasTech(u.team,'boiler')?1:0);
 // Order of the Cross, Rally to the Banner: a unit standing right beside a friendly Paladin attacks with +1 (passengers aboard a ship do not)
 const RALLY_ATK = 1;
-const rallied = a => !a.aboard && !a.type.noattack && units.some(p=>p.key==='paladin'&&p.team===a.team&&p.id!==a.id&&hexDist(p,a)===1);
+const rallied = a => !a.aboard && !a.type.noattack && units.some(p=>p.key==='paladin'&&p.team===a.team&&p.id!==a.id&&hexDist(p,a)<=PALADIN_REACH);
 // attack gained from an army's own research, and from rallying
 const atkBonus = a => (a.key==='ranger'&&hasTech(a.team,'archery')?1:0) + (a.key==='steamtank'&&hasTech(a.team,'boiler')?1:0) + (rallied(a)?RALLY_ATK:0);
 const spoilsAmt = () => SPOILS;
@@ -690,7 +690,7 @@ function tileCost(cls,c,r,team,climb){
 // how many enemy armies you face (chosen on the title screen). Unused corners are left as abandoned keeps anyone can claim.
 const ENEMY_SETS={1:[2],2:[1,3],3:[1,2,3]};   // for the Order (army 0): one enemy sits in the far corner; two take the neighbouring corners
 const ARMY_INFO=[
- {unit:'Paladin (9 gold): 16 health, 3 defence. A holy champion who leads your army from the first turn.', bonus:'Healing Light and Rally to the Banner: friendly units beside a Paladin heal 3 health at the start of each of your turns and attack with +1. Church Tithe: each keep you hold pays 1 extra gold.', cmd:'Lord Ray, Head of the Order of the Cross', text:"The oldest banner in the realm. Lord Ray's knights march under the red cross, sworn to guard the crown and the common folk alike. Disciplined, well-armoured and proud, the Order fights shoulder to shoulder and has never yielded its keep. Where the Cross is raised, the realm still has a king worth defending."},
+ {unit:'Paladin (9 gold): 16 health, 3 defence. A holy champion who leads your army from the first turn.', bonus:'Healing Light and Rally to the Banner: friendly units within 2 hexes of a Paladin heal 3 health at the start of each of your turns and attack with +1. Church Tithe: each keep you hold pays 1 extra gold. Power of Prayer: each keep you hold gives 1 extra mana. The Paladin moves 3.', cmd:'Lord Ray, Head of the Order of the Cross', text:"The oldest banner in the realm. Lord Ray's knights march under the red cross, sworn to guard the crown and the common folk alike. Disciplined, well-armoured and proud, the Order fights shoulder to shoulder and has never yielded its keep. Where the Cross is raised, the realm still has a king worth defending."},
  {unit:'Hydra (22 gold): replaces the Dragon. 22 health, 9 attack and 5 moves; flies over anything and its many heads strike up to 2 hexes away.', bonus:'Spoils of War: gain 2 gold for every enemy unit you destroy.', cmd:'Warlord Szarok, Head of the Dark Host', text:"Scaled, patient and merciless, the Dark Host crept out of the southern marshes to claim the realm that once shunned them. Warlord Szarok wears the plate of fallen champions over his own armoured hide and wastes nothing: not an hour, not a soldier, not a grudge. Fear is the Host's first weapon. The sword is only the second."},
  {unit:'Valkyrie (8 gold): a winged flyer with 3 moves that ignores rivers, forests and crags.', bonus:'Gold Hoard: your gold mines pay +1 gold and Mercenaries cost only 2.', cmd:'Empress Joy, Head of the Golden Valkyries', text:"Empress Joy leads the Golden Valkyries, shield-maidens forged in the northern passes and loyal to no throne but hers. They ride light, strike first and take their gold in battle. Where the Valkyries pass, mines change hands and keeps fall quiet. Join her, and glory is paid in advance."},
  {unit:'Elven Ranger (6 gold): longbow with range 2–4 and 4-hex sight.', bonus:'Forest Sight: your units see 1 hex farther, see and shoot through one forest hex, take 1 less damage in forest and walk through forest with no movement penalty.', cmd:'Lord Aelindor, Head of the Emerald Court', text:"Ancient, graceful and cold as the green deep forest, the Emerald Court has watched the human kingdoms rise and fall for a thousand years. Lord Aelindor wears armour of living emerald and fights with the calm of one who has already seen the ending. The Court does not seek war. It simply never loses one."}
@@ -844,7 +844,8 @@ const towerUseId = (k,i) => i ? k+'#'+i : k;
 const towerUses = k => { let n=0; for(let i=0;i<TOWER_RECRUITS;i++) if(towerUsed.has(towerUseId(k,i))) n++; return n; };
 const towerSpent = k => towerUses(k)>=TOWER_RECRUITS;
 const towerMark = k => { for(let i=0;i<TOWER_RECRUITS;i++) if(!towerUsed.has(towerUseId(k,i))){ towerUsed.add(towerUseId(k,i)); return; } };
-const terrainDef = u => (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0) + Math.min(u.dug||0,DIG_MAX);   // Emerald Court: +1 defence in forest; dug in: +1 per turn standing still
+const sworn = u => hasTech(u.team,'oath') && u.key!=='paladin' && !u.aboard && units.some(p=>p.key==='paladin'&&p.team===u.team&&hexDist(p,u)<=PALADIN_REACH);
+const terrainDef = u => (sworn(u)?1:0) + (u.type.cls==='fly' ? 0 : TERR[tileCh(u.c,u.r)].def) + (towers.get(key(u.c,u.r))===u.team ? (hasTech(u.team,'masonry')?3:2) : 0) + (u.type.cls==='ground'&&hasTech(u.team,'plate')?1:0) + (u.key==='valkyrie'&&hasTech(u.team,'legion')?1:0) + (u.team===3&&u.type.cls!=='fly'&&tileCh(u.c,u.r)==='f' ? 1 : 0) + Math.min(u.dug||0,DIG_MAX);   // Emerald Court: +1 defence in forest; dug in: +1 per turn standing still
 const minesOf = t => MINES.filter(m=>!m.mana&&mineOwner.get(key(m.c,m.r))===t).length;
 const KEEP_INCOME = 2;
 const TITHE = 1;   // Church Tithe: extra gold from each keep the Order of the Cross holds
@@ -1832,7 +1833,7 @@ function wizardAttune(t){
 function paladinAura(t){
   const pals=units.filter(x=>x.team===t&&x.key==='paladin'); if(!pals.length) return;
   for(const u of units.filter(x=>x.team===t).flatMap(x=>[x,...x.cargo])){
-    if(u.key==='paladin'||u.aboard||u.hp>=u.type.hp||!pals.some(q=>hexDist(q,u)<=(hasTech(t,'oath')?2:1))) continue;
+    if(u.key==='paladin'||u.aboard||u.hp>=u.type.hp||!pals.some(q=>hexDist(q,u)<=PALADIN_REACH)) continue;
     const g=Math.min(PALADIN_HEAL,u.type.hp-u.hp); u.hp+=g;
     if(t===ME||isVis(u.c,u.r)){ const q=center(u.c,u.r); addText(q.x,q.y-S*1.1,'+'+g+' ✚','#f2d36b'); }
   }
@@ -2759,17 +2760,17 @@ function orderSetup(){
 }
 const ORDER_STEPS = [
   { title:'Order of the Cross', next:true, hl:()=>[tutUnit(TUT.k.pal)], text:()=>armyIntro(0) },
-  { title:'Healing Light', hl:()=>[tutUnit(TUT.k.pal),tutUnit(TUT.k.foot)], done:()=>hexDist(TUT.k.pal,TUT.k.foot)===1,
-    text:'Your <b>Foot Soldier</b> is badly hurt (5 of 12 health). Select the <b>Paladin</b> and move it right next to the soldier.' },
-  { title:'Rest beside the banner', dom:'#end', done:()=>turn>=2, enter(){ TUT.k.hp0=TUT.k.foot.hp; },
-    text:'Every friendly unit beside a Paladin heals <b>3 health</b> at the start of each of your turns, on top of normal resting. Press <b>End Turn</b> and watch.' },
+  { title:'Healing Light', hl:()=>[tutUnit(TUT.k.pal),tutUnit(TUT.k.foot)], done:()=>hexDist(TUT.k.pal,TUT.k.foot)<=PALADIN_REACH,
+    text:'Your <b>Foot Soldier</b> is badly hurt (5 of 12 health). Select the <b>Paladin</b> and move it within 2 hexes of the soldier.' },
+  { title:'Rest near the banner', dom:'#end', done:()=>turn>=2, enter(){ TUT.k.hp0=TUT.k.foot.hp; },
+    text:'Every friendly unit within 2 hexes of a Paladin heals <b>3 health</b> at the start of each of your turns, on top of normal resting. Press <b>End Turn</b> and watch.' },
   { title:'Rally to the Banner', hl:()=>[tutUnit(TUT.k.raider)], done:()=>!units.includes(TUT.k.raider),
     enter(){ TUT.k.raider=trialRaider(TUT.k.foot,1,5,TUT.k.foot); },
-    text:()=>`The soldier healed to <b>${TUT.k.foot.hp} health</b>. And a raider just ran up! Units beside a Paladin attack with <b>+1</b>. Select the <b>Foot Soldier</b>, hover the raider to see the boosted damage, then attack it.` },
+    text:()=>`The soldier healed to <b>${TUT.k.foot.hp} health</b>. And a raider just ran up! Units that close to a Paladin also attack with <b>+1</b>. Select the <b>Foot Soldier</b>, hover the raider to see the boosted damage, then attack it.` },
   { title:'Church Tithe', next:true,
     text:'One more gift: every keep the Order holds pays <b>1 extra gold</b> each turn. More keeps, more Paladins.' },
   { title:'Trial complete', finish:true,
-    text:'Keep the Paladin in the middle of your line, not out in front: everything beside it heals and hits harder.' }
+    text:'Keep the Paladin in the middle of your line, not out in front: everything within 2 hexes heals and hits harder. The Order also prays: each keep gives 2 mana a turn.' }
 ];
 
 // Dark Host: the Hydra flies over anything, strikes from 2 hexes, and every kill pays
@@ -3391,11 +3392,11 @@ function unitNotes(u){
       const near=homes.some(h=>hexDist(pos,h)<=2), rate=(near?0.10:0.05)*T.hp;
       ink(`Rests: about <b>+${rate<1?'1 per '+Math.round(1/rate)+' turns':Math.round(rate*10)/10+' HP/turn'}</b>${near?' (near a keep or fort)':' (faster near a keep or fort)'}. Fighting stops it.`,'#2f6b2a');
     } else ink('Fought this turn: no rest healing next turn.','#8a5a1a');
-    if(u.key!=='paladin'&&units.some(x=>x.team===u.team&&x.key==='paladin'&&hexDist(x,u)<=1)) ink(`<b>+${PALADIN_HEAL} HP per turn</b> from the Paladin beside it.`,'#8a6a00');
-    else if(u.key!=='paladin'&&units.some(x=>x.team===u.team&&x.key==='paladin')) ink(`Paladin aura: +${PALADIN_HEAL} HP/turn if within 1 hex of a Paladin.`,'#6b5a2a');
+    if(u.key!=='paladin'&&units.some(x=>x.team===u.team&&x.key==='paladin'&&hexDist(x,u)<=PALADIN_REACH)) ink(`<b>+${PALADIN_HEAL} HP per turn</b> from the Paladin beside it.`,'#8a6a00');
+    else if(u.key!=='paladin'&&units.some(x=>x.team===u.team&&x.key==='paladin')) ink(`Paladin aura: +${PALADIN_HEAL} HP/turn if within 2 hexes of a Paladin.`,'#6b5a2a');
   }
-  if(rallied(u)) ink(`<b>Rallied:</b> +${RALLY_ATK} attack beside a Paladin.`,'#8a6a00');
-  if(u.key==='paladin') ink(`<b>Aura:</b> allies within 1 hex heal ${PALADIN_HEAL} HP at the start of each turn, and attack with +${RALLY_ATK}.`,'#8a6a00');
+  if(rallied(u)) ink(`<b>Rallied:</b> +${RALLY_ATK} attack near a Paladin.`,'#8a6a00');
+  if(u.key==='paladin') ink(`<b>Aura:</b> allies within 2 hexes heal ${PALADIN_HEAL} HP at the start of each turn, and attack with +${RALLY_ATK}.`,'#8a6a00');
   if(u.key==='frostgiant') ink(`<b>Frost Giant:</b> attacks anyone. Retreats to the mountains ${(u.melt||0)<=1?'at the end of this round':`in ${u.melt} rounds`}. Slay it for ${GIANT_BOUNTY} gold.`,'#2a6a9a');
   if(u.key==='hydra') ink('<b>Many heads:</b> 9 attack, and strikes targets up to 2 hexes away.','#6a3fa6');
   if(u.key==='valkyrie') ink('<b>Flies</b> over any terrain.','#2a5a8a');
@@ -4023,7 +4024,7 @@ function auraPhase(now){
 const auraGlow = t => Math.sin(Math.PI*t)*(0.8+0.2*Math.sin(t*Math.PI*6));   // swells, shimmers and fades
 // drawn on the ground, under the units: the blessed hexes and a ring of light rolling outwards
 function drawAuraGround(t){
-  const a=auraGlow(t), reach=hasTech(ME,'oath')?2:1, wave=Math.min(1,t*1.6);
+  const a=auraGlow(t), reach=PALADIN_REACH, wave=Math.min(1,t*1.6);
   for(const u of auraPaladins()){
     for(let r=u.r-reach;r<=u.r+reach;r++) for(let c=u.c-reach-1;c<=u.c+reach+1;c++){
       if(c<0||r<0||c>=COLS||r>=ROWS) continue; const d=hexDist(u,{c,r}); if(d>reach) continue;
@@ -4035,7 +4036,7 @@ function drawAuraGround(t){
 }
 // drawn over the units: a halo on the Paladin, sparks of light drifting upwards, and a gold ring on everyone close enough to be blessed
 function drawAuraHalo(t){
-  const a=auraGlow(t), reach=hasTech(ME,'oath')?2:1, pals=auraPaladins();
+  const a=auraGlow(t), reach=PALADIN_REACH, pals=auraPaladins();
   for(const u of units.filter(u=>u.team===ME&&u.alpha>0.5&&pals.some(q=>q!==u&&hexDist(q,u)<=reach))){
     const p=upos(u); hexPath(p.x+u.off.x,p.y+u.off.y,S*(BASE_W/2+0.05)); ctx.strokeStyle=`rgba(255,222,100,${a})`; ctx.lineWidth=Math.max(2.5,S*0.12); ctx.stroke(); }
   for(const u of auraPaladins()){
