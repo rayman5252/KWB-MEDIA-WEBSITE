@@ -508,7 +508,7 @@ const TYPES = {
   archer:  {name:'Archer', short:'Archer', cost:5, hp:7, atk:5, def:0, mv:2, rng:[2,3], cls:'ground', shooter:true,
             desc:'Shoots 2–3 hexes. Cannot fire at adjacent foes, so keep it behind the line. Can shoot from aboard a ship.'},
   archertower:{name:'Archer Tower', short:'Archer Tower', cost:10, hp:16, atk:5, def:0, mv:0, rng:[1,4], cls:'ground', vision:4,
-            desc:'A garrisoned tower that cannot move. Fires like an Archer with 16 hit points and +1 range, and can hit adjacent targets too (range 1–4). Sees 4 hexes. Can be built on grass only, next to any of your units, even far from home.'},
+            desc:'A garrisoned tower that cannot move. Fires like an Archer with 16 hit points and +1 range, and can hit adjacent targets too (range 1–4). Sees 4 hexes. Can be built on grass or hills (hills add their defence and sight), next to any of your units, even far from home.'},
   barbtower:{name:'Barbarian Tower', short:'Barbarian Tower', cost:0, hp:16, atk:5, def:0, mv:0, rng:[1,4], cls:'ground', vision:4, barb:true,
             desc:'A skull-banner watchtower where barbarians gather. Fires like an Archer Tower (range 1–4). Destroy it to stop the barbarians and claim a 10 gold bounty.'},
   barbarcher:{name:'Barbarian Archer', short:'Barbarian Archer', cost:0, hp:7, atk:5, def:0, mv:2, rng:[2,3], cls:'ground', barb:true,
@@ -553,7 +553,7 @@ const TEAM_TYPES = { 5:{
   scout:retitle('scout','Ram Scout','Ram Scout'),
   wizard:retitle('wizard','Runesmith','Runesmith','Rune-fire ignores armour and terrain. Range 1–3. Fragile. Spends mana on Heal, Flash and Chain Lightning instead of attacking, and mends 2 health a turn beside a mana crystal mine.'),
   merc:{...retitle('merc','Dwarf Mercenary','Mercenary',TYPES.merc.desc.replace('with Foot Soldier stats','with 14 health')), hp:14},
-  archertower:retitle('archertower','Crossbow Tower','Crossbow Tower','A manned stone tower that cannot move. 16 hit points, fires 1–4 hexes and sees 4. Can be built on grass only, next to any of your units, even far from home.')
+  archertower:retitle('archertower','Crossbow Tower','Crossbow Tower','A manned stone tower that cannot move. 16 hit points, fires 1–4 hexes and sees 4. Can be built on grass or hills (hills add their defence and sight), next to any of your units, even far from home.')
 }};
 const typeOf = (team,k) => (TEAM_TYPES[team]&&TEAM_TYPES[team][k])||TYPES[k];
 const PALADIN_HEAL = 3, SPOILS = 2;
@@ -1462,7 +1462,7 @@ function spawnTiles(team,type){
   const myTowers=[...towers].filter(([k,tm])=>tm===team&&!towerSpent(k)).map(([k])=>({k,c:+k.split(',')[0],r:+k.split(',')[1]}));
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     if(unitAt(c,r)||blocked(key(c,r))||tileCost(T.cls,c,r)==null) continue;
-    if(type==='archertower'&&tileCh(c,r)!=='.') continue;   // towers are built on open grass only (no forest, crags, mines, keeps or water)
+    if(type==='archertower'&&!'.h'.includes(tileCh(c,r))) continue;   // towers go up on open grass or hills only (no forest, crags, mines, keeps or water)
     let tw=null;
     const quotaOK=recruitsUsed[team]<recruitQuota(team);
     const nearKeep=owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=maxD);
@@ -3218,7 +3218,7 @@ function tipHTML(k){
   if(k==='research') return `<div class="top"><img src="assets/tf_scriptorium.webp" alt="" style="width:60px;height:auto"><div><h4>Scriptorium</h4><div class="cost">Open the research panel</div></div></div><p style="margin:6px 0 0">Pick a discovery and pay for it up front. It lands at a random time and can be lost to a fire. See what you have learned.</p>`;
   if(k==='scrip') return `<div class="top"><img src="assets/tf_scriptorium.webp" alt="" style="width:60px;height:auto"><div><h4>Scriptorium</h4><div class="cost">${SCRIP_COST} gold · one per army</div></div></div><p style="margin:6px 0 0">Build it on any open hex you can see. It lets you <b>research technologies</b> (armour, dirigibles, army secrets...). A gamble: each discovery lands at a random time. <b>Guard it:</b> an enemy who ends a move on it captures it, costs the owner their newest tech, and you learn one.</p>`;
   if(k==='tower') return `<div class="top"><img src="assets/f${ME}_fort.webp" alt="" style="width:60px;height:auto"><div><h4>Fort</h4><div class="cost">${towerCost(ME)} gold</div></div></div>
-    <p style="margin:6px 0 0">Build it on a grass hex near your units. <b>+2 defence</b> to your unit standing there, <b>+${SUPPLY_PER_FORT} supply</b> (army size), and it recruits <b>2 units per turn</b> on adjacent hexes (ships too, if water is adjacent). Collapses if that unit is slain; enemies can raze it.</p>`;
+    <p style="margin:6px 0 0">Build it on a grass or hill hex near your units. <b>+2 defence</b> to your unit standing there, <b>+${SUPPLY_PER_FORT} supply</b> (army size), and it recruits <b>2 units per turn</b> on adjacent hexes (ships too, if water is adjacent). Collapses if that unit is slain; enemies can raze it.</p>`;
   if(k==='pali') return `<div class="top"><div><h4>Palisade</h4><div class="cost">${PALI_COST} gold · ${PALI_MAX} standing</div></div></div><p style="margin:6px 0 0">A wooden stockade that fills a whole hex, on meadow, hills or forest within 2 hexes of your units, keep or fort (never beside an enemy). <b>It blocks every ground unit, yours too.</b> Flyers go over but cannot land. Any unit can hack at it (${PALI_HP} health); fire and siege do double. A unit beside it can tear it down for ${WORK_REFUND.pali} gold back and build it elsewhere next turn.</p>`;
   if(TRAP_KINDS.includes(k)) return `<div class="top"><div><h4>${trapName(ME,k)}</h4><div class="cost">${TRAP_COST} gold · ${TRAP_MAX} traps out at a time</div></div></div><p style="margin:6px 0 0">${k==='snare'?`The first enemy to walk onto it is held: <b>cannot move for ${SNARE_TURNS} turns</b> (Steam Tank and Hydra: 1), but can still fight.`:`The first enemy to walk onto it takes <b>${ME===DWARF?ROCK_DMG:SPIKE_DMG} damage</b> and its turn ends right there: no more moving or attacking. It can kill.`} Hidden from the enemy; your own troops never set it off. Flyers only spring it if they land on it. Enemy Scouts can spot it. Set it within 2 hexes of your units, keep or fort, never beside an enemy. A Wizard beside it can enchant it for ${ENCH_MANA} mana: ${k==='snare'?'+1 turn held':`+${ENCH_DMG} damage`}.</p>`;
   if(k==='wall') return `<div class="top"><div><h4>Stone Wall</h4><div class="cost">${WALL_COST} gold · ${WALL_PER_TURN} a turn · ${WALL_MAX} standing</div></div></div><p style="margin:6px 0 0">Build it on meadow or hills within 2 hexes of your units or keep (never beside an enemy or within ${WALL_KEEP_GAP} hexes of a keep you don't hold). Enemy ground units cannot pass; flyers go over but cannot land. Your Dwarves walk through. <b>Only a Catapult, Dragon or Hydra</b> can knock it down, in one hit.</p>`;
@@ -3282,8 +3282,8 @@ function refreshUI(){
   else if(recruitType==='snare') h='Click a green hex to hide a snare. An enemy who walks onto it cannot move for 2 turns (Steam Tank and Hydra: 1). Only you can see it.';
   else if(recruitType==='spike') h=`Click a green hex to hide a ${trapName(ME,'spike')}: ${ME===DWARF?ROCK_DMG:SPIKE_DMG} damage to the first enemy who walks onto it, and it stops there. Only you can see it.`;
   else if(recruitType==='wall') h='Click a green hex to raise a stone wall. Enemy ground units cannot pass it; your Dwarves can.';
-  else if(recruitType==='tower') h=`Click a green grass hex to build a fort: +2 defence for your unit there, +${SUPPLY_PER_FORT} supply, and two recruits per turn on adjacent hexes. It collapses if that unit dies; enemies can raze it.`;
-  else if(recruitType==='archertower') h='Click a green grass hex next to any of your units (or near a keep or fort) to build an Archer Tower. Grass only. It rests until next turn.';
+  else if(recruitType==='tower') h=`Click a green grass or hill hex to build a fort: +2 defence for your unit there, +${SUPPLY_PER_FORT} supply, and two recruits per turn on adjacent hexes. It collapses if that unit dies; enemies can raze it.`;
+  else if(recruitType==='archertower') h='Click a green grass or hill hex next to any of your units (or near a keep or fort) to build an Archer Tower. Grass or hills only. It rests until next turn.';
   else if(recruitType==='merc') h='Click any green hex you can see to hire a Mercenary there. He rests until next turn and serves for 5 rounds (3 at most).';
   else if(recruitType) h=`Click a green hex near a keep (or next to an unused fort) to place a ${typeOf(ME,recruitType).short}. Recruits rest until next turn.`;
   else if(spellMode) h=`${SPELLS[spellMode].name}: click a ringed target within ${SPELL_RANGE} hexes (${SPELLS[spellMode].cost} mana). ${SPELLS[spellMode].desc}`;
