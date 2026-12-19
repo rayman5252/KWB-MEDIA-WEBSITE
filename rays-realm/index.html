@@ -344,7 +344,7 @@
     <li><b>Barbarians:</b> skull-banner towers hide in undiscovered land. Their riders and archers only defend their home, but they hit hard. Destroy a tower for a 10 gold bounty.</li>
     <li><b>Recruit</b> from the sidebar: new units appear near your keep and rest until next turn. Each keep you hold lets you recruit up to 4 units per turn, and each fort can also recruit two more units beside it. Ships spawn on the river.</li>
     <li><b>Mercenaries</b> cost 3 gold and match a Foot Soldier. They are hired on the spot: place one on any hex you can see, not just near a keep. A contract lasts 5 rounds (a badge shows the rounds left), or until he is killed. Three at a time at most. They don't use up your keep recruits or count towards your supply.</li>
-    <li><b>Ships</b> are unarmed transports that carry 2 land units. Walk a unit onto a ship to board, sail up to 4 hexes, then select the ship and press Unload to land passengers on any adjacent shore, all in the same turn. Boarding uses up the unit's walking, and landing ends its turn (no attack after landing). <b>Unload all</b> lands everyone at once, each on a free shore hex. Archers, Crossbowmen and Rangers can <b>fire from the deck</b> (a unit that has fired stays aboard until next turn), and when a ship is attacked and stays afloat, every one of them shoots back, however close or far the attacker is. Steam Tanks are too heavy to board.</li>
+    <li><b>Ships</b> are unarmed transports that carry 2 land units. Only Catapults, Dragons, Hydras, Steam Tanks and Wizards can damage the ship itself; every other attack hits the passengers. An empty enemy ship by the shore can be seized: walk a land unit aboard and it flies your colours. Walk a unit onto a ship to board, sail up to 4 hexes, then select the ship and press Unload to land passengers on any adjacent shore, all in the same turn. Boarding uses up the unit's walking, and landing ends its turn (no attack after landing). <b>Unload all</b> lands everyone at once, each on a free shore hex. Archers, Crossbowmen and Rangers can <b>fire from the deck</b> (a unit that has fired stays aboard until next turn), and when a ship is attacked and stays afloat, every one of them shoots back, however close or far the attacker is. Steam Tanks are too heavy to board.</li>
     <li>Forests: +1 defence, cost 2 to enter (free for the Emerald Court). Hills: +1 defence and +1 sight for a foot unit standing on them (flyers get neither). Crags and river block foot soldiers; cross at the fords. Dwarf warriors and ram riders can climb crags (+2 defence), one crag hex per turn.</li>
     <li><b>Forts:</b> pay 25 gold to build one on any grass or hill hex near your units (a hill fort keeps the hill's defence, sight and high ground). It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
     <li><b>Disband:</b> select one of your units and press Disband (press again to confirm) to release it from your army and free its supply slot. Undo brings it back the same turn.</li>
@@ -522,7 +522,7 @@ const TYPES = {
   catapult:{name:'Catapult', short:'Catapult', cost:8, hp:8, atk:8, def:0, mv:2, rng:[2,3], cls:'ground', stat:true, siege:true,
             desc:'Devastating siege fire at range 2–3, but it cannot move and fire in the same turn.'},
   ship:    {name:'Ship', short:'Ship', cost:6, hp:10, atk:0, def:1, mv:4, rng:[0,0], cls:'water', noattack:true, cap:2,
-            desc:'Carries 2 land units. Board, sail 4 hexes and land on an adjacent shore all in one turn; landing ends that unit\'s turn. Archers aboard can shoot, and return fire on anyone who attacks the ship.'},
+            desc:'Carries 2 land units. Arrows and blades hit its passengers; only siege, dragons and magic damage the ship. Empty ships can be captured. Board, sail 4 hexes and land on an adjacent shore all in one turn; landing ends that unit\'s turn. Archers aboard can shoot, and return fire on anyone who attacks the ship.'},
   crossbow:{name:'Dwarf Crossbowman', short:'Crossbowman', cost:6, hp:10, atk:6, def:2, mv:2, rng:[1,2], cls:'ground', only:5, shooter:true,
             desc:'Heavy bolts at range 1–2: hits harder and takes more punishment than an archer, with a shorter reach. Can shoot from aboard a ship.'},
   steamtank:{name:'Steam Tank', short:'Steam Tank', cost:20, hp:24, atk:8, def:3, mv:3, rng:[1,2], cls:'ground', only:5, heavy:true,
@@ -854,12 +854,12 @@ function takeSnap(label){
   const all=[...units,...units.flatMap(u=>u.cargo)];
   return { label, evLen:mpEvents.length, recruitsUsed:[...recruitsUsed], units:[...units], gold:[...gold], mana:[...mana], mineOwner:new Map(mineOwner), keepOwner:[...keepOwner], towers:new Map(towers), walls:new Map(walls), seenWall:new Map(seenWall), wallsBuilt, palis:new Map([...palis].map(([k,v])=>[k,{...v}])), seenPali:new Map(seenPali), traps:new Map([...traps].map(([k,v])=>[k,{...v}])), freeing:freeing.map(f=>({...f})), scrip:new Map(scrip), seenScrip:new Map(seenScrip),
     towerUsed:new Set(towerUsed), explored:new Set(explored), seenMine:new Map(seenMine), seenKeep:[...seenKeep], seenTower:new Map(seenTower),
-    recs:all.map(u=>({u,c:u.c,r:u.r,hp:u.hp,mp:u.mp,moved:u.moved,done:u.done,steps:u.steps,aboard:u.aboard,cargo:[...u.cargo],dug:u.dug,digAt:u.digAt,snared:u.snared})) };
+    recs:all.map(u=>({u,team:u.team,type:u.type,name:u.name,sprite:u.sprite,c:u.c,r:u.r,hp:u.hp,mp:u.mp,moved:u.moved,done:u.done,steps:u.steps,aboard:u.aboard,cargo:[...u.cargo],dug:u.dug,digAt:u.digAt,snared:u.snared})) };
 }
 function undoLast(){
   if(!undoSnap||busy||over||side!==ME) return;
   const z=undoSnap; undoSnap=null; if(z.evLen!=null&&mpEvents.length>z.evLen) mpEvents.length=z.evLen;
-  for(const q of z.recs){ Object.assign(q.u,{c:q.c,r:q.r,hp:q.hp,mp:q.mp,moved:q.moved,done:q.done,steps:q.steps,aboard:q.aboard,cargo:q.cargo,dug:q.dug,digAt:q.digAt,snared:q.snared,anim:null,alpha:1,off:{x:0,y:0}}); }
+  for(const q of z.recs){ Object.assign(q.u,{team:q.team,type:q.type,name:q.name,sprite:q.sprite,c:q.c,r:q.r,hp:q.hp,mp:q.mp,moved:q.moved,done:q.done,steps:q.steps,aboard:q.aboard,cargo:q.cargo,dug:q.dug,digAt:q.digAt,snared:q.snared,anim:null,alpha:1,off:{x:0,y:0}}); }
   walls=z.walls; seenWall=z.seenWall; wallsBuilt=z.wallsBuilt; palis=z.palis; seenPali=z.seenPali; traps=z.traps; freeing=z.freeing; workMode=null; units=z.units; gold=z.gold; mana=z.mana||mana; recruitsUsed=z.recruitsUsed; mineOwner=z.mineOwner; keepOwner=z.keepOwner; towers=z.towers; scrip=z.scrip; seenScrip=z.seenScrip; towerUsed=z.towerUsed;
   explored=z.explored; seenMine=z.seenMine; seenKeep=z.seenKeep; seenTower=z.seenTower;
   clearSel(); recruitType=null; spawnSet=[];
@@ -1013,8 +1013,8 @@ async function mpReceive(d){
       for(const e of d.events){
         if(!MP) break;
         if(e.k==='move'){ const u=byId(e.id); if(!u||u.aboard||!e.path||e.path.length<2) continue; u.c=e.path[0].c; u.r=e.path[0].r; await moveUnit(u,e.path); u.cargo.forEach(x=>{ x.c=u.c; x.r=u.r; }); }
-        else if(e.k==='strike'){ const a=byId(e.a), t=byId(e.d); if(!a||!t) continue; if(a.aboard){ a.c=a.aboard.c; a.r=a.aboard.r; } await strike(a,t,e.amt,e.ctr); }
-        else if(e.k==='board'){ const u=byId(e.id), sh=byId(e.ship); if(u&&sh&&!u.aboard){ units=units.filter(x=>x!==u); u.aboard=sh; u.c=sh.c; u.r=sh.r; sh.cargo.push(u); } }
+        else if(e.k==='strike'){ const a=byId(e.a), t=byId(e.d); if(!a||!t) continue; if(a.aboard){ a.c=a.aboard.c; a.r=a.aboard.r; } if(t.aboard){ t.c=t.aboard.c; t.r=t.aboard.r; } await strike(a,t,e.amt,e.ctr); }
+        else if(e.k==='board'){ const u=byId(e.id), sh=byId(e.ship); if(u&&sh&&!u.aboard){ if(sh.team!==u.team) captureShip(sh,u.team); units=units.filter(x=>x!==u); u.aboard=sh; u.c=sh.c; u.r=sh.r; sh.cargo.push(u); } }
         else if(e.k==='unload'){ const sh=byId(e.ship), u=sh&&sh.cargo.find(x=>x.id===e.id); if(u){ sh.cargo=sh.cargo.filter(x=>x!==u); u.aboard=null; u.c=sh.c; u.r=sh.r; units.push(u); } }
         else if(e.k==='disband'){ const u=byId(e.id); if(u){ units=units.filter(x=>x!==u); sfx('die'); } }
         else if(e.k==='wall'){ const a=byId(e.a); if(a) await wallFx(a,e.c,e.r); }
@@ -1427,7 +1427,7 @@ const canStop = (u,e) => !blocked(key(e.c,e.r)) && !trapWarn(u,key(e.c,e.r)) && 
 function targetsFrom(u,c,r){
   if(u.type.noattack) return [];
   if(u.team===ME) updateVision();
-  return units.filter(t => t.team!==u.team && (u.team===ME?visible.has(key(t.c,t.r)):aiCanSee(u.team,t.c,t.r)) && (d=>d>=u.type.rng[0]&&d<=rmax(u))(hexDist({c,r},t)) && shotClear(u,c,r,t));
+  return units.filter(t => t.team!==u.team && (u.team===ME?visible.has(key(t.c,t.r)):aiCanSee(u.team,t.c,t.r)) && (d=>d>=u.type.rng[0]&&d<=rmax(u))(hexDist({c,r},t)) && shotClear(u,c,r,t) && !!victimOf(u,t));
 }
 function calcDmg(a,d,charge){
   const atk=a.type.atk+(charge&&a.type.charge?(hasTech(a.team,'horses')?3:2):0)+(hasTech(a.team,'whet')&&a.type.rng[1]===1&&a.type.cls==='ground'?1:0)+atkBonus(a);
@@ -1436,10 +1436,19 @@ function calcDmg(a,d,charge){
 }
 const chargeOf = (a,steps) => !!a.type.charge && steps>=2;
 const shootersOn = s => s.cargo.filter(p=>p.type.shooter);
+// Only siege engines, dragons (and their Dwarf counterpart, the Steam Tank) and Wizard magic can damage a ship itself
+const breaksHulls = a => !!a.type.siege || a.key==='wizard' || a.key==='steamtank';
+// who an attack really lands on: anyone else's arrows and blades hit the weakest passenger, and can do nothing to an empty ship (null)
+function victimOf(a,t){
+  if(t.type.cls!=='water'||breaksHulls(a)) return t;
+  if(!t.cargo.length) return null;
+  const v=[...t.cargo].sort((x,y)=>x.hp-y.hp||x.id-y.id)[0]; v.c=t.c; v.r=t.r; return v;
+}
 function counterInfo(a,d,dmgToD){
-  if(d.hp-dmgToD<=0) return 0;
-  const hit=a.aboard||a;   // anything fired back at a passenger lands on the ship
-  if(d.cargo.length) return shootersOn(d).filter(p=>shotClear(p,d.c,d.r,hit)).reduce((n,p)=>n+calcDmg(p,hit,false),0);   // archers aboard answer any attack they can see, from any distance
+  const v=victimOf(a,d)||d;
+  if(v===d&&d.hp-dmgToD<=0) return 0;
+  if(d.cargo.length) return shootersOn(d).filter(p=>!(p===v&&v.hp<=dmgToD)&&shotClear(p,d.c,d.r,a)).reduce((n,p)=>n+calcDmg(p,a,false),0);   // archers aboard answer any attack they can see, from any distance
+  const hit=a.aboard&&breaksHulls(d)?a.aboard:a;
   if(d.type.noattack) return 0;
   const dist=hexDist(hit,d);
   if(dist<d.type.rng[0]||dist>rmax(d)||!shotClear(d,d.c,d.r,hit)) return 0;   // no line of sight, no return fire
@@ -2072,7 +2081,7 @@ async function strike(a,d,amount,counter){
   a.fought=true; d.fought=true;
   if(!(unitVisible(a)||unitVisible(d))){
     d.hp=Math.max(0,d.hp-amount);
-    if(d.hp<=0){ if(towers.get(key(d.c,d.r))===d.team) towers.delete(key(d.c,d.r)); if(d.key==='barbtower'&&isArmy(a.team)) gold[a.team]+=BARB_BOUNTY; giantBounty(a,d); if(a.team===1&&d.team!==1){ gold[1]+=spoilsAmt(); bloodHeal(a); } units=units.filter(x=>x!==d); if(sel===d) clearSel(); }
+    if(d.hp<=0){ if(towers.get(key(d.c,d.r))===d.team) towers.delete(key(d.c,d.r)); if(d.key==='barbtower'&&isArmy(a.team)) gold[a.team]+=BARB_BOUNTY; giantBounty(a,d); if(a.team===1&&d.team!==1){ gold[1]+=spoilsAmt(); bloodHeal(a); } if(d.aboard) d.aboard.cargo=d.aboard.cargo.filter(x=>x!==d); units=units.filter(x=>x!==d); if(sel===d) clearSel(); }
     return;
   }
   ensureInView(upos(d));
@@ -2093,7 +2102,7 @@ async function strike(a,d,amount,counter){
   d.hp=Math.max(0,d.hp-amount); sfx('hit');
   effects.push({ring:true,x:D.x,y:D.y-S*0.3,t0:performance.now(),life:350,color:FACTIONS[a.team].color});
   { const heavy=kind==='stone'||a.type.big||amount>=8;
-    FX.flash.set(d,performance.now()); if(d.hp>0) fxShake(heavy?7:3.5);   // no shake on a killing blow
+    FX.flash.set(d.aboard||d,performance.now()); if(d.hp>0) fxShake(heavy?7:3.5);   // no shake on a killing blow
     fxBurst(D.x,D.y-S*0.35,{arrow:'splinter',stone:'dust',fire:'ember',magic:'arcane'}[kind]||'spark',FACTIONS[a.team].color);
     effects.push({x:D.x,y:D.y-S*1.2,text:'-'+amount,color:'#ff5a4d',t0:performance.now(),life:1200,pop:heavy?1.45:1.2}); }
   log(`${a.name} ${counter?'counters':'hits'} ${d.name} for ${amount}.`,'t'+a.team);
@@ -2110,6 +2119,7 @@ async function strike(a,d,amount,counter){
     if(a.team===1&&d.team!==1){ gold[1]+=spoilsAmt(); bloodHeal(a); addText(D.x,D.y-S*1.3,`+${spoilsAmt()}🪙`,FACTIONS[1].color); log(`Spoils of War: the Dark Host takes ${spoilsAmt()} gold.`,'t1'); }
     await tween(FX.reduced?450:700,t=>{ d.alpha=1-t; d.off={x:0,y:t*S*0.3}; });
     if(towers.get(key(d.c,d.r))===d.team){ towers.delete(key(d.c,d.r)); log('Its fort collapses with it!','sys'); }
+    if(d.aboard) d.aboard.cargo=d.aboard.cargo.filter(x=>x!==d);
     units=units.filter(x=>x!==d);
     if(sel===d) clearSel();
   }
@@ -2187,15 +2197,15 @@ async function aiCastSpell(u){
 }
 async function performAttack(a,d){
   undoSnap=null;
-  const hit=a.aboard||a;
   if(a.aboard){ a.c=a.aboard.c; a.r=a.aboard.r; }
-  const steps=a.aboard?0:a.steps, dmg=calcDmg(a,d,chargeOf(a,steps));
+  const v=victimOf(a,d); if(!v) return;
+  const steps=a.aboard?0:a.steps, dmg=calcDmg(a,v,chargeOf(a,steps));
   if(chargeOf(a,steps)&&(unitVisible(a)||unitVisible(d))) log(`${a.name} charges!`,'sys');
-  await strike(a,d,dmg,false);
-  if(d.hp>0 && hit.hp>0){
+  await strike(a,v,dmg,false);
+  if(d.hp>0 && a.hp>0){
     if(d.cargo.length){   // return fire from every archer aboard the ship that was attacked
-      for(const p of shootersOn(d)){ if(hit.hp<=0) break; p.c=d.c; p.r=d.r; await strike(p,hit,calcDmg(p,hit,false),true); }
-    } else { const c=counterInfo(a,d,0); if(c) await strike(d,hit,c,true); }
+      for(const p of shootersOn(d)){ if(a.hp<=0) break; p.c=d.c; p.r=d.r; await strike(p,a,calcDmg(p,a,false),true); }
+    } else { const c=counterInfo(a,d,0); if(c) await strike(d,a.aboard&&breaksHulls(d)?a.aboard:a,c,true); }
   }
   a.done=true; a.moved=true;
   checkEnd();
@@ -2234,6 +2244,14 @@ function clearSel(){ sel=null; moveInfo=null; targets=[]; boardShips=[]; spellMo
 const canStrike = u => !u.type.noattack && !(u.type.stat&&u.moved) && targetsOf(u).length>0;
 const actionable = u => (!u.done && (u.mp>0 || canStrike(u))) || u.cargo.some(c=>!c.done && (landTiles(u).length>0 || fireTargets(c).length>0));
 const selectable = u => u.team===ME && actionable(u);
+// a ground unit that walks onto an empty enemy ship takes it for its own army; the ship rests until that army's next turn
+function captureShip(s,team){
+  const was=s.team; s.team=team; s.type=typeOf(team,'ship'); s.sprite=spriteKey(team,'ship');
+  s.name=(team===ME&&!MP)?s.type.name:FACTIONS[team].short+' '+s.type.short; s.done=true; s.moved=true; s.mp=0; s.stun=0;
+  if(team===ME||was===ME||isVis(s.c,s.r)){ const p=center(s.c,s.r); sfx('coin'); addText(p.x,p.y-S*1.3,'Ship captured!',FACTIONS[team].color);
+    effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:900,color:FACTIONS[team].color});
+    log(`${FACTIONS[team].name} capture ${was===ME?'your':'an enemy'} ship!`,'sys'); }
+}
 const landTiles = sh => neighbors(sh.c,sh.r).filter(([c,r])=>tileCost('ground',c,r)!=null && !unitAt(c,r));
 function boardSpot(u,s){
   let best=null;
@@ -2275,7 +2293,7 @@ function select(u){
   recruitType=null; spawnSet=[]; spellMode=null; workMode=null;
   sel=u; moveInfo=(u.done||u.mp<=0)?null:reach(u); boardShips=[];
   targets=(u.type.stat&&u.moved)?[]:targetsOf(u);
-  if(moveInfo&&u.type.cls==='ground'&&u.type.mv>0&&!u.type.heavy) boardShips=units.filter(s=>s.team===u.team&&s.type.cap&&s.cargo.length<capOf(s)&&boardSpot(u,s));
+  if(moveInfo&&u.type.cls==='ground'&&u.type.mv>0&&!u.type.heavy) boardShips=units.filter(s=>s.type.cap&&(s.team===u.team?s.cargo.length<capOf(s):isArmy(u.team)&&!s.cargo.length&&!targets.includes(s)&&(u.team!==ME||isVis(s.c,s.r)))&&boardSpot(u,s));   // own ships with room, or an empty enemy ship to seize
   refreshUI();
 }
 let disbandArm=null, disbandTimer=0;
@@ -2329,10 +2347,11 @@ async function onTile(c,r,pickedUnit){
       busy=true; const m=sel, ship=u, spot=boardSpot(m,ship), path=pathTo(moveInfo,spot.c,spot.r);
       clearSel(); refreshUI();
       if(path.length>1&&!(await moveUnit(m,path))){ busy=false; if(units.includes(m)&&actionable(m)) select(m); else refreshUI(); maybeAutoEnd(); return; }   // a trap stopped it short of the ship
+      const prize=ship.team!==m.team; if(prize) captureShip(ship,m.team);
       units=units.filter(x=>x!==m); m.aboard=ship; m.c=ship.c; m.r=ship.r; ship.cargo.push(m);
       m.mp=0; m.moved=true;   // the passenger's walking is over, but it can still land this turn; the ship keeps its move
       mpRec({k:'board',id:m.id,ship:ship.id});
-      log(`${m.name} boards the ${ship.name}. Sail, then ${m.type.shooter?'shoot from the deck or land':'land it'} this turn if you like.`,'t0'); sfx('step');
+      if(prize) log(`${m.name} takes the helm. The ship can sail next turn.`,'t0'); else log(`${m.name} boards the ${ship.name}. Sail, then ${m.type.shooter?'shoot from the deck or land':'land it'} this turn if you like.`,'t0'); sfx('step');
       busy=false; refreshUI(); maybeAutoEnd(); return;
     }
     if(sel.aboard && u===sel.aboard){ clearSel(); refreshUI(); return; }
@@ -2812,7 +2831,7 @@ async function aiAttackFrom(u){
   updateAIVision(u.team);
   const tg=targetsFrom(u,u.c,u.r); if(!tg.length) return;
   let best=null;
-  for(const t of tg){ const dmg=calcDmg(u,t,chargeOf(u,u.steps)), sc=dmg+(dmg>=t.hp?9:0)+(1-t.hp/t.type.hp)*3-counterInfo(u,t,dmg)*0.7; if(!best||sc>best.s) best={s:sc,t}; }
+  for(const t of tg){ const v=victimOf(u,t), dmg=calcDmg(u,v,chargeOf(u,u.steps)), sc=dmg+(dmg>=v.hp?9:0)+(1-v.hp/v.type.hp)*3-counterInfo(u,t,dmg)*0.7; if(!best||sc>best.s) best={s:sc,t}; }
   u.moved=true; await performAttack(u,best.t); await sleep(180);
 }
 async function aiShip(u){
@@ -2840,12 +2859,21 @@ async function aiShip(u){
     if(over||!units.includes(u)) return;
     updateAIVision(u.team);
     const tg=fireTargets(p); if(!tg.length) continue;
-    const best=tg.map(t=>({t,s:calcDmg(p,t,false)+(calcDmg(p,t,false)>=t.hp?9:0)+(1-t.hp/t.type.hp)*3})).sort((a,b)=>b.s-a.s)[0].t;
+    const best=tg.map(t=>{ const v=victimOf(p,t), d=calcDmg(p,v,false); return {t,s:d+(d>=v.hp?9:0)+(1-v.hp/v.type.hp)*3}; }).sort((a,b)=>b.s-a.s)[0].t;
     await performAttack(p,best); await sleep(180);
   }
 }
 async function aiTryBoard(u,info,dm){
   if(u.type.cls!=='ground'||u.type.mv===0||u.type.heavy) return false;
+  if(isArmy(u.team)) for(const prize of units.filter(s=>s.team!==u.team&&s.type.cap&&!s.cargo.length&&aiCanSee(u.team,s.c,s.r))){   // seize an abandoned ship within reach
+    let spot=null;
+    for(const [c,r] of neighbors(prize.c,prize.r)){ const e=info.get(key(c,r)); if(e&&canStop(u,e)&&(!spot||e.cost<spot.cost)) spot=e; }
+    if(!spot) continue;
+    const path=pathTo(info,spot.c,spot.r); if(path.length>1&&!(await moveUnit(u,path))) return true;
+    captureShip(prize,u.team); units=units.filter(x=>x!==u); u.aboard=prize; u.c=prize.c; u.r=prize.r; prize.cargo.push(u);
+    u.mp=0; u.moved=true; u.done=true; mpRec({k:'board',id:u.id,ship:prize.id});
+    return true;
+  }
   const ships=units.filter(s=>s.team===u.team&&s.type.cap&&s.cargo.length<capOf(s)&&!s.done&&!s.moved);
   if(!ships.length) return false;
   const here=dm.get(key(u.c,u.r))??Infinity;
@@ -2924,9 +2952,9 @@ async function aiAct(u){
     const tgs=still?targetsFrom(ghost,e.c,e.r):[];
     if(tgs.length){
       for(const t of tgs){
-        const dmg=calcDmg(ghost,t,chargeOf(u,e.steps)), kill=dmg>=t.hp;
+        const v=victimOf(ghost,t), dmg=calcDmg(ghost,v,chargeOf(u,e.steps)), kill=dmg>=v.hp;
         const ctr=kill?0:counterInfo(ghost,t,dmg);
-        const sc=100+dmg+(kill?9:0)+(1-t.hp/t.type.hp)*3-ctr*0.7+tdef*0.6+grab*0.6+(traps.size&&watchesTrapOf(t,u.team)?(kill?10:5):0);   // blind the enemy: hit the spotter watching our trap
+        const sc=100+dmg+(kill?9:0)+(1-v.hp/v.type.hp)*3-ctr*0.7+tdef*0.6+grab*0.6+(traps.size&&watchesTrapOf(t,u.team)?(kill?10:5):0);   // blind the enemy: hit the spotter watching our trap
         if(!best||sc>best.score) best={score:sc,e,tgt:t};
       }
     } else {
@@ -2998,11 +3026,11 @@ async function fortVolleys(t){
   for(const [k,tm] of [...towers]){ if(tm!==t||over) continue;
     const [c,r]=k.split(',').map(Number), shooter=makeUnit('archertower',t,c,r); uid--;
     shooter.name=t===ME?'Your fort':FACTIONS[t].short+' fort'; shooter.type={...shooter.type,atk:FORT_ATK,rng:[1,FORT_RANGE]};
-    const foes=units.filter(u=>u.team!==t&&!u.aboard&&hexDist(u,{c,r})<=FORT_RANGE&&(t!==ME||isVis(u.c,u.r))&&shotClear(shooter,c,r,u));
+    const foes=units.filter(u=>u.team!==t&&!u.aboard&&hexDist(u,{c,r})<=FORT_RANGE&&(t!==ME||isVis(u.c,u.r))&&shotClear(shooter,c,r,u)&&victimOf(shooter,u));
     if(!foes.length) continue;
-    const lethal=u=>calcDmg(shooter,u,false)>=u.hp?1:0;
+    const lethal=u=>{ const v=victimOf(shooter,u); return calcDmg(shooter,v,false)>=v.hp?1:0; };
     foes.sort((a,b)=>lethal(b)-lethal(a)||a.hp-b.hp||hexDist(a,{c,r})-hexDist(b,{c,r}));
-    const d=foes[0]; await strike(shooter,d,calcDmg(shooter,d,false),false);
+    const d=victimOf(shooter,foes[0]); await strike(shooter,d,calcDmg(shooter,d,false),false);
     checkEnd();
   }
 }
@@ -3102,7 +3130,7 @@ async function giantAct(u){   // no tower to guard: hits whatever it can reach, 
     if(!canStop(u,e)) continue;
     const ghost={...u,c:e.c,r:e.r};
     for(const t of targetsFrom(ghost,e.c,e.r)){
-      const dmg=calcDmg(ghost,t,0), kill=dmg>=t.hp, ctr=kill?0:counterInfo(ghost,t,dmg), sc=dmg+(kill?6:0)-ctr*0.8;
+      const v=victimOf(ghost,t), dmg=calcDmg(ghost,v,0), kill=dmg>=v.hp, ctr=kill?0:counterInfo(ghost,t,dmg), sc=dmg+(kill?6:0)-ctr*0.8;
       if(!best||sc>best.sc) best={sc,e,t};
     }
   }
@@ -3208,9 +3236,9 @@ function cardHTML(u,preview){
 }
 function previewFor(t){
   if(!sel||spellMode||!targets.includes(t)) return '';
-  const steps=sel.steps, dmg=calcDmg(sel,t,chargeOf(sel,steps));
+  const steps=sel.steps, v=victimOf(sel,t)||t, dmg=calcDmg(sel,v,chargeOf(sel,steps));
   const ctr=counterInfo(sel,t,dmg);
-  return `<b>Attack:</b> ${dmg} damage${dmg>=t.hp?' — <b>lethal!</b>':''}${ctr?` · counter ${ctr}`:''}${chargeOf(sel,steps)?' · charge bonus':''}`;
+  return `<b>Attack:</b> ${dmg} damage${v!==t?` to the ${v.type.short} aboard`:''}${dmg>=v.hp?' — <b>lethal!</b>':''}${ctr?` · counter ${ctr}`:''}${chargeOf(sel,steps)?' · charge bonus':''}`;
 }
 const COIN = '<i class="coin" role="img" aria-label="gold"></i>';
 function setHTML(id,html){ const el=document.getElementById(id); if(el.dataset.html!==html){ el.dataset.html=html; el.innerHTML=html; } return el; }
