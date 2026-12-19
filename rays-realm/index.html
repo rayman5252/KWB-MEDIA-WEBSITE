@@ -84,15 +84,15 @@
   #card .hpbar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;line-height:16px;color:#fff;text-shadow:0 1px 2px #000}
   #card .notes{margin:4px 0 2px;padding-left:16px;font-size:12px;line-height:1.35}
   #card .empty{opacity:.7;font-style:italic;font-size:13px;padding:8px 0}
-  #cargo:empty,#works:empty{display:none}
-  #shop,#cargo,#works{background:#00000035;border-radius:6px;padding:7px}
-  #shop h3,#cargo h3,#works h3{margin:0 0 5px;font-family:Cinzel,Georgia,serif;font-size:13px;color:var(--gold);display:flex;justify-content:space-between}
+  #cargo:empty,#works:empty,#god:empty{display:none}
+  #shop,#cargo,#works,#god{background:#00000035;border-radius:6px;padding:7px}
+  #shop h3,#cargo h3,#works h3,#god h3{margin:0 0 5px;font-family:Cinzel,Georgia,serif;font-size:13px;color:var(--gold);display:flex;justify-content:space-between}
   #shop h3 span:last-child{white-space:nowrap;margin-left:8px}
-  #shop .grid,#cargo .grid,#works .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-  #shop button,#cargo button,#works button{font-size:12px;padding:6px 6px;display:flex;justify-content:space-between;gap:4px}
+  #shop .grid,#cargo .grid,#works .grid,#god .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+  #shop button,#cargo button,#works button,#god button{font-size:12px;padding:6px 6px;display:flex;justify-content:space-between;gap:4px}
   #shop button.on{outline:3px solid #7bd26a}
   .sw{display:block}
-  #shop button:disabled,#cargo button:disabled,#works button:disabled{pointer-events:none}
+  #shop button:disabled,#cargo button:disabled,#works button:disabled,#god button:disabled{pointer-events:none}
   #shop .sw button{width:100%;font-size:12px;letter-spacing:0;padding:8px 6px;white-space:nowrap}
   #tip{position:fixed;z-index:30;width:260px;background:var(--parch);color:var(--ink);border:2px solid #8a6a3a;border-radius:8px;padding:9px 10px;box-shadow:0 8px 24px #000a;pointer-events:none;display:none;font-size:12.5px;line-height:1.35}
   #tip .top{display:flex;gap:10px;align-items:center}
@@ -288,6 +288,7 @@
     <div id="shop"></div>
     <div id="cargo"></div>
     <div id="spells"></div>
+    <div id="god"></div>
     <div id="works"></div>
     <div id="hint"></div>
     <div class="btns"><button id="wait" class="sec">Wait</button><button id="undo" class="sec" title="Undo your last move (U)">Undo</button><button id="end">End Turn</button><button id="save" class="sec" title="Save your game (S)" style="flex:none">Save</button><button id="mute" class="sec" title="Sound on/off" style="flex:none">♪</button></div><div class="btns" id="disbandrow" style="display:none;margin-top:6px"><button id="disband" class="sec" title="Release the selected unit from your army for good (Undo brings it back this turn)">Disband selected unit</button></div>
@@ -344,6 +345,7 @@
     <li><b>Barbarians:</b> skull-banner towers hide in undiscovered land. Their riders and archers only defend their home, but they hit hard. Destroy a tower for a 10 gold bounty.</li>
     <li><b>Recruit</b> from the sidebar: new units appear near your keep and rest until next turn. Each keep you hold lets you recruit up to 4 units per turn, and each fort can also recruit two more units beside it. Ships spawn on the river.</li>
     <li><b>Mercenaries</b> cost 3 gold and match a Foot Soldier. They are hired on the spot: place one on any hex you can see, not just near a keep. A contract lasts 5 rounds (a badge shows the rounds left), or until he is killed. Three at a time at most. They don't use up your keep recruits or count towards your supply.</li>
+    <li><b>Wrath of the gods:</b> once a game, spend 30 mana to call down your god on 3 hexes. Everything there is destroyed, friend or foe; units beside them lose half their health and are thrown back a hex. Keeps and mines survive.</li>
     <li><b>Ships</b> are unarmed transports that carry 2 land units. Only Catapults, Dragons, Hydras, Steam Tanks and Wizards can damage the ship itself; every other attack hits the passengers. An empty enemy ship by the shore can be seized: walk a land unit aboard and it flies your colours. Walk a unit onto a ship to board, sail up to 4 hexes, then select the ship and press Unload to land passengers on any adjacent shore, all in the same turn. Boarding uses up the unit's walking, and landing ends its turn (no attack after landing). <b>Unload all</b> lands everyone at once, each on a free shore hex. Archers, Crossbowmen and Rangers can <b>fire from the deck</b> (a unit that has fired stays aboard until next turn), and when a ship is attacked and stays afloat, every one of them shoots back, however close or far the attacker is. Steam Tanks are too heavy to board.</li>
     <li>Forests: +1 defence, cost 2 to enter (free for the Emerald Court). Hills: +1 defence and +1 sight for a foot unit standing on them (flyers get neither). Crags and river block foot soldiers; cross at the fords. Dwarf warriors and ram riders can climb crags (+2 defence), one crag hex per turn.</li>
     <li><b>Forts:</b> pay 25 gold to build one on any grass or hill hex near your units (a hill fort keeps the hill's defence, sight and high ground). It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
@@ -879,7 +881,7 @@ function packUnit(u){
 const canSave = () => gameStarted && !MP && !TUT && !over && side===ME && !busy && MAP.length>0;
 const myFog = () => ({explored:[...explored], seenMine:[...seenMine], seenKeep:[...seenKeep], seenTower:[...seenTower], seenScrip:[...seenScrip], seenWall:[...seenWall], seenPali:[...seenPali], barbSeen:[...barbSeen]});
 function packState(){
-  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, recruitsUsed, elim, keepOwner, seenKeep,
+  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, godUsed, recruitsUsed, elim, keepOwner, seenKeep,
     mineOwner:[...mineOwner], walls:[...walls], seenWall:[...seenWall], wallsBuilt, palis:[...palis], seenPali:[...seenPali], traps:[...traps], freeing, towers:[...towers], scrip:[...scrip], seenScrip:[...seenScrip], techs, research, towerUsed:[...towerUsed], explored:[...explored], seenMine:[...seenMine], seenTower:[...seenTower],
     barbSeen:[...barbSeen], omenNow, omenNext, omenLast, armies:activeArmies, lastPay,
     aiFog:aiFog.map(F=>F&&{explored:[...F.explored], seenMine:[...F.seenMine], seenKeep:F.seenKeep}),
@@ -906,7 +908,7 @@ function restoreState(d){
   units=d.units.map(o=>unpack(o)).filter(Boolean);
   uid=Math.max(d.uid||0,...units.flatMap(u=>[u.id,...u.cargo.map(c=>c.id)]));
   turn=d.turn; side=d.side??ME; sel=null; hover=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; boardShips=[]; busy=false; over=false; effects=[]; proj=null;
-  gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
+  gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); godUsed=padArmy(d.godUsed,false); godAim=null; lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
   walls=new Map(d.walls||[]); seenWall=new Map(d.seenWall||[]); wallsBuilt=d.wallsBuilt||0;
   palis=new Map((d.palis||[]).map(([k,v])=>[k,{...v}])); seenPali=new Map(d.seenPali||[]); traps=new Map((d.traps||[]).map(([k,v])=>[k,{...v}])); workMode=null;
   freeing=perArmy(()=>({wall:0,pali:0,trap:0})); (d.freeing||[]).forEach((f,i)=>{ if(f&&freeing[i]) freeing[i]={wall:f.wall|0,pali:f.pali|0,trap:f.trap|0}; });
@@ -1020,6 +1022,7 @@ async function mpReceive(d){
         else if(e.k==='wall'){ const a=byId(e.a); if(a) await wallFx(a,e.c,e.r); }
         else if(e.k==='pali'){ const a=byId(e.a); if(a) await paliFx(a,e.c,e.r,e.amt); }
         else if(e.k==='spell'){ const w=byId(e.w), list=(e.t||[]).map(byId).filter(Boolean); if(w&&list.length) await spellFx(e.s,w,list,false); }
+        else if(e.k==='god'){ if(GODS[e.t]) await godStrike(e.t,e.cells,false); }
         else if(e.k==='spawn'){ if(e.u&&TYPES[e.u.key]&&!mpAll().some(u=>u.id===e.u.id)) units.push({...e.u,type:typeOf(e.u.team,e.u.key),anim:null,off:{x:0,y:0},alpha:1,aboard:null,cargo:[]}); }
         if(!mpFast) refreshUI();
       }
@@ -1310,7 +1313,7 @@ function newGame(seed){
   activeArmies=perArmy(false); seats.forEach(t=>{ if(isArmy(t)) activeArmies[t]=true; });
   units = seats.flatMap((team,i)=>isArmy(team)?ROSTERS[team].map((type,n)=>{ const sp=START[i][n]; return sp&&makeUnit(type,team,sp.c,sp.r); }).filter(Boolean):[]);
   turn=1; side=MP?Math.min(ME,MP.foe):ME; sel=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; busy=false; over=false; effects=[]; proj=null;
-  gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
+  godUsed=perArmy(false); godAim=null; gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
   omenNow=null; omenLast=null; stopAmbience(); omenNext=rollOmen(2); refreshOmenPanel(); loadOmenSfx();
   explored=new Set(); visible=new Set(); seenMine=new Map(); seenKeep=[null,null,null,null]; seenTower=new Map();
   MINES.forEach(m=>{ const o=info.owners[key(m.c,m.r)]; mineOwner.set(key(m.c,m.r),o!=null&&isArmy(seats[o])?seats[o]:null); });
@@ -1790,7 +1793,7 @@ function aiScrip(t){
     return;
   }
   if(research[t]) return;
-  const id=aiNextTech(t); if(id&&mana[t]>=TECHS[id].cost) startResearch(t,id);
+  const id=aiNextTech(t); if(id&&mana[t]>=TECHS[id].cost+godReserve(t)) startResearch(t,id);
 }
 function captureAt(u){
   if(!isArmy(u.team)) return;   // barbarians do not hold ground
@@ -2182,6 +2185,189 @@ async function castSpell(w,s,t){
   await spellFx(s,w,list,true);
   checkEnd();
 }
+// ---- The wrath of the gods: once a game each army may spend mana to strike three hexes
+const GOD_COST = 30;
+const GODS = {
+  0:{name:'Hand of God',      art:'order', color:'#ffd66b', glow:'255,214,107', burst:'spark',  line:'The heavens open for the Order.'},
+  1:{name:"Serpent's Breath", art:'dark',  color:'#7dff6a', glow:'120,235,100', burst:'arcane', line:'The Great Serpent answers the Dark Host.'},
+  2:{name:'Spear of Odin',    art:'valk',  color:'#a9dcff', glow:'150,205,255', burst:'spark',  line:'Odin casts his spear for the Valkyries.'},
+  3:{name:'Wrath of the Wild',art:'elf',   color:'#8dffb4', glow:'110,240,160', burst:'arcane', line:'The spirit of the forest rises for the Emerald Court.'},
+  5:{name:'Hammer of Krom',   art:'dwarf', color:'#ff9a3d', glow:'255,145,50',  burst:'ember',  line:'Krom brings down his hammer for the Stonehold.'}
+};
+const GOD_IMG = {};
+for(const t in GODS){ const i=new Image(); i.src='assets/god_'+GODS[t].art+'.webp'; GOD_IMG[t]=i; }
+let godUsed=perArmy(false), godAim=null;   // godAim: {cells,aim,armed} while you are choosing where it falls
+const rawNeighbors = (c,r) => { const q=toCube(c,r); return DIRS.map(([x,y,z])=>fromCube({x:q.x+x,y:q.y+y,z:q.z+z})); };
+// the aimed hex and two neighbours, leaning towards the given angle
+function godCells(c,r,ang){
+  const A=center(c,r), n=rawNeighbors(c,r); let best=null;
+  for(let i=0;i<6;i++){
+    const a=n[i], b=n[(i+1)%6]; if(!inb(a.c,a.r)||!inb(b.c,b.r)) continue;
+    const P=center(a.c,a.r), Q=center(b.c,b.r), d=Math.abs(Math.atan2(Math.sin(Math.atan2((P.y+Q.y)/2-A.y,(P.x+Q.x)/2-A.x)-ang),Math.cos(Math.atan2((P.y+Q.y)/2-A.y,(P.x+Q.x)/2-A.x)-ang)));
+    if(!best||d<best.d) best={d,cells:[{c,r},a,b]};
+  }
+  return best&&best.cells;
+}
+const godRing = cells => { const inner=new Set(cells.map(q=>key(q.c,q.r))), out=new Map();
+  cells.forEach(q=>neighbors(q.c,q.r).forEach(([c,r])=>{ const k=key(c,r); if(!inner.has(k)) out.set(k,{c,r}); })); return [...out.values()]; };
+const godMid = cells => { const p=cells.map(q=>center(q.c,q.r)); return {x:p.reduce((n,v)=>n+v.x,0)/p.length, y:p.reduce((n,v)=>n+v.y,0)/p.length}; };
+
+// who is destroyed, who is hurt and where the hurt are thrown
+function godPlan(cells){
+  const inner=new Set(cells.map(q=>key(q.c,q.r))), ring=new Set(godRing(cells).map(q=>key(q.c,q.r))), M=godMid(cells);
+  const crushed=units.filter(u=>inner.has(key(u.c,u.r))), hurt=units.filter(u=>ring.has(key(u.c,u.r)));
+  const far=(c,r)=>{ const p=center(c,r); return Math.hypot(p.x-M.x,p.y-M.y); }, taken=new Set(), moves=new Map();
+  for(const u of [...hurt].sort((a,b)=>far(b.c,b.r)-far(a.c,a.r))){
+    if(u.type.mv===0) continue;   // towers are rooted
+    const spot=neighbors(u.c,u.r).filter(([c,r])=>{ const k=key(c,r); return !inner.has(k)&&!unitAt(c,r)&&!taken.has(k)&&!walls.has(k)&&!palis.has(k)&&!traps.has(k)&&tileCost(u.type.cls,c,r)!=null&&far(c,r)>far(u.c,u.r)+1; }).sort((a,b)=>far(b[0],b[1])-far(a[0],a[1]))[0];
+    if(spot){ taken.add(key(spot[0],spot[1])); moves.set(u,spot); }
+  }
+  return {crushed,hurt,moves};
+}
+
+async function godStrike(t,cells,apply){   // apply=false replays the show in head-to-head games
+  const G=GODS[t], M=godMid(cells), seen=t===ME||cells.some(q=>isVis(q.c,q.r)), fast=FX.reduced;
+  if(apply){ godUsed[t]=true; mana[t]-=GOD_COST; undoSnap=null; mpRec({k:'god',t,cells}); }
+  const plan=godPlan(cells);
+  if(seen){
+    ensureInView(M); banner(G.name); log(G.line,'t'+t); sfx('magic');
+    const fx={god:true,t,cells,x:M.x,y:M.y,t0:performance.now(),life:fast?1400:2900,seed:Math.random()*100};
+    effects.push(fx);
+    await sleep(fast?500:1150);   // the blow lands
+    playOmenSample('thunder',0.8); sfx('boom'); spellFlash=fast?0.4:1; fxShake(9);
+    for(let i=0;i<cells.length;i++){ const p=center(cells[i].c,cells[i].r); fxBurst(p.x,p.y-S*0.2,G.burst,G.color); fxBurst(p.x,p.y,'dust',G.color); effects.push({ring:true,x:p.x,y:p.y,t0:performance.now()+i*90,life:900,color:G.color}); }
+    effects.push({ring:true,x:M.x,y:M.y,t0:performance.now(),life:700,color:'#ffffff'});
+  } else log('The ground trembles far away...','sys');
+  if(apply) await godDamage(t,cells,plan,seen);
+  else await sleep(500);
+  if(seen) await sleep(fast?200:700);
+  refreshUI(); checkEnd();
+}
+
+async function godDamage(t,cells,plan,seen){
+  const a={team:t}, dead=new Set();
+  const hit=(u,n)=>{ u.hp=Math.max(0,u.hp-n); u.fought=true; if(u.hp<=0) dead.add(u); if(seen&&!u.aboard){ const p=upos(u); addText(p.x,p.y-S*1.2,'-'+n,'#ff5a4d'); } };
+  for(const u of plan.crushed){ u.cargo.forEach(x=>dead.add(x)); hit(u,u.hp); }
+  for(const u of plan.hurt){ hit(u,Math.ceil(u.type.hp/2)); u.cargo.forEach(x=>{ x.hp=Math.max(0,x.hp-Math.ceil(x.type.hp/2)); if(x.hp<=0||u.hp<=0) dead.add(x); }); }
+  const slides=[...plan.moves].filter(([u])=>!dead.has(u));
+  if(seen&&slides.length){
+    const from=slides.map(([u])=>center(u.c,u.r)), to=slides.map(([,q])=>center(q[0],q[1]));
+    await tween(320,v=>{ const e=1-(1-v)*(1-v); slides.forEach(([u],i)=>{ u.anim={x:from[i].x+(to[i].x-from[i].x)*e, y:from[i].y+(to[i].y-from[i].y)*e-Math.sin(v*Math.PI)*S*0.7}; }); });
+  }
+  for(const [u,q] of slides){ u.anim=null; u.c=q[0]; u.r=q[1]; u.steps=0; u.dug=0; u.cargo.forEach(x=>{x.c=u.c;x.r=u.r;}); }
+  for(const u of dead){
+    if(u.team===t) continue;
+    giantBounty(a,u);
+    if(u.key==='barbtower'&&isArmy(t)) gold[t]+=BARB_BOUNTY;
+    if(t===1) gold[1]+=spoilsAmt();
+  }
+  if(seen&&dead.size){ sfx('die'); await tween(FX.reduced?300:550,v=>dead.forEach(u=>{ u.alpha=1-v; u.off={x:0,y:v*S*0.3}; })); }
+  units.forEach(u=>{ if(u.cargo.length) u.cargo=u.cargo.filter(x=>!dead.has(x)); });
+  units=units.filter(u=>!dead.has(u)); if(sel&&dead.has(sel)) clearSel();
+  let razed=0;
+  for(const q of cells){ const k=key(q.c,q.r);
+    for(const m of [walls,palis,traps,towers,scrip]) if(m.delete(k)) razed++;
+    for(const m of [seenWall,seenPali,seenTower,seenScrip]) m.delete(k);
+  }
+  log(`${GODS[t].name}: ${dead.size} unit${dead.size===1?'':'s'} destroyed${razed?' and the works on the ground are levelled':''}.`,'sys');
+}
+
+// what is drawn: marked ground, a pillar of light, then the god's weapon falling on the spot
+function drawGod(e,t,now){
+  const G=GODS[e.t], ms=now-e.t0, img=GOD_IMG[e.t], HIT=Math.min(1150,e.life*0.4);
+  const fade=Math.min(1,ms/250)*Math.min(1,(e.life-ms)/500);
+  ctx.save();
+  ctx.globalAlpha=0.55*fade; ctx.fillStyle='#05030a'; ctx.fillRect(-2000,-2000,8000,8000);   // the sky darkens
+  ctx.globalCompositeOperation='lighter';
+  for(const q of e.cells){ const p=center(q.c,q.r); hexPath(p.x,p.y,S*0.96); ctx.globalAlpha=fade*(0.35+0.25*Math.sin(ms/90)); ctx.fillStyle=G.color; ctx.fill(); ctx.globalAlpha=fade; ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke(); }
+  const w=S*(1.2+1.6*Math.min(1,ms/HIT)), top=e.y-S*14;
+  const gr=ctx.createLinearGradient(e.x-w,0,e.x+w,0); gr.addColorStop(0,`rgba(${G.glow},0)`); gr.addColorStop(0.5,`rgba(${G.glow},0.55)`); gr.addColorStop(1,`rgba(${G.glow},0)`);
+  ctx.globalAlpha=fade; ctx.fillStyle=gr; ctx.fillRect(e.x-w,top,w*2,e.y-top);
+  for(let i=0;i<9;i++){   // slow turning rays behind the weapon
+    const a=ms/1400+i*Math.PI*2/9; ctx.globalAlpha=0.16*fade; ctx.fillStyle=`rgb(${G.glow})`; ctx.beginPath(); ctx.moveTo(e.x,e.y-S*3.4); ctx.arc(e.x,e.y-S*3.4,S*5,a,a+0.16); ctx.fill(); }
+  for(let i=0;i<28;i++){   // motes drifting up
+    const s2=(e.seed+i*37.7)%100/100, x=e.x+Math.sin(i*2.4+ms/500)*S*2.6*s2, y=e.y-((ms*0.09*(0.5+s2)+i*29)%(S*6));
+    ctx.globalAlpha=fade*0.8; ctx.fillStyle=G.color; ctx.beginPath(); ctx.arc(x,y,1.5+2.5*s2,0,7); ctx.fill(); }
+  ctx.globalCompositeOperation='source-over';
+  if(img&&img.naturalWidth){
+    const k=Math.min(1,Math.max(0,(ms-250)/(HIT-250))), drop=k*k*k;   // hangs, then slams
+    const after=Math.max(0,ms-HIT);
+    const h=S*6.6, iw=h*img.naturalWidth/img.naturalHeight;
+    const bottom=e.y+S*0.5-(1-drop)*S*5.5-Math.max(0,after-900)*0.12;
+    const squash=after<220?1-0.12*Math.sin(Math.PI*after/220):1;
+    ctx.globalAlpha=Math.min(1,ms/300)*Math.max(0,Math.min(1,(e.life-ms)/600));
+    ctx.shadowColor=G.color; ctx.shadowBlur=S*0.8;
+    ctx.drawImage(img,e.x-iw/(2*squash),bottom-h*squash,iw/squash,h*squash);
+    ctx.shadowBlur=0;
+  }
+  if(ms>HIT){   // shockwave along the ground
+    const v=Math.min(1,(ms-HIT)/700); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=G.color;
+    for(let i=0;i<2;i++){ const u=Math.max(0,v-i*0.18); ctx.globalAlpha=(1-u)*0.9; ctx.lineWidth=S*0.25*(1-u)+1; ctx.beginPath(); ctx.ellipse(e.x,e.y,S*(0.5+4.2*u),S*(0.5+4.2*u)*TILT,0,0,7); ctx.stroke(); }
+  }
+  ctx.restore();
+  if(e.t!==3&&e.t!==1&&ms>HIT-120&&ms<HIT+260&&!e.zap){ e.zap=true; for(let i=-1;i<=1;i+=2) effects.push({bolt:true,x0:e.x+i*S*3,y0:e.y-S*9,x1:e.x+i*S*0.6,y1:e.y,t0:now,life:520,seed:Math.random()*100}); }
+}
+
+// ---- choosing where yours falls
+const godReady = () => isArmy(ME)&&!TUT&&!over&&!busy&&side===ME&&!godUsed[ME]&&mana[ME]>=GOD_COST;
+function toggleGod(){
+  if(godAim){ godAim=null; refreshUI(); return; }
+  if(!godReady()) return;
+  clearSel(); recruitType=null; spawnSet=[]; spellMode=null; workMode=null; godAim={cells:null,aim:null,armed:false}; refreshUI();
+}
+function godHover(x,y){
+  if(!godAim||godAim.armed) return;
+  const q=cellAt(x,y); if(!q||!explored.has(key(q.c,q.r))){ godAim.cells=null; return; }
+  const p=center(q.c,q.r); godAim.cells=godCells(q.c,q.r,Math.atan2(y-p.y,x-p.x)); godAim.aim=q;
+}
+async function godClick(x,y){
+  const q=cellAt(x,y); if(!q||!explored.has(key(q.c,q.r))) return;
+  if(!(godAim.armed&&godAim.cells.some(c=>c.c===q.c&&c.r===q.r))){ godAim.armed=false; godHover(x,y); godAim.armed=!!godAim.cells; refreshUI(); return; }
+  if(!godReady()) return;
+  const cells=godAim.cells; godAim=null; busy=true; refreshUI(); await godStrike(ME,cells,true); busy=false; refreshUI(); maybeAutoEnd();
+}
+function drawGodAim(){
+  if(!godAim||!godAim.cells||side!==ME) return;
+  const G=GODS[ME], pulse=0.5+0.5*Math.sin(performance.now()/160);
+  ctx.save();
+  for(const q of godRing(godAim.cells)){ const p=center(q.c,q.r); hexPath(p.x,p.y,S*0.9); ctx.globalAlpha=0.16; ctx.fillStyle=G.color; ctx.fill(); ctx.globalAlpha=0.8; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.strokeStyle=G.color; ctx.stroke(); }
+  ctx.setLineDash([]);
+  for(const q of godAim.cells){ const p=center(q.c,q.r); hexPath(p.x,p.y,S*0.94); ctx.globalAlpha=(godAim.armed?0.5:0.3)+0.2*pulse; ctx.fillStyle=G.color; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=godAim.armed?4:3; ctx.strokeStyle=godAim.armed?'#fff':G.color; ctx.stroke(); }
+  ctx.restore();
+}
+function godPanel(){
+  const el=document.getElementById('god'); if(!el) return;
+  const show=gameStarted&&!over&&!TUT&&isArmy(ME), G=GODS[ME];
+  if(godAim&&(side!==ME||!show)) godAim=null;
+  let html='';
+  if(show){
+    const used=godUsed[ME], ready=godReady();
+    const note=used?'Your god has answered. Once per game.':godAim?(godAim.armed?'Click the marked hexes again to strike. Esc cancels.':'Point at the map; move around a hex to turn the shape. Click to mark it.'):mana[ME]<GOD_COST?`Once per game. ${GOD_COST-mana[ME]} more mana needed.`:'Once per game. Destroys all in 3 hexes, friend or foe.';
+    html=`<h3><span>Wrath of your god</span><span>🔮 ${mana[ME]} / ${GOD_COST}</span></h3><div class="grid"><button class="sec ${godAim?'on':''}" style="grid-column:1/3;border-color:${G.color}" ${ready||godAim?'':'disabled'}><span>✦ ${G.name}</span><span>${used?'spent':GOD_COST+' 🔮'}</span></button></div><p style="margin:4px 2px 0;font-size:.82em;opacity:.8">${note}</p>`;
+  }
+  setHTML('god',html); const b=el.querySelector('button'); if(b) b.onclick=toggleGod;
+}
+
+// ---- computer armies call on their god when the strike is worth it
+const godWorth = u => (u.type.cost||8)*(u.key==='barbtower'?0.5:1);
+async function aiGod(t){
+  if(MP||TUT||over||godUsed[t]||mana[t]<GOD_COST) return;
+  updateAIVision(t);
+  const seen=units.filter(u=>u.team!==t&&u.team!==BARB_TEAM&&aiCanSee(t,u.c,u.r)); if(!seen.length) return;
+  const tried=new Set(); let best=null;
+  for(const u of seen) for(const q of [{c:u.c,r:u.r},...neighbors(u.c,u.r).map(([c,r])=>({c,r}))]) for(let i=0;i<6;i++){
+    const cells=godCells(q.c,q.r,i*Math.PI/3); if(!cells) continue;
+    const id=cells.map(v=>key(v.c,v.r)).sort().join(';'); if(tried.has(id)) continue; tried.add(id);
+    const plan=godPlan(cells); let score=0;
+    const add=(v,w)=>{ if(v.team!==t&&!aiCanSee(t,v.c,v.r)) return; const n=godWorth(v)*w+v.cargo.reduce((a,x)=>a+godWorth(x)*w,0); score+=v.team===t?-1.5*n:n; };
+    plan.crushed.forEach(v=>add(v,1)); plan.hurt.forEach(v=>add(v,v.hp<=Math.ceil(v.type.hp/2)?1:0.35));
+    if(!best||score>best.score) best={score,cells};
+  }
+  if(best&&best.score>=15){ await godStrike(t,best.cells,true); await sleep(300); }
+}
+// late in the game a computer army holds mana back for its god
+const godReserve = t => (!godUsed[t]&&turn>=10&&manaIncome(t)>0)?GOD_COST:0;
+
 function startSpell(k){
   if(!sel||sel.key!=='wizard'||busy||side!==ME) return;
   if(spellMode===k){ spellMode=null; targets=targetsOf(sel); }
@@ -2189,7 +2375,7 @@ function startSpell(k){
   refreshUI();
 }
 async function aiCastSpell(u){
-  const t=u.team, m=mana[t]; if(m<3) return false;
+  const t=u.team, m=mana[t]-godReserve(t); if(m<3) return false;
   if(m>=9){ let best=null; for(const e of spellTargets(u,'lightning')){ const ch=chainFrom(u,e); if(ch.length>=2){ const dmg=ch.reduce((a,x,i)=>a+Math.min(CHAIN_DMG[i],x.hp),0); if(!best||dmg>best.dmg) best={e,dmg}; } } if(best&&best.dmg>=10){ await castSpell(u,'lightning',best.e); return true; } }
   if(m>=6){ const fl=spellTargets(u,'flash').filter(x=>x.type.atk*x.hp>=60).sort((a,b)=>b.type.atk*b.hp-a.type.atk*a.hp)[0]; if(fl){ await castSpell(u,'flash',fl); return true; } }
   const hl=spellTargets(u,'heal').filter(x=>x.hp<=x.type.hp*0.5).sort((a,b)=>a.hp/a.type.hp-b.hp/b.type.hp)[0]; if(hl){ await castSpell(u,'heal',hl); return true; }
@@ -2311,7 +2497,7 @@ async function disbandUnit(u){
   busy=false; checkEnd(); refreshUI();
 }
 function finishUnit(u){ u.done=true; if(sel===u) clearSel(); refreshUI(); maybeAutoEnd(); }
-function chooseRecruit(type){
+function chooseRecruit(type){ godAim=null;
   if(busy||side!==ME||over) return;
   if(recruitType===type){ recruitType=null; spawnSet=[]; }
   else if(gold[ME]>=costOf(type)){ clearSel(); recruitType=type; spawnSet=tilesFor(ME,type); }
@@ -3007,6 +3193,7 @@ async function aiRecruit(t){
 async function aiTeamTurn(t){
   side=t; busy=true; clearSel(); startTeamTurn(t); updateAIVision(t); refreshUI(); banner(FACTIONS[t].name); await sleep(900);   // no turn chime: you cannot see what they do
   await fortVolleys(t); if(over){ busy=false; return; }
+  await aiGod(t); if(over){ busy=false; return; }
   const roster=[...alive(t)];
   if(turn>1) for(const u of roster){
     if(over) break;
@@ -3267,6 +3454,7 @@ function showTip(w){
 }
 function hideTip(){ document.getElementById('tip').style.display='none'; }
 function refreshUI(){
+  godPanel();
   scoutTraps(ME);
   updateVision(); chatVisible(); { const gb=document.getElementById('givebtn'); if(gb) gb.style.display=(gameStarted&&!over&&!TUT)?'':'none';   /* training has nothing to give up, and must never touch your saved game */ }
   const p=document.getElementById('turn');
@@ -3929,9 +4117,11 @@ function draw(){
     else { const col=kind==='magic'?['#bff4ff','#4fb7ff']:['#fff1a8','#ff6a1a']; const gr=ctx.createRadialGradient(x,y,1,x,y,S*0.4); gr.addColorStop(0,col[0]); gr.addColorStop(1,col[1]+'00'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,S*0.4,0,7); ctx.fill(); }
     ctx.restore();
   }
+  drawGodAim();
   effects=effects.filter(e=>now-e.t0<e.life);
   for(const e of effects){
     const t=(now-e.t0)/e.life; if(t<0) continue;
+    if(e.god){ drawGod(e,t,now); continue; }
     if(e.bolt){ drawBolt(e,t,now); continue; }
     if(e.burst){ drawBurst(e,t); continue; }
     if(e.birds){ drawBirdsEffect(e,now); continue; }
@@ -3975,7 +4165,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
   canvasEl=document.getElementById('board'); logEl=document.getElementById('log');
   await Promise.all([imgReady,tilesReady]); newGame(); showIntro(); draw();
   new ResizeObserver(()=>{ if(document.getElementById('stage').clientWidth>0) resize(); }).observe(document.getElementById('stage'));
-  canvasEl.addEventListener('pointermove',e=>{ const {x,y}=evPos(e); const p=pick(x,y); const prev=hover; hover=p.cell; if(!prev||!hover||prev.c!==hover.c||prev.r!==hover.r) refreshUI(); });
+  canvasEl.addEventListener('pointermove',e=>{ const {x,y}=evPos(e); const p=pick(x,y); const prev=hover; hover=p.cell; godHover(x,y); if(!prev||!hover||prev.c!==hover.c||prev.r!==hover.r) refreshUI(); });
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&godAim){ godAim=null; refreshUI(); } });
   canvasEl.addEventListener('pointerleave',()=>{ hover=null; refreshUI(); });
   { const sc=document.getElementById('scroller'); let d0=null; window.__dragged=false;
     canvasEl.addEventListener('pointerdown',e=>{ if(e.button!==0) return; d0={x:e.clientX,y:e.clientY,sl:sc.scrollLeft,st:sc.scrollTop,moved:false}; });
@@ -3984,7 +4175,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
       if(d0.moved){ sc.scrollLeft=d0.sl-dx; sc.scrollTop=d0.st-dy; } });
     window.addEventListener('pointerup',()=>{ if(d0&&d0.moved){ window.__dragged=true; setTimeout(()=>window.__dragged=false,0); } d0=null; });
   }
-  canvasEl.addEventListener('click',e=>{ if(mpReplaying){ mpFast=true; return; } if(window.__dragged) return; const {x,y}=evPos(e); const p=pick(x,y); inspected=(p.unit&&unitVisible(p.unit))?p.unit:null; refreshUI(); if(p.cell) lastCell={c:p.cell.c,r:p.cell.r}; if(p.cell) onTile(p.cell.c,p.cell.r,p.unit); else if(!busy){ if(sel) clearSel(); recruitType=null; spawnSet=[]; refreshUI(); } });
+  canvasEl.addEventListener('click',e=>{ if(mpReplaying){ mpFast=true; return; } if(window.__dragged) return; const {x,y}=evPos(e); if(godAim){ if(!busy&&side===ME) godClick(x,y); return; } const p=pick(x,y); inspected=(p.unit&&unitVisible(p.unit))?p.unit:null; refreshUI(); if(p.cell) lastCell={c:p.cell.c,r:p.cell.r}; if(p.cell) onTile(p.cell.c,p.cell.r,p.unit); else if(!busy){ if(sel) clearSel(); recruitType=null; spawnSet=[]; refreshUI(); } });
   canvasEl.addEventListener('contextmenu',e=>{ e.preventDefault(); inspected=null; if(busy) return; if(sel) clearSel(); recruitType=null; spawnSet=[]; refreshUI(); });
   window.addEventListener('keydown',e=>{
     if(mpReplaying){ if(e.key===' '||e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); mpFast=true; } return; }
