@@ -351,7 +351,7 @@
     <li><b>Forts:</b> pay 25 gold to build one on any grass or hill hex near your units (a hill fort keeps the hill's defence, sight and high ground). It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
     <li><b>Disband:</b> select one of your units and press Disband (press again to confirm) to release it from your army and free its supply slot. Undo brings it back the same turn.</li>
     <li><b>Scriptorium (Normal and Long Game maps):</b> raise one on any open hex you can see (30 gold) to research technologies: armour, whetstones, dirigibles and a secret of your own army. Each discovery is paid for up front and lands at a random time, and a fire can destroy the work. If an enemy ends a move on your Scriptorium it is captured: you lose your newest discovery and the capturer learns one.</li>
-    <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 2 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy, and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
+    <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 3 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy, and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
     <li><b>Fog of war:</b> every army, yours and theirs, sees only 3 hexes around its units, keeps and forts (scouts and archer towers see 4). Explored ground stays revealed, but enemies in the dark are hidden.</li>
     <li><b>Healing:</b> wounded units that stay out of battle recover 5% of their health each turn, or 10% if they end within 2 hexes of a keep or fort you hold.</li>
     <li>Defenders counter-attack if the attacker is within their range and in their line of sight.</li>
@@ -493,7 +493,7 @@ let COLS = 25, ROWS = 19, MAP = [], KEEPS = [], START = [], mapSeed = 0, groundR
 const MINES = [];
 // . meadow  h hills  f forest  ~ river  ^ crags  G gold mine  K keep
 const TERR = {
-  '.':{name:'Meadow',def:0}, 'f':{name:'Forest',def:1,note:'Costs 2 to enter, +1 defence (the Emerald Court walk through it freely). Blocks line of sight: you cannot see or shoot past it, only into it.'}, 'M':{name:'Mana Crystal Mine',def:0,note:'End a move here to seize it. Held crystal mines give +2 mana each turn, and Wizards beside one heal 2 health a turn.'}, 'h':{name:'Hills',def:1,note:'+1 defence and +1 sight for a foot unit standing here (not flyers). High ground: see and shoot over forests. Costs 1 to enter.'},
+  '.':{name:'Meadow',def:0}, 'f':{name:'Forest',def:1,note:'Costs 2 to enter, +1 defence (the Emerald Court walk through it freely). Blocks line of sight: you cannot see or shoot past it, only into it.'}, 'M':{name:'Mana Crystal Mine',def:0,note:'End a move here to seize it. Held crystal mines give +3 mana each turn, and Wizards beside one heal 2 health a turn.'}, 'h':{name:'Hills',def:1,note:'+1 defence and +1 sight for a foot unit standing here (not flyers). High ground: see and shoot over forests. Costs 1 to enter.'},
   '~':{name:'River',def:0,note:'Ships only (dragons fly over).'}, '^':{name:'Crags',def:2,note:'+2 defence. Only flyers can cross, plus Dwarf foot soldiers and ram riders at one crag hex a turn. Blocks line of sight; a unit up on the crag sees and shoots over forests.'},
   'G':{name:'Gold Mine',def:0,note:`End a move here to seize it. Held mines pay +${MINE_INCOME} gold each turn.`},
   'K':{name:'Keep',def:2,note:'+2 defence. Pays +2 gold each turn. Recruits appear within 2 hexes of a keep you hold. Walk onto an enemy keep to capture it.'}
@@ -582,7 +582,7 @@ const TECHS = {
   boiler:  {name:'High-Pressure Boilers', cost:28, army:5, desc:'Steam Tanks gain +1 move and +1 attack.'}
 };
 const AI_TECH_ORDER = ['plate','whet','mining','cart','medic','horses','ARMY','masonry','longbow','march','charter','almanac','ships'];
-const MANA_CAP = 60, MANA_CRYSTAL = 2;
+const MANA_CAP = 60, MANA_CRYSTAL = 3;
 let mana=perArmy(0);   // spent on research and Wizard spells
 const crystalsOf = t => MINES.filter(m=>m.mana&&mineOwner.get(key(m.c,m.r))===t).length;
 const manaIncome = t => keepsOf(t) + (scripOf(t)?1:0) + MANA_CRYSTAL*crystalsOf(t);
