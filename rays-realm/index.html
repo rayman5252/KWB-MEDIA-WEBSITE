@@ -746,26 +746,46 @@ function drawBird(x,y,size,flap,alpha){
 }
 function viewRect(){ const sc=document.getElementById('scroller'); if(!sc) return {x0:-1e9,y0:-1e9,x1:1e9,y1:1e9,cx:0,cy:0,w:0,h:0};
   return {x0:sc.scrollLeft-S*2,y0:sc.scrollTop-S*2,x1:sc.scrollLeft+sc.clientWidth+S*2,y1:sc.scrollTop+sc.clientHeight+S*2,sx:sc.scrollLeft,sy:sc.scrollTop,w:sc.clientWidth,h:sc.clientHeight}; }
-// the living map: glinting water, wind gusts rolling through forests and grass
+// the living map: rippling water, wind gusts rolling through forests and grass
+// The water is drawn in a few batches (one fill or stroke per brightness level, not per hex), so a big lake costs very little.
+function drawWater(cells,t){
+  const shade=[[],[],[],[],[]], lines=[new Path2D(),new Path2D(),new Path2D()], glints=new Path2D();
+  for(const {c,r,x,y} of cells){
+    // two swells crossing in map space, so the light rolls from hex to hex instead of blinking in place
+    const w=0.5+0.25*Math.sin(t*1.5-x*0.035-y*0.022)+0.25*Math.sin(t*0.9+x*0.018-y*0.041);
+    shade[Math.min(4,Math.floor(w*5))].push(x,y);
+    for(let i=0;i<3;i++){   // short wave lines that drift, bob and curl
+      const ph=c*0.37+r*0.61+i*0.33, life=(t*0.28+ph*1.7)%1, a=Math.sin(Math.PI*life)*(0.4+w);   // fades in, travels, fades out
+      if(a<0.35) continue;
+      const gx=x+Math.sin(ph*12.9)*S*0.34+(life-0.5)*S*0.5, gy=y+(i-1)*S*0.33*TILT+Math.sin(t*2+ph*6)*S*0.045, gl=S*(0.17+0.07*Math.sin(ph*9)), bend=Math.sin(t*2.6+ph*11)*S*0.09;
+      const p=lines[a<0.65?0:a<0.95?1:2]; p.moveTo(gx-gl,gy); p.quadraticCurveTo(gx-gl*0.5,gy-bend,gx,gy); p.quadraticCurveTo(gx+gl*0.5,gy+bend,gx+gl,gy);
+    }
+    const sp=Math.sin(t*2.3+c*12.9+r*78.2);   // here and there a spark of sun
+    if(sp>0.93){ const k=(sp-0.93)/0.07*S*0.13, sx=x+Math.sin(c*3.1+r*5.3)*S*0.4, sy=y+Math.cos(c*7.7+r*1.9)*S*0.34*TILT;
+      glints.moveTo(sx-k,sy); glints.lineTo(sx+k,sy); glints.moveTo(sx,sy-k*0.7); glints.lineTo(sx,sy+k*0.7); }
+  }
+  const hx=[], hy=[]; for(let i=0;i<6;i++){ const a=i*Math.PI/3; hx.push(Math.cos(a)*S); hy.push(Math.sin(a)*S*TILT); }
+  shade.forEach((list,n)=>{ if(!list.length) return; ctx.beginPath();
+    for(let j=0;j<list.length;j+=2){ const x=list[j], y=list[j+1]; ctx.moveTo(x+hx[0],y+hy[0]); for(let i=1;i<6;i++) ctx.lineTo(x+hx[i],y+hy[i]); ctx.closePath(); }
+    ctx.fillStyle=n<2?`rgba(5,30,70,${n?0.07:0.14})`:`rgba(150,215,255,${[0.03,0.09,0.17][n-2]})`; ctx.fill(); });
+  ctx.lineCap='round'; ctx.strokeStyle='#e6f6ff';
+  ctx.lineWidth=Math.max(1,S*0.045); [0.22,0.4,0.62].forEach((a,i)=>{ ctx.globalAlpha=a; ctx.stroke(lines[i]); });
+  ctx.lineWidth=Math.max(1,S*0.035); ctx.globalAlpha=0.9; ctx.strokeStyle='#ffffff'; ctx.stroke(glints);
+  ctx.globalAlpha=1; ctx.lineCap='butt';
+}
 function drawLiving(now){
-  const v=viewRect(), t=now/1000;
+  const v=viewRect(), t=now/1000, water=[], frozen=omenIs('frost');
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     const ch=tileCh(c,r); if(ch!=='~'&&ch!=='f'&&ch!=='.') continue;
     if(!explored.has(key(c,r))) continue;
     const {x,y}=center(c,r); if(x<v.x0||x>v.x1||y<v.y0||y>v.y1) continue;
-    if(ch==='~'){
-      const band=0.5+0.5*Math.sin(t*0.8-x*0.018-y*0.011);
-      hexPath(x,y,S); ctx.fillStyle=`rgba(170,215,255,${0.035+0.07*band*band})`; ctx.fill();
-      ctx.strokeStyle='#ffffff'; ctx.lineWidth=Math.max(1,S*0.035); ctx.lineCap='round';
-      for(let i=0;i<3;i++){ const ph=c*0.37+r*0.61+i*0.33, sn=Math.sin(t*1.5+ph*6.3); if(sn<0.35) continue;
-        const gx=x+Math.sin(ph*12.9)*S*0.5+Math.sin(t*0.7+ph)*S*0.07, gy=y+Math.cos(ph*7.7)*S*0.42*TILT, gl=S*(0.1+0.08*sn);
-        ctx.globalAlpha=(sn-0.35)*0.75; ctx.beginPath(); ctx.moveTo(gx-gl,gy); ctx.quadraticCurveTo(gx,gy-S*0.05,gx+gl,gy); ctx.stroke(); }
-      ctx.globalAlpha=1; ctx.lineCap='butt';
-    } else {
+    if(ch==='~'){ if(!frozen) water.push({c,r,x,y}); }
+    else {
       const g=Math.pow(Math.max(0,Math.sin(t*1.05-x*0.011+y*0.004)),6); if(g<0.03) continue;
       hexPath(x,y,S); ctx.fillStyle=ch==='f'?`rgba(220,255,170,${0.17*g})`:`rgba(235,255,190,${0.08*g})`; ctx.fill();
     }
   }
+  drawWater(water,t);
 }
 // chimney smoke from keeps and forts, darker smoke from barbarian towers
 function drawSmoke(now){
