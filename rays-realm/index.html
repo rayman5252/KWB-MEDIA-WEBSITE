@@ -1188,7 +1188,7 @@ function mpGuestPick(hostArmy){
 // ---------------------------------------------------------------- random map
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const ROSTERS = {
-  0:['paladin','knight','cavalry','archer','archer','catapult','scout'],
+  0:['paladin','wizard','knight','cavalry','archer','archer','catapult','scout'],
   1:['knight','knight','archer','wizard','hydra','scout'],
   2:['knight','knight','archer','cavalry','wizard','catapult','scout'],
   3:['knight','knight','archer','archer','cavalry','wizard','scout'],
@@ -2213,6 +2213,15 @@ const godRing = cells => { const inner=new Set(cells.map(q=>key(q.c,q.r))), out=
   cells.forEach(q=>neighbors(q.c,q.r).forEach(([c,r])=>{ const k=key(c,r); if(!inner.has(k)) out.set(k,{c,r}); })); return [...out.values()]; };
 const godMid = cells => { const p=cells.map(q=>center(q.c,q.r)); return {x:p.reduce((n,v)=>n+v.x,0)/p.length, y:p.reduce((n,v)=>n+v.y,0)/p.length}; };
 
+// the blow comes in fast, then the world slows down around it, then the weapon fades away
+const GOD_HIT=900, GOD_SLOW=2800, GOD_OUT=1700;
+function godSlow(s,D){   // s ms after impact -> how far everything has flown (0..1): a burst, a long crawl, then time catches up
+  const q=Math.max(0,s-90);   // the first instant freezes
+  return Math.min(1,0.36*(1-Math.exp(-q/150))+0.64*Math.pow(q/(D-90),1.7));
+}
+const godFade = (e,now) => e.slow ? Math.max(0,Math.min(1,(e.t0+e.life-now)/GOD_OUT)) : Math.max(0,Math.min(1,(e.life-(now-e.t0))/500));
+const godHold = ms => tween(Math.max(0,ms),()=>{});   // waits, but a skipped replay jumps past it
+
 // who is destroyed, who is hurt and where the hurt are thrown
 function godPlan(cells){
   const inner=new Set(cells.map(q=>key(q.c,q.r))), ring=new Set(godRing(cells).map(q=>key(q.c,q.r))), M=godMid(cells);
@@ -2230,31 +2239,55 @@ async function godStrike(t,cells,apply){   // apply=false replays the show in he
   const G=GODS[t], M=godMid(cells), seen=t===ME||cells.some(q=>isVis(q.c,q.r)), fast=FX.reduced;
   if(apply){ godUsed[t]=true; mana[t]-=GOD_COST; undoSnap=null; mpRec({k:'god',t,cells}); }
   const plan=godPlan(cells);
+  let fx=null;
   if(seen){
     ensureInView(M); banner(G.name); log(G.line,'t'+t); sfx('magic');
-    const fx={god:true,t,cells,x:M.x,y:M.y,t0:performance.now(),life:fast?1400:2900,seed:Math.random()*100};
+    const hit=fast?560:GOD_HIT, slow=fast?0:GOD_SLOW;
+    fx={god:true,t,cells,x:M.x,y:M.y,t0:performance.now(),hit,slow,life:fast?1400:hit+slow+GOD_OUT,seed:Math.random()*100};
     effects.push(fx);
-    await sleep(fast?500:1150);   // the blow lands
-    playOmenSample('thunder',0.8); sfx('boom'); spellFlash=fast?0.4:1; fxShake(9);
-    for(let i=0;i<cells.length;i++){ const p=center(cells[i].c,cells[i].r); fxBurst(p.x,p.y-S*0.2,G.burst,G.color); fxBurst(p.x,p.y,'dust',G.color); effects.push({ring:true,x:p.x,y:p.y,t0:performance.now()+i*90,life:900,color:G.color}); }
-    effects.push({ring:true,x:M.x,y:M.y,t0:performance.now(),life:700,color:'#ffffff'});
+    await godHold(hit-260); if(!muted&&!fast) tone(900,0.3,'sawtooth',0.04,-750);   // the rush of it coming down
+    await godHold(260);
+    playOmenSample('thunder',0.9); sfx('boom'); spellFlash=fast?0.4:1; fxShake(9);
+    if(!muted&&!fast){ tone(70,2.6,'sine',0.16,-40); tone(48,3,'triangle',0.12,-18,0.15); }   // the long low roll while time is slowed
   } else log('The ground trembles far away...','sys');
-  if(apply) await godDamage(t,cells,plan,seen);
-  else await sleep(500);
-  if(seen) await sleep(fast?200:700);
+  await godDamage(t,cells,plan,seen,fx);
+  if(fx){ await godHold(fx.t0+fx.life-performance.now()); effects=effects.filter(x=>x!==fx); }
   refreshUI(); checkEnd();
 }
 
-async function godDamage(t,cells,plan,seen){
+// every piece caught in the blow is thrown through the air, slowly
+async function godFly(cells,plan,dead,fx){
+  const M=godMid(cells), list=[...new Set([...plan.crushed,...plan.hurt,...dead])].filter(u=>!u.aboard);
+  if(!list.length) return fx&&fx.slow?godHold(fx.slow):null;
+  const path=list.map((u,i)=>{
+    const p=upos(u), a={x:p.x,y:p.y}, dx=a.x-M.x, dy=a.y-M.y, ang=Math.hypot(dx,dy)<1?i*2.4:Math.atan2(dy,dx), gone=dead.has(u), to=plan.moves.get(u);
+    const out=gone?S*(4.5+(i%3)*1.2):0, b=gone?{x:a.x+Math.cos(ang)*out,y:a.y+Math.sin(ang)*out*0.8}:to?center(to[0],to[1]):a;
+    return {u,a,b,ang,gone,kick:gone?0:to?S*1.3:S*1.5, lift:gone?S*(3+(i%3)*0.8):S*2, spin:(dx<0?-1:1)*(gone?4+(i%2)*2:0.8)};
+  });
+  const slow=fx&&fx.slow;
+  await tween(slow||320, v=>{
+    const p=slow?godSlow(v*slow,slow):1-(1-v)*(1-v), arc=Math.sin(p*Math.PI);
+    for(const f of path){
+      f.u.anim={x:f.a.x+(f.b.x-f.a.x)*p+Math.cos(f.ang)*f.kick*arc, y:f.a.y+(f.b.y-f.a.y)*p+Math.sin(f.ang)*f.kick*arc*0.7-arc*f.lift};
+      f.u.fling={spin:f.spin*(f.gone?p:arc)};
+      if(f.gone) f.u.alpha=p<0.65?1:Math.max(0,1-(p-0.65)/0.35);
+    }
+  });
+  for(const f of path){ f.u.fling=null; if(!f.gone) f.u.anim=null; }
+}
+
+async function godDamage(t,cells,plan,seen,fx){
   const a={team:t}, dead=new Set();
   const hit=(u,n)=>{ u.hp=Math.max(0,u.hp-n); u.fought=true; if(u.hp<=0) dead.add(u); if(seen&&!u.aboard){ const p=upos(u); addText(p.x,p.y-S*1.2,'-'+n,'#ff5a4d'); } };
   for(const u of plan.crushed){ u.cargo.forEach(x=>dead.add(x)); hit(u,u.hp); }
   for(const u of plan.hurt){ hit(u,Math.ceil(u.type.hp/2)); u.cargo.forEach(x=>{ x.hp=Math.max(0,x.hp-Math.ceil(x.type.hp/2)); if(x.hp<=0||u.hp<=0) dead.add(x); }); }
   const slides=[...plan.moves].filter(([u])=>!dead.has(u));
-  if(seen&&slides.length){
-    const from=slides.map(([u])=>center(u.c,u.r)), to=slides.map(([,q])=>center(q[0],q[1]));
-    await tween(320,v=>{ const e=1-(1-v)*(1-v); slides.forEach(([u],i)=>{ u.anim={x:from[i].x+(to[i].x-from[i].x)*e, y:from[i].y+(to[i].y-from[i].y)*e-Math.sin(v*Math.PI)*S*0.7}; }); });
+  let razed=0;
+  for(const q of cells){ const k=key(q.c,q.r);   // the works on the struck ground vanish in the flash
+    for(const m of [walls,palis,traps,towers,scrip]) if(m.delete(k)) razed++;
+    for(const m of [seenWall,seenPali,seenTower,seenScrip]) m.delete(k);
   }
+  if(seen){ if(dead.size) sfx('die'); await godFly(cells,plan,dead,fx); }
   for(const [u,q] of slides){ u.anim=null; u.c=q[0]; u.r=q[1]; u.steps=0; u.dug=0; u.cargo.forEach(x=>{x.c=u.c;x.r=u.r;}); }
   for(const u of dead){
     if(u.team===t) continue;
@@ -2262,51 +2295,80 @@ async function godDamage(t,cells,plan,seen){
     if(u.key==='barbtower'&&isArmy(t)) gold[t]+=BARB_BOUNTY;
     if(t===1) gold[1]+=spoilsAmt();
   }
-  if(seen&&dead.size){ sfx('die'); await tween(FX.reduced?300:550,v=>dead.forEach(u=>{ u.alpha=1-v; u.off={x:0,y:v*S*0.3}; })); }
   units.forEach(u=>{ if(u.cargo.length) u.cargo=u.cargo.filter(x=>!dead.has(x)); });
   units=units.filter(u=>!dead.has(u)); if(sel&&dead.has(sel)) clearSel();
-  let razed=0;
-  for(const q of cells){ const k=key(q.c,q.r);
-    for(const m of [walls,palis,traps,towers,scrip]) if(m.delete(k)) razed++;
-    for(const m of [seenWall,seenPali,seenTower,seenScrip]) m.delete(k);
-  }
   log(`${GODS[t].name}: ${dead.size} unit${dead.size===1?'':'s'} destroyed${razed?' and the works on the ground are levelled':''}.`,'sys');
 }
 
-// what is drawn: marked ground, a pillar of light, then the god's weapon falling on the spot
+// what is drawn: marked ground, a pillar of light, the weapon rushing down, then the slow-motion aftermath
 function drawGod(e,t,now){
-  const G=GODS[e.t], ms=now-e.t0, img=GOD_IMG[e.t], HIT=Math.min(1150,e.life*0.4);
-  const fade=Math.min(1,ms/250)*Math.min(1,(e.life-ms)/500);
+  const G=GODS[e.t], ms=now-e.t0, img=GOD_IMG[e.t], HIT=e.hit, after=Math.max(0,ms-HIT), D=e.slow||700;
+  const P=ms<HIT?0:e.slow?godSlow(after,D):Math.min(1,after/D), out=godFade(e,now), fade=Math.min(1,ms/250)*out;
+  const rnd=i=>{ const v=Math.sin(e.seed*13.1+i*91.7)*43758.5453; return v-Math.floor(v); };
   ctx.save();
-  ctx.globalAlpha=0.55*fade; ctx.fillStyle='#05030a'; ctx.fillRect(-2000,-2000,8000,8000);   // the sky darkens
+  ctx.globalAlpha=(ms<HIT?0.55:0.66)*fade; ctx.fillStyle='#05030a'; ctx.fillRect(-2000,-2000,8000,8000);   // the sky darkens
   ctx.globalCompositeOperation='lighter';
-  for(const q of e.cells){ const p=center(q.c,q.r); hexPath(p.x,p.y,S*0.96); ctx.globalAlpha=fade*(0.35+0.25*Math.sin(ms/90)); ctx.fillStyle=G.color; ctx.fill(); ctx.globalAlpha=fade; ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke(); }
+  for(const q of e.cells){ const p=center(q.c,q.r), k=ms<HIT?1:Math.max(0.15,1-P); hexPath(p.x,p.y,S*0.96); ctx.globalAlpha=fade*(0.35+0.25*Math.sin(ms/90))*k; ctx.fillStyle=G.color; ctx.fill(); ctx.globalAlpha=fade*k; ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke(); }
   const w=S*(1.2+1.6*Math.min(1,ms/HIT)), top=e.y-S*14;
   const gr=ctx.createLinearGradient(e.x-w,0,e.x+w,0); gr.addColorStop(0,`rgba(${G.glow},0)`); gr.addColorStop(0.5,`rgba(${G.glow},0.55)`); gr.addColorStop(1,`rgba(${G.glow},0)`);
   ctx.globalAlpha=fade; ctx.fillStyle=gr; ctx.fillRect(e.x-w,top,w*2,e.y-top);
   for(let i=0;i<9;i++){   // slow turning rays behind the weapon
     const a=ms/1400+i*Math.PI*2/9; ctx.globalAlpha=0.16*fade; ctx.fillStyle=`rgb(${G.glow})`; ctx.beginPath(); ctx.moveTo(e.x,e.y-S*3.4); ctx.arc(e.x,e.y-S*3.4,S*5,a,a+0.16); ctx.fill(); }
-  for(let i=0;i<28;i++){   // motes drifting up
-    const s2=(e.seed+i*37.7)%100/100, x=e.x+Math.sin(i*2.4+ms/500)*S*2.6*s2, y=e.y-((ms*0.09*(0.5+s2)+i*29)%(S*6));
+  for(let i=0;i<28;i++){   // motes drifting up, slower once time has slowed
+    const s2=(e.seed+i*37.7)%100/100, clock=Math.min(ms,HIT)+after*0.3, x=e.x+Math.sin(i*2.4+clock/500)*S*2.6*s2, y=e.y-((clock*0.09*(0.5+s2)+i*29)%(S*6));
     ctx.globalAlpha=fade*0.8; ctx.fillStyle=G.color; ctx.beginPath(); ctx.arc(x,y,1.5+2.5*s2,0,7); ctx.fill(); }
+  if(ms>HIT){
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    const reach=Math.min(1,P*3.2);
+    for(let i=0;i<11;i++){   // the ground splits outward from the blow
+      let a=i*Math.PI*2/11+rnd(i)*0.4, x=e.x, y=e.y; const len=S*(2.2+2.2*rnd(i+20))*reach;
+      ctx.beginPath(); ctx.moveTo(x,y);
+      for(let j=1;j<=4;j++){ a+=(rnd(i*7+j)-0.5)*0.9; x+=Math.cos(a)*len/4; y+=Math.sin(a)*len/4*TILT; ctx.lineTo(x,y); }
+      ctx.globalAlpha=0.55*out; ctx.strokeStyle=G.color; ctx.lineWidth=S*0.13; ctx.stroke(); ctx.globalAlpha=out; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); }
+    for(let i=0;i<3;i++){   // three shockwaves rolling out, one behind the other
+      const u=Math.max(0,P*1.15-i*0.13); if(u<=0) continue; const R=S*(0.5+6.2*u), a=Math.max(0,1-u)*out;
+      ctx.beginPath(); ctx.ellipse(e.x,e.y,R,R*TILT,0,0,7);
+      ctx.globalAlpha=a*0.35; ctx.strokeStyle=G.color; ctx.lineWidth=S*0.9*(1-u*0.6); ctx.stroke();
+      ctx.globalAlpha=Math.min(1,a*1.3); ctx.strokeStyle=i?G.color:'#fff'; ctx.lineWidth=S*0.16*(1-u)+1.5; ctx.stroke(); }
+    { const R=S*(0.8+4.6*P), dome=ctx.createRadialGradient(e.x,e.y,R*0.35,e.x,e.y,R);   // the bubble of pressed air
+      dome.addColorStop(0,`rgba(${G.glow},0)`); dome.addColorStop(0.88,`rgba(${G.glow},${0.28*(1-P)*out})`); dome.addColorStop(1,`rgba(${G.glow},0)`);
+      ctx.globalAlpha=1; ctx.fillStyle=dome; ctx.beginPath(); ctx.ellipse(e.x,e.y,R,R*0.8,0,Math.PI,Math.PI*2); ctx.fill(); }
+    if(after<500){ const k=1-after/500, R=S*(3+6*(1-k)), fl=ctx.createRadialGradient(e.x,e.y,0,e.x,e.y,R);
+      fl.addColorStop(0,`rgba(255,255,255,${0.95*k})`); fl.addColorStop(0.4,`rgba(${G.glow},${0.6*k})`); fl.addColorStop(1,`rgba(${G.glow},0)`); ctx.globalAlpha=1; ctx.fillStyle=fl; ctx.fillRect(e.x-R,e.y-R,R*2,R*2); }
+    ctx.globalCompositeOperation='source-over';
+    for(let i=0;i<30;i++){   // dust thrown up along the leading edge
+      const a=i*Math.PI*2/30+rnd(i+40)*0.2, R=S*(0.6+4.4*P*(0.8+0.3*rnd(i+50)));
+      ctx.globalAlpha=0.34*(1-P*0.6)*out; ctx.fillStyle='#a8926c'; ctx.beginPath(); ctx.arc(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R*TILT-S*0.5*P,S*(0.16+0.5*P)*(0.6+rnd(i+60)),0,7); ctx.fill(); }
+  }
   ctx.globalCompositeOperation='source-over';
   if(img&&img.naturalWidth){
-    const k=Math.min(1,Math.max(0,(ms-250)/(HIT-250))), drop=k*k*k;   // hangs, then slams
-    const after=Math.max(0,ms-HIT);
+    const k=Math.min(1,Math.max(0,(ms-(HIT-230))/230)), drop=k*k*k;   // hangs high, then comes in all at once
     const h=S*6.6, iw=h*img.naturalWidth/img.naturalHeight;
-    const bottom=e.y+S*0.5-(1-drop)*S*5.5-Math.max(0,after-900)*0.12;
-    const squash=after<220?1-0.12*Math.sin(Math.PI*after/220):1;
-    ctx.globalAlpha=Math.min(1,ms/300)*Math.max(0,Math.min(1,(e.life-ms)/600));
-    ctx.shadowColor=G.color; ctx.shadowBlur=S*0.8;
-    ctx.drawImage(img,e.x-iw/(2*squash),bottom-h*squash,iw/squash,h*squash);
+    const hang=S*7-Math.min(1,ms/(HIT-230))*S*0.2+(k>0?0:-Math.max(0,ms-(HIT-420))*S*0.003);
+    const bottom=e.y+S*0.5-(1-drop)*hang;
+    const squash=ms>HIT&&after<260?1-0.14*Math.sin(Math.PI*after/260):1;
+    const a=Math.min(1,ms/300)*out*out;
+    ctx.shadowColor=G.color; ctx.shadowBlur=S*(0.8+(ms>HIT?0.5*Math.sin(after/260):0));
+    if(k>0&&ms<HIT) for(let i=3;i>=1;i--){ ctx.globalAlpha=a*0.16*(4-i); ctx.drawImage(img,e.x-iw/2,bottom-h-i*S*1.25*k,iw,h); }   // the blur of its speed
+    ctx.globalAlpha=a; ctx.drawImage(img,e.x-iw/(2*squash),bottom-h*squash,iw/squash,h*squash);
     ctx.shadowBlur=0;
   }
-  if(ms>HIT){   // shockwave along the ground
-    const v=Math.min(1,(ms-HIT)/700); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=G.color;
-    for(let i=0;i<2;i++){ const u=Math.max(0,v-i*0.18); ctx.globalAlpha=(1-u)*0.9; ctx.lineWidth=S*0.25*(1-u)+1; ctx.beginPath(); ctx.ellipse(e.x,e.y,S*(0.5+4.2*u),S*(0.5+4.2*u)*TILT,0,0,7); ctx.stroke(); }
+  if(ms>HIT){   // rock and embers hanging in the slowed air
+    for(let i=0;i<80;i++){
+      const a=rnd(i+100)*Math.PI*2, d=S*(1.2+5.4*rnd(i+200)), hgt=S*(0.8+3.8*rnd(i+300)), x=e.x+Math.cos(a)*d*P, y=e.y+Math.sin(a)*d*P*TILT-Math.sin(Math.PI*P*0.92)*hgt, sz=S*(0.05+0.14*rnd(i+400));
+      ctx.save(); ctx.translate(x,y); ctx.rotate(rnd(i+500)*6+P*7*(rnd(i+600)-0.5)); ctx.globalAlpha=out*Math.min(1,(1-P)*3+0.25);
+      if(i%3===0){ ctx.globalCompositeOperation='lighter'; ctx.fillStyle=G.color; ctx.shadowColor=G.color; ctx.shadowBlur=S*0.3; ctx.beginPath(); ctx.arc(0,0,sz*0.55,0,7); ctx.fill(); }
+      else { ctx.fillStyle=i%3===1?'#6b5a45':'#3b3128'; ctx.beginPath(); ctx.moveTo(-sz,-sz*0.4); ctx.lineTo(sz*0.3,-sz); ctx.lineTo(sz,sz*0.3); ctx.lineTo(-sz*0.2,sz*0.8); ctx.closePath(); ctx.fill(); ctx.strokeStyle=`rgba(${G.glow},0.7)`; ctx.lineWidth=1; ctx.stroke(); }
+      ctx.restore(); }
   }
   ctx.restore();
   if(e.t!==3&&e.t!==1&&ms>HIT-120&&ms<HIT+260&&!e.zap){ e.zap=true; for(let i=-1;i<=1;i+=2) effects.push({bolt:true,x0:e.x+i*S*3,y0:e.y-S*9,x1:e.x+i*S*0.6,y1:e.y,t0:now,life:520,seed:Math.random()*100}); }
+}
+// the camera leans in on the blow and eases back out as it fades
+function godZoom(now){
+  const e=effects.find(x=>x.god&&x.slow&&now-x.t0<x.life); if(!e) return null;
+  const ms=now-e.t0, punch=Math.min(1,Math.max(0,(ms-e.hit+60)/220)), creep=ms<e.hit?0:godSlow(ms-e.hit,e.slow), k=Math.min(1,(e.life-ms)/GOD_OUT);
+  return {x:e.x,y:e.y,z:1+(0.09*punch+0.09*creep)*k*k*(3-2*k)};
 }
 
 // ---- choosing where yours falls
@@ -3794,11 +3856,12 @@ function drawUnit(u){
   const m=SPRM[u.sprite]||SPR[u.key], img=IMG[u.sprite], p=upos(u), k=(BASE_W*S)/m.bw;
   const dx=p.x+u.off.x-m.cx*k, dy=p.y+u.off.y-(m.bottom-BASE_CY*m.bw/300)*k;
   const tired=u.done&&u.team===ME&&side===ME;
-  if(u.alpha>0.5&&!u.type.big){ hexPath(p.x+u.off.x,p.y+u.off.y,S*(BASE_W/2+0.03)); ctx.strokeStyle=FACTIONS[u.team].color; ctx.lineWidth=Math.max(2,S*0.07); ctx.globalAlpha=tired?0.4:0.95; ctx.stroke(); ctx.globalAlpha=1; }
+  if(u.alpha>0.5&&!u.type.big&&!u.fling){ hexPath(p.x+u.off.x,p.y+u.off.y,S*(BASE_W/2+0.03)); ctx.strokeStyle=FACTIONS[u.team].color; ctx.lineWidth=Math.max(2,S*0.07); ctx.globalAlpha=tired?0.4:0.95; ctx.stroke(); ctx.globalAlpha=1; }
   ctx.save();
+  if(u.fling){ const fx0=p.x+u.off.x, fy0=p.y+u.off.y-S*0.6; ctx.translate(fx0,fy0); ctx.rotate(u.fling.spin); ctx.translate(-fx0,-fy0); }
   ctx.globalAlpha=u.alpha*(tired?0.55:1);
   ctx.imageSmoothingQuality='high';
-  const digLv=u.dug>0&&!u.aboard&&u.alpha>0.5?Math.min(u.dug,DIG_MAX):0, digArt=digLv&&artReady('dig'+digLv);
+  const digLv=u.dug>0&&!u.aboard&&!u.fling&&u.alpha>0.5?Math.min(u.dug,DIG_MAX):0, digArt=digLv&&artReady('dig'+digLv);
   if(digArt) drawDigArt(u,p,digLv,false);   // the far side of the earthworks, behind the unit
   if(img.complete&&img.naturalWidth) ctx.drawImage(img,dx,dy,m.w*k,m.h*k);
   { const f0=FX.flash.get(u); if(f0!=null){ const ft=(performance.now()-f0)/260;
@@ -3810,7 +3873,7 @@ function drawUnit(u){
   if((u.snared>0||u.held)&&u.alpha>0.5){ ctx.save(); ctx.font='700 '+Math.round(S*0.3)+'px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#e8c890'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const sx=p.x+u.off.x, sy=p.y+u.off.y-S*1.55; ctx.strokeText('➰ snared',sx,sy); ctx.fillText('➰ snared',sx,sy); ctx.restore(); }
   if(u.stun>0&&u.alpha>0.5){ ctx.save(); ctx.font='700 '+Math.round(S*0.32)+'px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff3a0'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const sx=p.x+u.off.x, sy=p.y+u.off.y-S*1.55; ctx.strokeText('✦ stunned',sx,sy); ctx.fillText('✦ stunned',sx,sy); ctx.restore(); }
   if(u.key==='merc'&&u.alpha>0.5){ const bx2=p.x+u.off.x+S*0.55, by2=p.y+u.off.y-S*1.55; ctx.beginPath(); ctx.arc(bx2,by2,S*0.24,0,Math.PI*2); ctx.fillStyle='#1b1710'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=FACTIONS[u.team].color; ctx.stroke(); ctx.fillStyle='#f1e3b0'; ctx.font='700 '+Math.round(S*0.3)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(u.rounds,bx2,by2+1); ctx.textBaseline='alphabetic'; }
-  if(u.alpha>0.5){
+  if(u.alpha>0.5&&!u.fling){
     const bw=S*1.15, bx=p.x-bw/2, by=p.y+u.off.y+S*0.52, f=u.hp/u.type.hp;
     ctx.fillStyle='#000c'; ctx.fillRect(bx-2,by-2,bw+4,8);
     ctx.fillStyle=f>.5?'#6bd35f':f>.25?'#e8c34a':'#e0553f'; ctx.fillRect(bx,by,bw*f,4);
@@ -4057,7 +4120,8 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
   { const n0=performance.now();
     if(FX.shake>0.25){ ctx.translate((Math.random()-.5)*FX.shake*2,(Math.random()-.5)*FX.shake*1.4); FX.shake*=0.87; } else FX.shake=0;
-    if(FX.punch){ const pt=(n0-FX.punch.t0)/FX.punch.life; if(pt>=1) FX.punch=null; else { const z=1+0.08*Math.sin(Math.PI*Math.min(1,pt*1.15)); ctx.translate(FX.punch.x,FX.punch.y); ctx.scale(z,z); ctx.translate(-FX.punch.x,-FX.punch.y); } } }
+    if(FX.punch){ const pt=(n0-FX.punch.t0)/FX.punch.life; if(pt>=1) FX.punch=null; else { const z=1+0.08*Math.sin(Math.PI*Math.min(1,pt*1.15)); ctx.translate(FX.punch.x,FX.punch.y); ctx.scale(z,z); ctx.translate(-FX.punch.x,-FX.punch.y); } }
+    const gz=godZoom(n0); if(gz){ ctx.translate(gz.x,gz.y); ctx.scale(gz.z,gz.z); ctx.translate(-gz.x,-gz.y); } }
   if(bg&&bg.width) ctx.drawImage(bg,0,0,w,h);
   if(!FX.reduced&&MAP.length) drawLiving(performance.now());
   updateVision();
@@ -4099,7 +4163,7 @@ function draw(){
   const aura=auraPhase(now); if(aura>=0) drawAuraGround(aura);
   for(const s of structs) if(s.kind==='wall') drawWallShadow(s);
   // units, forts and keeps back to front; a unit standing in a fort or keep draws in front of it
-  const order=[...structs.map(s=>({y:s.y-0.01,s})),...units.filter(unitVisible).map(u=>({y:upos(u).y,u}))].sort((a,b)=>a.y-b.y);
+  const order=[...structs.map(s=>({y:s.y-0.01,s})),...units.filter(u=>!u.fling&&unitVisible(u)).map(u=>({y:upos(u).y,u}))].sort((a,b)=>a.y-b.y);
   for(const o of order) o.s ? drawStruct(o.s) : drawUnit(o.u);
   if(aura>=0) drawAuraHalo(aura);
   drawSmoke(now);
@@ -4122,7 +4186,7 @@ function draw(){
   effects=effects.filter(e=>now-e.t0<e.life);
   for(const e of effects){
     const t=(now-e.t0)/e.life; if(t<0) continue;
-    if(e.god){ drawGod(e,t,now); continue; }
+    if(e.god){ drawGod(e,t,now); for(const u of units) if(u.fling&&unitVisible(u)) drawUnit(u); continue; }
     if(e.bolt){ drawBolt(e,t,now); continue; }
     if(e.burst){ drawBurst(e,t); continue; }
     if(e.birds){ drawBirdsEffect(e,now); continue; }
