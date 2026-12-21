@@ -39,6 +39,8 @@
   h3 { font-size:17px; margin:10px 0 2px; color:var(--black); }
   h3 .muted { font-family:'Poppins',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; }
   .hidden { display:none; }
+  .lbl { display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+  .target { margin-top:12px; padding:10px 12px; background:#f7f7f7; border-left:4px solid var(--acc); border-radius:3px; font-size:14px; }
   .status { padding:12px 14px; border-radius:3px; background:#e6f4ea; color:var(--ok); border-left:4px solid var(--ok); }
   .status.err { background:#fdecee; color:var(--bad); border-left-color:var(--bad); }
   details summary { cursor:pointer; color:var(--mute); font-size:13px; }
@@ -64,11 +66,14 @@
   </div>
 
   <div class="card">
-    <div class="step"><b>2</b> · Which drive is this in the sheet?</div>
+    <div class="step"><b>2</b> · Pick the client, then the drive</div>
     <div class="row">
-      <input type="text" id="filter" class="grow" placeholder="Filter drives… (tab or drive name)">
-      <select id="driveSel" class="grow"><option>Loading drives…</option></select>
+      <label class="grow"><span class="lbl">Client <span class="muted">(sheet tab)</span></span>
+        <select id="clientSel"><option>Loading clients…</option></select></label>
+      <label class="grow"><span class="lbl">Drive <span class="muted">(on that client’s tab)</span></span>
+        <select id="driveSel" disabled><option>Pick a client first</option></select></label>
     </div>
+    <div id="target" class="target hidden"></div>
     <div id="lastAudit" class="muted" style="margin-top:8px"></div>
   </div>
 
@@ -116,35 +121,44 @@ function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m
 const sim = (a,b) => { a=squash(a); b=squash(b); return 1 - lev(a,b)/Math.max(a.length,b.length,1); };
 
 // ---- load drives
-google.script.run.withSuccessHandler(d => { drives = d; renderDrives(); })
+google.script.run.withSuccessHandler(d => { drives = d; renderClients(); autoSelect(); })
   .withFailureHandler(showErr).getDrives();
 
-function renderDrives(){
-  const f = norm($('filter').value);
-  const sel = $('driveSel'); const keep = sel.value;
-  sel.innerHTML = '<option value="">— choose a drive —</option>';
-  drives.forEach((d,i) => {
-    if (f && !norm(d.tab+' '+d.drive).includes(f)) return;
-    const o = document.createElement('option');
-    o.value = i; o.textContent = d.drive + '   ·   ' + d.tab;
-    sel.appendChild(o);
-  });
-  if ([...sel.options].some(o=>o.value===keep)) sel.value = keep;
+function renderClients(){
+  const sel = $('clientSel'); const keep = sel.value;
+  const tabs = [...new Set(drives.map(d => d.tab))];
+  sel.innerHTML = '<option value="">— choose a client —</option>' +
+    tabs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if (tabs.includes(keep)) sel.value = keep;
 }
-$('filter').oninput = renderDrives;
+
+function renderDrives(){
+  const tab = $('clientSel').value, sel = $('driveSel');
+  if (!tab) { sel.innerHTML = '<option value="">Pick a client first</option>'; sel.disabled = true; return; }
+  const list = drives.map((d,i)=>({d,i})).filter(x => x.d.tab === tab);
+  sel.innerHTML = `<option value="">— choose one of ${list.length} drives —</option>` +
+    list.map(x => `<option value="${x.i}">${esc(x.d.drive)}</option>`).join('');
+  sel.disabled = false;
+}
+$('clientSel').onchange = () => { renderDrives(); loadSheetProjects(); };
 $('driveSel').onchange = loadSheetProjects;
 
 function autoSelect(){
   if (!pickedName || !drives.length) return;
   const k = squash(pickedName);
-  const i = drives.findIndex(d => squash(d.drive) === k);
-  if (i >= 0) { $('filter').value=''; renderDrives(); $('driveSel').value = i; loadSheetProjects(); }
+  const hits = drives.map((d,i)=>({d,i})).filter(x => squash(x.d.drive) === k);
+  if (hits.length !== 1) return;   // none, or the same name on several clients: let a human pick
+  $('clientSel').value = hits[0].d.tab; renderDrives();
+  $('driveSel').value = hits[0].i; loadSheetProjects();
 }
 
 function loadSheetProjects(){
   const d = drives[$('driveSel').value];
   sheetProjects = null; $('resultsCard').classList.add('hidden');
   $('lastAudit').textContent = d ? (d.audit ? 'Last audit: ' + d.audit : 'Never audited.') : '';
+  const t = $('target');
+  if (d) { t.innerHTML = `Checking <b>${esc(pickedName || 'the drive')}</b> against client <b>${esc(d.tab)}</b> → drive <b>${esc(d.drive)}</b>`; t.classList.remove('hidden'); }
+  else t.classList.add('hidden');
   if (!d) return;
   google.script.run.withSuccessHandler(p => { sheetProjects = p; compare(); })
     .withFailureHandler(showErr).getProjects(d.tab, d.drive);
@@ -215,7 +229,6 @@ $('apply').onclick = () => {
       const s=$('status'); s.className='status';
       s.textContent = `Done — ${r.added} added, ${r.flagged} flagged. ${r.stamp}. Eject and grab the next one.`;
       d.audit = r.stamp; $('lastAudit').textContent = 'Last audit: ' + r.stamp;
-      google.script.run.withSuccessHandler(dd=>{drives=dd;}).getDrives();
     }).withFailureHandler(e => { $('apply').textContent='Update sheet'; $('apply').disabled=false; showErr(e); })
     .applyAudit(d.tab, d.drive, adds, miss);
 };
