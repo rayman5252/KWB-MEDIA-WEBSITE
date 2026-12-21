@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Squada+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#111; --ink:#222; --mute:#6b6b6b; --line:#e6e6e6; --acc:#c81e3a; --acc-dark:#9c1329; --ok:#1a7f37; --warn:#b26b00; --bad:#c81e3a; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.5 'Poppins', system-ui, -apple-system, Arial, sans-serif; color:var(--ink); margin:0; background:#f4f4f4; }
+  .bar { background:var(--black); color:#fff; display:flex; align-items:center; gap:16px; padding:12px 24px; position:relative; }
+  .bar::after { content:""; position:absolute; left:0; bottom:0; width:100%; height:4px; background:linear-gradient(90deg,var(--acc),transparent,var(--acc)); background-size:200% 100%; animation:slide 6s linear infinite; }
+  @keyframes slide { 0%{background-position:0 0;} 100%{background-position:200% 0;} }
+  .bar img { height:46px; width:auto; }
+  .bar .t { font-family:'Squada One',sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:26px; line-height:1; }
+  .bar .s { font-size:12px; opacity:.75; letter-spacing:.5px; text-transform:uppercase; }
+  .wrap { max-width:880px; margin:0 auto; padding:28px 20px 60px; }
+  h1, h3, .step { font-family:'Squada One',sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:1px; }
+  .sub { color:var(--mute); margin:0 0 22px; }
+  .card { background:#fff; border:1px solid var(--line); border-top:3px solid var(--black); border-radius:6px; padding:18px 20px; margin-bottom:16px; }
+  .step { font-size:18px; color:var(--black); margin-bottom:10px; }
+  .step b { color:var(--acc); font-weight:400; }
+  button { font:inherit; font-weight:700; text-transform:uppercase; letter-spacing:1px; font-size:13px; border:2px solid var(--black); border-radius:3px; padding:11px 22px; cursor:pointer; background:var(--black); color:#fff; transition:background .2s, border-color .2s, transform .1s; }
+  button:hover { background:var(--acc); border-color:var(--acc); }
+  button:active { transform:translateY(2px); }
+  button:disabled { opacity:.45; cursor:default; background:var(--black); border-color:var(--black); }
+  select, input[type=text] { font:inherit; padding:9px 10px; border:1px solid #d6d6d6; border-radius:3px; width:100%; background:#fff; }
+  select:focus, input[type=text]:focus { outline:2px solid var(--acc); outline-offset:-1px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width:220px; }
+  .muted { color:var(--mute); font-size:13px; }
+  .list { margin:6px 0 0; padding:0; list-style:none; }
+  .list li { padding:7px 0; border-top:1px solid var(--line); display:flex; gap:10px; align-items:flex-start; }
+  .list li:first-child { border-top:0; }
+  input[type=checkbox] { accent-color:var(--acc); margin-top:4px; }
+  .tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:3px; white-space:nowrap; letter-spacing:.5px; }
+  .t-new { background:#e6f4ea; color:var(--ok); }
+  .t-miss { background:#fff4d6; color:var(--warn); }
+  .t-near { background:#f1f1f1; color:var(--black); }
+  h3 { font-size:17px; margin:10px 0 2px; color:var(--black); }
+  h3 .muted { font-family:'Poppins',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; }
+  .hidden { display:none; }
+  .status { padding:12px 14px; border-radius:3px; background:#e6f4ea; color:var(--ok); border-left:4px solid var(--ok); }
+  .status.err { background:#fdecee; color:var(--bad); border-left-color:var(--bad); }
+  details summary { cursor:pointer; color:var(--mute); font-size:13px; }
+  .foot { text-align:center; color:var(--mute); font-size:12px; margin-top:28px; }
+  .foot a { color:var(--acc); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="https://www.kwbmedia.com" target="_top"><img src="https://www.kwbmedia.com/images/kwb-logo-240.png" alt="KWB Media"></a>
+  <div><div class="t">Drive Audit</div><div class="s">KWB Media archive tools</div></div>
+</div>
+<div class="wrap">
+  <p class="sub">Scan an archive drive, compare it to the Master Hard Drive Contents List, update the sheet.</p>
+
+  <div class="card">
+    <div class="step"><b>1</b> · Scan the drive</div>
+    <div class="row">
+      <button id="pick">Choose drive…</button>
+      <span id="pickInfo" class="muted">Pick the drive itself (e.g. “KWB 12”), not a folder inside it. Nothing is uploaded — only folder names are read.</span>
+    </div>
+    <input type="file" id="dirInput" webkitdirectory class="hidden">
+  </div>
+
+  <div class="card">
+    <div class="step"><b>2</b> · Which drive is this in the sheet?</div>
+    <div class="row">
+      <input type="text" id="filter" class="grow" placeholder="Filter drives… (tab or drive name)">
+      <select id="driveSel" class="grow"><option>Loading drives…</option></select>
+    </div>
+    <div id="lastAudit" class="muted" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card hidden" id="resultsCard">
+    <div class="step"><b>3</b> · Review</div>
+    <div id="summary" class="muted"></div>
+
+    <h3>On the drive, not in the sheet <span class="muted">— checked items get added</span></h3>
+    <ul class="list" id="newList"></ul>
+
+    <h3 style="margin-top:14px">In the sheet, not on the drive <span class="muted">— checked items get highlighted yellow (never deleted)</span></h3>
+    <ul class="list" id="missList"></ul>
+
+    <h3 style="margin-top:14px">Probably the same <span class="muted">— close spellings, no action</span></h3>
+    <ul class="list" id="nearList"></ul>
+
+    <details style="margin-top:14px"><summary id="matchSummary">Exact matches</summary><ul class="list" id="matchList"></ul></details>
+
+    <div class="row" style="margin-top:18px">
+      <button id="apply">Update sheet</button>
+      <span class="muted">Also stamps the AUDIT column with today’s date and your email.</span>
+    </div>
+  </div>
+
+  <div id="status" class="hidden"></div>
+  <p class="foot">Built by <a href="https://www.kwbmedia.com" target="_top">KWB Media</a></p>
+</div>
+
+<script>
+// Folders that are never projects
+const IGNORE = [/^\./, /^\$RECYCLE\.BIN$/i, /^System Volume Information$/i, /^Seagate$/i,
+  /^Autorun/i, /^RECYCLER$/i, /^\.Trashes$/i, /^lost\+found$/i];
+
+let drives = [], driveFolders = null, pickedName = '', sheetProjects = null;
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s).toLowerCase().replace(/[\u2013\u2014]/g,'-').replace(/\s*-\s*/g,' - ')
+  .replace(/[^a-z0-9+&\- ]/g,' ').replace(/\s+/g,' ').trim();
+const squash = s => norm(s).replace(/[^a-z0-9]/g,'');
+
+function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  return p[n]; }
+const sim = (a,b) => { a=squash(a); b=squash(b); return 1 - lev(a,b)/Math.max(a.length,b.length,1); };
+
+// ---- load drives
+google.script.run.withSuccessHandler(d => { drives = d; renderDrives(); })
+  .withFailureHandler(showErr).getDrives();
+
+function renderDrives(){
+  const f = norm($('filter').value);
+  const sel = $('driveSel'); const keep = sel.value;
+  sel.innerHTML = '<option value="">— choose a drive —</option>';
+  drives.forEach((d,i) => {
+    if (f && !norm(d.tab+' '+d.drive).includes(f)) return;
+    const o = document.createElement('option');
+    o.value = i; o.textContent = d.drive + '   ·   ' + d.tab;
+    sel.appendChild(o);
+  });
+  if ([...sel.options].some(o=>o.value===keep)) sel.value = keep;
+}
+$('filter').oninput = renderDrives;
+$('driveSel').onchange = loadSheetProjects;
+
+function autoSelect(){
+  if (!pickedName || !drives.length) return;
+  const k = squash(pickedName);
+  const i = drives.findIndex(d => squash(d.drive) === k);
+  if (i >= 0) { $('filter').value=''; renderDrives(); $('driveSel').value = i; loadSheetProjects(); }
+}
+
+function loadSheetProjects(){
+  const d = drives[$('driveSel').value];
+  sheetProjects = null; $('resultsCard').classList.add('hidden');
+  $('lastAudit').textContent = d ? (d.audit ? 'Last audit: ' + d.audit : 'Never audited.') : '';
+  if (!d) return;
+  google.script.run.withSuccessHandler(p => { sheetProjects = p; compare(); })
+    .withFailureHandler(showErr).getProjects(d.tab, d.drive);
+}
+
+// ---- pick drive
+$('pick').onclick = async () => {
+  if (window.showDirectoryPicker) {
+    try {
+      const h = await window.showDirectoryPicker();
+      const names = [];
+      for await (const [name, entry] of h.entries()) if (entry.kind === 'directory') names.push(name);
+      return gotFolders(h.name, names);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;   // user cancelled
+      // otherwise fall through (picker blocked in this frame)
+    }
+  }
+  $('dirInput').value = ''; $('dirInput').click();
+};
+$('dirInput').onchange = e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  const root = files[0].webkitRelativePath.split('/')[0];
+  const set = new Set();
+  files.forEach(f => { const p = f.webkitRelativePath.split('/'); if (p.length > 2) set.add(p[1]); });
+  gotFolders(root, [...set]);
+};
+
+function gotFolders(root, names){
+  pickedName = root;
+  driveFolders = names.filter(n => !IGNORE.some(r => r.test(n))).sort((a,b)=>a.localeCompare(b));
+  $('pickInfo').textContent = '“' + root + '” — ' + driveFolders.length + ' top-level folders found.';
+  autoSelect(); compare();
+}
+
+// ---- compare
+function compare(){
+  if (!driveFolders || !sheetProjects) return;
+  const sheetN = sheetProjects.map(p => ({...p, k: squash(p.name)}));
+  const driveN = driveFolders.map(n => ({name:n, k: squash(n)}));
+  const matched = [], near = [];
+  const usedS = new Set(), usedD = new Set();
+  driveN.forEach((d,i) => { const j = sheetN.findIndex((s,jj)=>!usedS.has(jj) && s.k===d.k);
+    if (j>=0){ usedS.add(j); usedD.add(i); matched.push(d.name); } });
+  driveN.forEach((d,i) => { if (usedD.has(i)) return;
+    let best=-1, bs=0; sheetN.forEach((s,j)=>{ if(usedS.has(j)) return; const v=sim(d.name,s.name); if(v>bs){bs=v;best=j;} });
+    if (best>=0 && bs>=0.85){ usedS.add(best); usedD.add(i); near.push([d.name, sheetN[best].name]); } });
+  const added = driveN.filter((d,i)=>!usedD.has(i)).map(d=>d.name);
+  const missing = sheetN.filter((s,j)=>!usedS.has(j)).map(s=>s.name);
+
+  $('newList').innerHTML = added.length ? added.map(n=>`<li><input type="checkbox" checked data-new="${esc(n)}"><span class="tag t-new">NEW</span><span>${esc(n)}</span></li>`).join('') : '<li class="muted">None</li>';
+  $('missList').innerHTML = missing.length ? missing.map(n=>`<li><input type="checkbox" checked data-miss="${esc(n)}"><span class="tag t-miss">MISSING</span><span>${esc(n)}</span></li>`).join('') : '<li class="muted">None</li>';
+  $('nearList').innerHTML = near.length ? near.map(([a,b])=>`<li><span class="tag t-near">≈</span><span>Drive: ${esc(a)}<br><span class="muted">Sheet: ${esc(b)}</span></span></li>`).join('') : '<li class="muted">None</li>';
+  $('matchList').innerHTML = matched.map(n=>`<li>${esc(n)}</li>`).join('');
+  $('matchSummary').textContent = 'Exact matches (' + matched.length + ')';
+  $('summary').textContent = `${driveFolders.length} folders on drive · ${sheetProjects.length} projects in sheet · ${added.length} new · ${missing.length} missing · ${near.length} close`;
+  $('resultsCard').classList.remove('hidden'); $('status').className='hidden';
+  $('apply').disabled = false;
+}
+
+$('apply').onclick = () => {
+  const d = drives[$('driveSel').value]; if (!d) return;
+  const adds = [...document.querySelectorAll('[data-new]:checked')].map(e=>e.dataset.new);
+  const miss = [...document.querySelectorAll('[data-miss]:checked')].map(e=>e.dataset.miss);
+  $('apply').disabled = true; $('apply').textContent = 'Updating…';
+  google.script.run.withSuccessHandler(r => {
+      $('apply').textContent = 'Update sheet';
+      const s=$('status'); s.className='status';
+      s.textContent = `Done — ${r.added} added, ${r.flagged} flagged. ${r.stamp}. Eject and grab the next one.`;
+      d.audit = r.stamp; $('lastAudit').textContent = 'Last audit: ' + r.stamp;
+      google.script.run.withSuccessHandler(dd=>{drives=dd;}).getDrives();
+    }).withFailureHandler(e => { $('apply').textContent='Update sheet'; $('apply').disabled=false; showErr(e); })
+    .applyAudit(d.tab, d.drive, adds, miss);
+};
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function showErr(e){ const s=$('status'); s.className='status err'; s.textContent = 'Error: ' + (e && e.message || e); }
+</script>
+</body>
+</html>

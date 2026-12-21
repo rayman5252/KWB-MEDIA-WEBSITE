@@ -69,6 +69,11 @@
       "source": "/f/:slug*",
       "destination": "/blog/",
       "permanent": true
+    },
+    {
+      "source": "/drives",
+      "destination": "/drives/",
+      "permanent": true
     }
   ]
 }
