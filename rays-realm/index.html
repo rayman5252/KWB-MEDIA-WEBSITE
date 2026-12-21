@@ -3915,7 +3915,7 @@ function drawPali(s){   // the stockade art (battered once it is down to half he
   const {x,y}=center(s.c,s.r), i=STRUCT_IMG[k], w=S*1.95, h=w*i.naturalHeight/i.naturalWidth;
   hexPath(x,y,S*0.9); ctx.strokeStyle=FACTIONS[s.team].color; ctx.lineWidth=3; ctx.globalAlpha=s.dim?0.5:0.9; ctx.stroke(); ctx.globalAlpha=1;
   ctx.imageSmoothingQuality='high'; ctx.drawImage(s.dim?structDim(k):i, x-w/2, y+S*0.62-h, w, h);
-  const px=x+S*0.55, py=y-S*0.55; ctx.strokeStyle='#3a2a18'; ctx.lineWidth=Math.max(1.5,S*0.05); ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py-S*0.75); ctx.stroke();   // the builder's pennant
+  const px=x+S*0.66, py=y+S*0.14; ctx.strokeStyle='#3a2a18'; ctx.lineWidth=Math.max(1.5,S*0.05); ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py-S*0.75); ctx.stroke();   // the builder's pennant, planted on the base
   ctx.fillStyle=s.dim?'#666':FACTIONS[s.team].color; ctx.beginPath(); ctx.moveTo(px,py-S*0.75); ctx.lineTo(px+S*0.36,py-S*0.65); ctx.lineTo(px,py-S*0.55); ctx.closePath(); ctx.fill(); ctx.strokeStyle='#1a1008'; ctx.lineWidth=1; ctx.stroke();
   if(s.hp!=null&&s.hp<PALI_HP&&!s.dim){ const bw=S*0.9, bx=x-bw/2, by=y+S*0.66; ctx.fillStyle='#000c'; ctx.fillRect(bx-2,by-2,bw+4,8); ctx.fillStyle='#c9a05a'; ctx.fillRect(bx,by,bw*Math.max(0,s.hp)/PALI_HP,4); }
 }
