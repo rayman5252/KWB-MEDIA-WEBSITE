@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ray's Deep Think | KWB Media LLC</title>
-<meta name="description" content="Ray's Deep Think: A new quote every time you open it, plus Philosopher Smackdown, Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds. Free from KWB Media LLC.">
+<meta name="description" content="Ray's Deep Think: A new quote every time you open it, plus Party Nerd, Philosopher Smackdown, Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds. Free from KWB Media LLC.">
 <link rel="canonical" href="https://www.kwbmedia.com/rays-deep-think/">
 <meta property="og:type" content="website"><meta property="og:title" content="Ray's Deep Think | KWB Media LLC"><meta property="og:description" content="A new quote every time you open it, plus Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds."><meta property="og:url" content="https://www.kwbmedia.com/rays-deep-think/"><meta property="og:image" content="https://www.kwbmedia.com/rays-deep-think/assets/title.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,10 +47,10 @@ h1{margin:0;font:700 clamp(19px,3.4vw,26px)/1.1 Cinzel,Georgia,serif;color:var(-
 /* below the scroll */
 main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:4px 16px 56px}
 .in{animation:up .6s both}@keyframes up{from{opacity:0;transform:translateY(12px)}}
-#menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-#menu button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:112px;padding:14px 8px;border:0;border-radius:3px;background:url(assets/paper.jpg) center/160% 220%;color:var(--ink);font:700 16px/1.2 Cinzel,Georgia,serif;box-shadow:0 5px 14px #000a,inset 0 0 22px #7a4a1a77;transition:transform .15s}
+#menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#menu button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;padding:10px 14px;text-align:left;border:0;border-radius:3px;background:url(assets/paper.jpg) center/160% 220%;color:var(--ink);font:700 16px/1.2 Cinzel,Georgia,serif;box-shadow:0 5px 14px #000a,inset 0 0 22px #7a4a1a77;transition:transform .15s}
 #menu button:hover{transform:translateY(-3px)}
-#menu svg{width:44px;height:44px;flex:none}#menu [data-k=smack] svg{width:70px}
+#menu svg{width:44px;height:44px;flex:none}#menu [data-k=smack] svg{width:64px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 16px}
 .b{min-height:46px;padding:8px 18px;border:1px solid var(--line);border-radius:4px;background:#17120ccc}
 .b:hover{border-color:var(--dim)}
@@ -84,8 +84,9 @@ button.yes{background:#e9d3a0;color:var(--ink);opacity:1}button.no{background:va
 .ring .won{position:relative;transform:scale(1.02)}
 .won::after{content:"Winner";position:absolute;right:10px;bottom:10px;padding:4px 12px;border:3px solid var(--wax);border-radius:4px;color:var(--wax);font:700 19px Cinzel,Georgia,serif;transform:rotate(-9deg);animation:slam .3s both}@keyframes slam{from{opacity:0;transform:rotate(-9deg) scale(2.4)}}
 @media(max-width:560px){.ring{grid-template-columns:1fr;gap:14px}.ring button{min-height:0;padding:16px 18px;gap:8px}.ring button:last-child{padding-top:22px}.ring q{font-size:18px}}
+.pn h2{font-size:18px;margin:16px 0 2px}.pn p{margin:0}
 #hint{text-align:center;color:var(--dim);margin:0 0 14px;font-size:17px}
-@media(max-width:560px){#menu{grid-template-columns:1fr 1fr}#menu button{min-height:88px;flex-direction:row;text-align:left;padding:10px 12px;gap:10px;font-size:15px}#menu svg{width:36px;height:36px}#menu [data-k=smack]{grid-column:1/-1;justify-content:center;min-height:68px}#menu [data-k=smack] svg{width:58px}.card{padding:18px 16px}}
+@media(max-width:560px){#menu{grid-template-columns:1fr 1fr}#menu button{min-height:76px;justify-content:flex-start;padding:8px 10px;gap:9px;font-size:14px}#menu svg{width:36px;height:36px}#menu [data-k=smack] svg{width:46px}.card{padding:18px 16px}}
 #site{text-align:center;margin:0;padding:0 16px 28px}#site a{color:var(--dim);display:inline-block;padding:10px}
 @media(display-mode:standalone){#site{display:none}}
 </style></head><body>
@@ -140,7 +141,8 @@ const ICON={
  real:'<path d="M5 10c6 3 11 3 17 0v14c0 8-4 13-8.500 15C9 37 5 32 5 24z" fill="#3a2713"/><path d="M26 15c6 3 11 3 17 0v14c0 8-4 13-8.500 15C30 42 26 37 26 29z" fill="#a3291c"/><path d="M9 19h3M16 19h3M10 28c2 3 5 3 7 0M30 24h3M37 24h3M31 36c2-3 5-3 7 0" stroke="#ecd3a0" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
  who:'<path d="M12 45c0-7 4-9 9-10v-5c-5-3-7-8-6-14C16 9 20 5 26 5s10 4 10 10l3 7-3 1c0 6-2 9-7 9v3c5 1 9 3 9 10z" fill="#3a2713"/><path d="M15 17c3-1 6-3 8-7 3 3 8 4 13 3" stroke="#a3291c" stroke-width="3.500" fill="none"/>',
  tips:'<path d="M17 12a7 7 0 0 1 14 0" stroke="#3a2713" stroke-width="3" fill="none"/><path d="M12 15h24l-3 5H15zM13 39h22l2 5H11z" fill="#3a2713"/><path d="M16 21h16v17H16z" fill="#f2dca8" stroke="#3a2713" stroke-width="2.500"/><path d="M24 24c4 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#a3291c"/>'};
-const MENU=[['thought','Thought of the day',()=>thought(0)],['real','Real or fake',()=>game('real')],['who','Who said it',()=>game('who')],['tips','Tips from the greats',()=>tips('All')],['smack','Philosopher smackdown',()=>smack()]];
+const MENU=[['thought','Thought of the day',()=>thought(0)],['real','Real or fake',()=>game('real')],['who','Who said it',()=>game('who')],['tips','Tips from the greats',()=>tips('All')],['smack','Philosopher smackdown',()=>smack()],['party','Party nerd',()=>party('All')]];
+ICON.party=`<g transform="rotate(14 24 24)"><path d="M13 5h22c1 11-2 19-11 20C15 24 12 16 13 5z" fill="#f2dca8" stroke="#3a2713" stroke-width="2.500"/><path d="M14 12h20c-1 7-4 11-10 11s-9-4-10-11z" fill="#a3291c"/><path d="M24 25v15M15 43c2-3 5-3 9-3s7 0 9 3z" stroke="#3a2713" stroke-width="3" fill="#3a2713"/></g>`;
 ICON.smack=`<g transform="translate(-6 0)">${ICON.who}</g><g transform="translate(86 0) scale(-1 1)">${ICON.who}</g><path d="M43 4l-8 17h6l-4 15 11-19h-6l5-13z" fill="#a3291c"/>`;
 
 function homeView(fresh){
@@ -243,6 +245,18 @@ function tips(cat){
    <div class="row"><button class="b go" id="nt">Another tip</button><button class="b" id="copy">Copy it</button></div>`);
   M.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>tips(b.textContent)); $('nt').onclick=()=>tips(cat); copyBtn(t);
 }
+/* ---- party nerd: lines to drop in conversation ---- */
+const ROOMS=['All',...new Set(PARTY.map(t=>t.c))]; let used=[];
+function party(room){
+  enter(false,true); const pool=PARTY.filter(t=>room==='All'||t.c===room);
+  let left=pool.filter(t=>!used.includes(t)); if(!left.length){const last=used[used.length-1];used=used.filter(t=>!pool.includes(t));left=pool.length>1?pool.filter(t=>t!==last):pool}
+  const t=pick(left); used.push(t); unroll('\u201C'+t.q+'\u201D',t.w,2.4);
+  panel(`<div class="chips">${ROOMS.map(c=>`<button aria-pressed="${c===room}">${c}</button>`).join('')}</div>
+   <div class="card pn"><p class="src">${t.sp===t.w?'':esc(t.sp)+', in '}${esc(t.s)}</p><h2>When to drop it</h2><p>${esc(t.d)}</p><h2>How to play it</h2><p>${esc(t.l)}</p><h2>If somebody presses you</h2><p>${esc(t.a)}</p>${t.x?`<h2>Don\u2019t blow it</h2><p>${esc(t.x)}</p>`:''}</div>
+   <div class="row"><button class="b go" id="nt">Another line</button><button class="b" id="copy">Copy it</button></div>`);
+  M.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>party(b.textContent)); $('nt').onclick=()=>{top_();party(room)}; copyBtn(t);
+}
+
 /* ---- music: browsers only allow sound after a tap, so it starts on the first one ---- */
 const tune=new Audio(); tune.loop=true; tune.preload='none'; let music=get('music',true), woke=false;
 function sound(){$('snd').setAttribute('aria-pressed',music);
