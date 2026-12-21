@@ -61,6 +61,11 @@
       "permanent": true
     },
     {
+      "source": "/rays-deep-think",
+      "destination": "/rays-deep-think/",
+      "permanent": true
+    },
+    {
       "source": "/over-the-marne",
       "destination": "/over-the-marne/",
       "permanent": true

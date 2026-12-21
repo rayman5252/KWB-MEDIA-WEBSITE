@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ray's Deep Think | KWB Media LLC</title>
+<meta name="description" content="Ray's Deep Think: A new quote every time you open it, plus Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds. Free from KWB Media LLC.">
+<link rel="canonical" href="https://www.kwbmedia.com/rays-deep-think/">
+<meta property="og:type" content="website"><meta property="og:title" content="Ray's Deep Think | KWB Media LLC"><meta property="og:description" content="A new quote every time you open it, plus Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds."><meta property="og:url" content="https://www.kwbmedia.com/rays-deep-think/"><meta property="og:image" content="https://www.kwbmedia.com/rays-deep-think/assets/title.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17120c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Deep Think"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--stone:#17120c;--ink:#3a2713;--sepia:#6b4318;--pale:#f0dfb8;--dim:#cbb686;--wood:#7d3b17;--wax:#a3291c;--line:#6d5530}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:var(--stone) url(assets/wall.jpg) center top/520px;color:var(--pale);font:18px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f0dfb8;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:940px;margin:auto;padding:12px 16px 0;min-height:56px}
+h1{margin:0;font:700 clamp(19px,3.4vw,26px)/1.1 Cinzel,Georgia,serif;color:var(--pale)}
+#home{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:#17120ccc}
+/* the scroll */
+#scroll{position:relative;margin:-6px auto -26px;width:min(100vw,900px,calc((100svh - 270px)*1.5));min-width:min(100vw,520px);aspect-ratio:3/2;container-type:inline-size;overflow:hidden;cursor:pointer;
+ -webkit-mask-image:radial-gradient(ellipse 51% 50% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 51% 50% at 50% 50%,#000 78%,transparent 100%)}
+#scroll video,#scroll img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#scroll.still video,#scroll:not(.still) img{display:none}
+#txt{position:absolute;left:22.5%;right:22.5%;top:26%;bottom:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);opacity:0;transition:opacity .25s}
+#scroll.open #txt{opacity:1;transition:opacity .9s}
+#q{margin:0;font:400 38px/1.2 'Pinyon Script','Snell Roundhand','Apple Chancery',cursive;-webkit-text-stroke:.45px var(--ink)}
+#by{margin:.7em 0 0;font:700 17px/1.25 Cinzel,Georgia,serif;color:var(--sepia)}
+@media(max-width:640px){
+ #scroll{width:100vw;min-width:0;height:min(132vw,calc(100svh - 300px));min-height:400px;aspect-ratio:auto;margin:0 auto;
+  -webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+ #scroll video,#scroll img{--h:calc(min(132vw,max(400px,100svh - 300px))*1.19);width:var(--h);height:126vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+ #txt{left:19%;right:19%;top:19%;bottom:19%}
+ #by{font-size:15px}
+}
+/* below the scroll */
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:4px 16px 56px}
+.in{animation:up .6s both}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+#menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#menu button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:112px;padding:14px 8px;border:0;border-radius:3px;background:url(assets/paper.jpg) center/160% 220%;color:var(--ink);font:700 16px/1.2 Cinzel,Georgia,serif;box-shadow:0 5px 14px #000a,inset 0 0 22px #7a4a1a77;transition:transform .15s}
+#menu button:hover{transform:translateY(-3px)}
+#menu svg{width:44px;height:44px;flex:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 16px}
+.b{min-height:46px;padding:8px 18px;border:1px solid var(--line);border-radius:4px;background:#17120ccc}
+.b:hover{border-color:var(--dim)}
+.go{background:var(--wax);border-color:var(--wax);color:#fff;font-weight:700}
+.go:hover{background:#b93424;border-color:#b93424}
+.card{padding:20px 22px;border-radius:4px;background:#100c07e6;border:1px solid var(--line);margin-bottom:16px}
+.card h2{margin:0 0 8px;font:700 22px/1.2 Cinzel,Georgia,serif}
+.card p{margin:0 0 12px;max-width:66ch}.card p:last-child{margin:0}
+.src{color:var(--dim);font-size:16px}
+.ask{font-style:italic;font-size:21px;line-height:1.35}
+.two,.four{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.two button{min-height:64px;font:700 21px Cinzel,Georgia,serif}
+.four button{min-height:56px;font-size:18px}
+.two button,.four button{border:1px solid var(--line);border-radius:4px;background:#2b1d10;color:var(--pale)}
+.two button:hover:enabled,.four button:hover:enabled{background:#4a2c14}
+button:disabled{cursor:default;opacity:.55}
+button.yes{background:#e9d3a0;color:var(--ink);opacity:1}button.no{background:var(--wax);color:#fff;opacity:1}
+.stat{display:flex;justify-content:space-between;gap:12px;margin:0 2px 10px;color:var(--dim);font-size:17px}
+#bar{height:8px;border-radius:4px;background:#0009;overflow:hidden;margin-bottom:14px}#bar i{display:block;height:100%;width:100%;background:#d8a24a;transform-origin:left}
+.big{font:700 54px/1 Cinzel,Georgia,serif;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+.chips button{min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid var(--line);background:#17120ccc}
+.chips [aria-pressed=true]{background:#e9d3a0;color:var(--ink);border-color:#e9d3a0;font-weight:700}
+#hint{text-align:center;color:var(--dim);margin:0 0 14px;font-size:17px}
+@media(max-width:560px){#menu{grid-template-columns:1fr 1fr}#menu button{min-height:88px;flex-direction:row;text-align:left;padding:10px 12px;gap:10px;font-size:15px}#menu svg{width:36px;height:36px}.card{padding:18px 16px}}
+#site{text-align:center;margin:0;padding:0 16px 28px}#site a{color:var(--dim);display:inline-block;padding:10px}
+@media(display-mode:standalone){#site{display:none}}
+</style></head><body>
+<header><h1>Ray's Deep Think</h1><button id="home" hidden>Back to the scroll</button></header>
+<div id="scroll"><video src="assets/scroll.mp4" muted playsinline preload="auto"></video><img src="assets/scroll.jpg" alt=""><div id="txt" aria-live="polite"><p id="q"></p><p id="by"></p></div></div>
+<main id="m"><p id="hint">Unrolling a few thousand years of opinions…</p></main>
+<p id="site"><a href="../ai-game-fun.html">&larr; KWB Media &middot; AI Game Fun</a></p>
+
+<script src="quotes.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), M=$('m'), S=$('scroll'), V=S.querySelector('video');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('rdt-'+k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem('rdt-'+k,JSON.stringify(v))}catch(e){}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---- scroll: same unrolling video as the Ray's Realm opener ---- */
+let token=0, skip=()=>{};
+function fit(){const T=$('txt'),q=$('q');let f=Math.min(46,S.clientWidth*.058+6);if(innerWidth<=640)f=32;
+  q.style.fontSize=f+'px';while(f>16&&(T.scrollHeight>T.clientHeight+1||$('q').offsetHeight+$('by').offsetHeight+14>T.clientHeight)){f-=1;q.style.fontSize=f+'px'}}
+function unroll(q,by,rate,cb){
+  const t=++token; let done=false;
+  S.classList.remove('open');
+  const show=()=>{if(done||t!==token)return;done=true;clearTimeout(safe);V.onended=V.onerror=null;S.classList.add('open');cb&&cb()};
+  const still=()=>{if(t!==token)return;S.classList.add('still');show()};
+  const safe=setTimeout(still,9000);
+  skip=()=>{if(done||t!==token)return;try{V.pause();V.currentTime=Math.max(0,(V.duration||5)-.05)}catch(e){}show()};
+  setTimeout(()=>{if(t!==token)return;$('q').textContent='\u201C'+q+'\u201D';$('by').textContent=by||'';$('by').hidden=!by;fit();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return still();
+    S.classList.remove('still');V.onended=show;V.onerror=still;
+    try{V.currentTime=0;V.playbackRate=rate;const p=V.play();p&&p.catch(e=>{if(e.name!=='AbortError')still()})}catch(e){still()}
+  },S.dataset.used?260:0);
+  S.dataset.used=1;
+}
+S.onclick=()=>skip();
+addEventListener('keydown',e=>{if(e.key==='Escape')skip()});
+addEventListener('resize',fit); document.fonts&&document.fonts.ready.then(fit);
+
+/* ---- opening quote: never repeats until the whole deck has been seen ---- */
+function nextQuote(){let d=get('deck',[]).filter(i=>i<QUOTES.length);const last=get('last',-1);
+  if(!d.length){d=shuf(QUOTES.map((_,i)=>i));if(d[d.length-1]===last)d.unshift(d.pop())}
+  const i=d.pop();put('deck',d);put('last',i);return QUOTES[i]}
+let cur, stop=()=>{};
+function panel(html){M.innerHTML='<div class="in">'+html+'</div>'}
+function enter(home){stop();stop=()=>{};$('home').hidden=home;scrollTo({top:0})}
+const top_=()=>scrollTo({top:0,behavior:'smooth'});
+
+const ICON={
+ thought:'<circle cx="24" cy="26" r="9" fill="#a3291c"/><path d="M24 5v7M24 40v5M4 26h7M37 26h7M10 12l5 5M38 12l-5 5M10 40l5-5M38 40l-5-5" stroke="#3a2713" stroke-width="3" stroke-linecap="round"/>',
+ real:'<path d="M5 10c6 3 11 3 17 0v14c0 8-4 13-8.500 15C9 37 5 32 5 24z" fill="#3a2713"/><path d="M26 15c6 3 11 3 17 0v14c0 8-4 13-8.500 15C30 42 26 37 26 29z" fill="#a3291c"/><path d="M9 19h3M16 19h3M10 28c2 3 5 3 7 0M30 24h3M37 24h3M31 36c2-3 5-3 7 0" stroke="#ecd3a0" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
+ who:'<path d="M12 45c0-7 4-9 9-10v-5c-5-3-7-8-6-14C16 9 20 5 26 5s10 4 10 10l3 7-3 1c0 6-2 9-7 9v3c5 1 9 3 9 10z" fill="#3a2713"/><path d="M15 17c3-1 6-3 8-7 3 3 8 4 13 3" stroke="#a3291c" stroke-width="3.500" fill="none"/>',
+ tips:'<path d="M17 12a7 7 0 0 1 14 0" stroke="#3a2713" stroke-width="3" fill="none"/><path d="M12 15h24l-3 5H15zM13 39h22l2 5H11z" fill="#3a2713"/><path d="M16 21h16v17H16z" fill="#f2dca8" stroke="#3a2713" stroke-width="2.500"/><path d="M24 24c4 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#a3291c"/>'};
+const MENU=[['thought','Thought of the day',()=>thought(0)],['real','Real or fake',()=>game('real')],['who','Who said it',()=>game('who')],['tips','Tips from the greats',()=>tips('All')]];
+
+function homeView(fresh){
+  enter(true); if(fresh||!cur)cur=nextQuote();
+  const first=!S.dataset.used, menu=()=>{
+    panel(`<div id="menu">${MENU.map(([k,t])=>`<button data-k="${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px"><button class="b" id="story">Who was ${esc(cur.w)}?</button><button class="b" id="again">Another quote</button></div><div id="more"></div>`);
+    MENU.forEach(([k,,f])=>M.querySelector(`[data-k=${k}]`).onclick=f);
+    $('again').onclick=()=>homeView(true);
+    $('story').onclick=()=>{$('more').innerHTML=`<div class="card in"><h2>${esc(cur.w)}, ${esc(cur.y)}</h2><p>${esc(cur.st)}</p><p class="src">From ${esc(cur.s)}</p></div>`;$('story').disabled=true;$('more').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  };
+  if(!first)menu();
+  unroll(cur.q,cur.w,first?1.3:2.4,first?menu:null);
+}
+
+/* ---- thought of the day: same one for everybody, all day ---- */
+function thought(back){
+  enter(false); const d=new Date();d.setDate(d.getDate()-back);
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), t=QUOTES[(n*17)%QUOTES.length];
+  unroll(t.q,t.w,2.4);
+  panel(`<div class="card"><h2>${back?'The thought for ':''}${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</h2><p>${esc(t.tk)}</p><p class="ask">${esc(t.ask)}</p><p class="src">${esc(t.w)}, ${esc(t.s)}</p></div>
+   <div class="row"><button class="b" id="prev">Day before</button>${back?'<button class="b" id="now">Back to today</button>':''}<button class="b" id="copy">Copy it</button></div>`);
+  $('prev').onclick=()=>thought(back+1); if(back)$('now').onclick=()=>thought(0); copyBtn(t);
+}
+function copyBtn(t){$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(`\u201C${t.q}\u201D \u2014 ${t.w}, ${t.s}`);b.textContent='Copied'}catch(x){b.textContent='Copy was blocked here'}}}
+
+/* ---- the two games ---- */
+const N=10;
+const JAB={good:['Correct.','Yes. Show-off.','Right you are.','Got it.','Nailed it.'],bad:['Nope.','Afraid not.','Bold guess. Wrong.','Wrong, but confident.','So close. Not really.'],late:['Time. The philosophers waited longer than you did.','Out of time. Very deep, though.']};
+const RANK=[[10,'Oracle','Flawless. Either you\u2019re brilliant or you wrote the app.'],[8,'Philosopher','Impressive. You may now stroke your chin in public.'],[6,'Promising student','Solid. Plato would let you sit near the front.'],[4,'Village skeptic','You\u2019re asking questions. Answers come later.'],[0,'Man on a barstool','Confident and frequently wrong. History is full of you.']];
+function game(kind){
+  enter(false);
+  const real=shuf(QUOTES), fakeN=4+(Math.random()*3|0);
+  const deck=kind==='real'?shuf([...shuf(FAKES).slice(0,fakeN).map(x=>({...x,fake:1})),...real.slice(0,N-fakeN)]):real.slice(0,N);
+  let i=0,score=0,run=0,best=0,raf=0,on=true; stop=()=>{on=false;cancelAnimationFrame(raf)};
+  const stat=()=>`<div class="stat"><span>${i+1} of ${N}</span><span>Score ${score}</span><span>Streak ${run}</span></div>`;
+  const clock=()=>kind==='who'&&get('clock',true);
+  function ask(){
+    const c=deck[i], opts=kind==='who'?shuf([c.w,...shuf([...new Set(QUOTES.map(x=>x.w))].filter(w=>w!==c.w)).slice(0,3)]):['Real','Fake'];
+    let locked=false;
+    panel(stat()+(kind==='who'?`<div id="bar"${clock()?'':' hidden'}><i></i></div>`:`<p id="hint">Did ${esc(c.w)} really say it?</p>`)+
+      `<div class="${kind==='who'?'four':'two'}">${opts.map(o=>`<button>${esc(o)}</button>`).join('')}</div>`+
+      (kind==='who'?`<div class="row"><button class="b" id="clk">${clock()?'Turn the clock off':'Turn the clock on'}</button></div>`:'')+'<div id="out"></div>');
+    const bs=[...M.querySelectorAll('.two button,.four button')], ans=kind==='who'?c.w:(c.fake?'Fake':'Real');
+    const answer=(v,btn)=>{ if(locked||!on)return; locked=true;cancelAnimationFrame(raf);skip();
+      const ok=v===ans; if(ok){score++;run++;best=Math.max(best,run)}else run=0;
+      bs.forEach((b,k)=>{b.disabled=true;if(opts[k]===ans)b.classList.add('yes')});if(!ok&&btn)btn.classList.add('no');
+      M.querySelector('.stat').outerHTML=stat(); const ck=$('clk');if(ck)ck.parentNode.remove(); const h=$('hint');if(h)h.remove(); const br=$('bar');if(br)br.remove();
+      if(kind==='who'){$('by').textContent=c.w;$('by').hidden=false;fit()}
+      const head=v===null?pick(JAB.late):pick(ok?JAB.good:JAB.bad);
+      $('out').innerHTML=`<div class="card in" role="status"><h2>${esc(head)}</h2><p>${kind==='real'?(c.fake?'Fake. ':'Real. '):`It was ${esc(c.w)}. `}${esc(c.fake?c.t:c.st)}</p><p class="src">${c.fake?'Checked in':'From'} ${esc(c.s)}</p></div><div class="row"><button class="b go" id="nx">${i<N-1?'Next one':'See how you did'}</button></div>`;
+      $('nx').onclick=()=>{i++;i<N?(top_(),ask()):end()};$('nx').focus({preventScroll:true});$('nx').scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+    bs.forEach((b,k)=>b.onclick=()=>answer(opts[k],b));
+    let left=20,prev=0; const tick=ts=>{ if(locked||!on)return; if(clock()){if(prev)left-=Math.min(.25,(ts-prev)/1000);M.querySelector('#bar i').style.transform=`scaleX(${Math.max(0,left/20)})`;if(left<=0)return answer(null)}prev=ts;raf=requestAnimationFrame(tick)};
+    if(kind==='who')$('clk').onclick=e=>{put('clock',!get('clock',true));$('bar').hidden=!clock();e.currentTarget.textContent=clock()?'Turn the clock off':'Turn the clock on'};
+    unroll(c.q,kind==='who'?'':c.w,3,()=>{if(on&&kind==='who'&&!locked)raf=requestAnimationFrame(tick)});
+  }
+  function end(){
+    const old=get('best-'+kind,0), r=RANK.find(x=>score>=x[0]); put('best-'+kind,Math.max(old,score)); top_();
+    unroll(r[2],'',3);
+    panel(`<div class="card"><p class="big">${score} / ${N}</p><h2>${r[1]}</h2><p>Longest streak: ${best}. ${score>old?'That\u2019s a new personal best.':`Your best is ${Math.max(old,score)}.`}</p></div><div class="row"><button class="b go" id="re">Play again</button><button class="b" id="ot">${kind==='real'?'Try Who said it':'Try Real or fake'}</button></div>`);
+    $('re').onclick=()=>game(kind);$('ot').onclick=()=>game(kind==='real'?'who':'real');
+  }
+  ask();
+}
+
+/* ---- tips ---- */
+const CATS=['All',...new Set(TIPS.map(t=>t.c))]; let seen=[];
+function tips(cat){
+  enter(false); const pool=TIPS.filter(t=>cat==='All'||t.c===cat);
+  let left=pool.filter(t=>!seen.includes(t)); if(!left.length){const last=seen[seen.length-1];seen=seen.filter(t=>!pool.includes(t));left=pool.length>1?pool.filter(t=>t!==last):pool}
+  const t=pick(left); seen.push(t); unroll(t.q,t.w,2.4);
+  panel(`<div class="chips">${CATS.map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('')}</div>
+   <div class="card"><h2>Try it today</h2><p class="ask">${esc(t.go)}</p><p>${esc(t.how)}</p><p class="src">${esc(t.w)}, ${esc(t.s)}</p></div>
+   <div class="row"><button class="b go" id="nt">Another tip</button><button class="b" id="copy">Copy it</button></div>`);
+  M.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>tips(b.textContent)); $('nt').onclick=()=>tips(cat); copyBtn(t);
+}
+$('home').onclick=()=>homeView(false);
+/* phones keep home-screen apps asleep instead of closing them: waking up on the main screen counts as opening it */
+let slept=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)slept=Date.now();else if(slept&&Date.now()-slept>5*6e4&&$('home').hidden)homeView(true)});
+homeView(true);
+}
+</script></body></html>
