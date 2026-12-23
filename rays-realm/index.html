@@ -542,7 +542,7 @@ const TYPES = {
             desc:'The many-headed terror of the Dark Host, which has no Dragons. Flies over anything and its heads strike up to 2 hexes away. Hits harder than any dragon: 9 attack.'},
   valkyrie:{name:'Valkyrie', short:'Valkyrie', cost:8, hp:10, atk:8, def:2, mv:3, rng:[1,1], cls:'fly', only:2,
             desc:'A winged shield-maiden who flies over rivers, forests and crags. Fast and hard-hitting.'},
-  ranger:  {name:'Elven Ranger', short:'Ranger', cost:6, hp:8, atk:5, def:0, mv:2, rng:[2,4], cls:'ground', vision:4, only:3, shooter:true,
+  ranger:  {name:'Elven Ranger', short:'Ranger', cost:6, hp:8, atk:6, def:0, mv:2, rng:[2,4], cls:'ground', vision:4, only:3, shooter:true,
             desc:'Elite Emerald Court sharpshooter. Longbow reaches 2–4 hexes and sees 4 hexes, but cannot fire at adjacent foes. Can shoot from aboard a ship.'}
 };
 const SHOP_ORDER = Object.keys(TYPES).filter(k=>!TYPES[k].barb).sort((a,b)=>TYPES[a].cost-TYPES[b].cost);   // recruit menu, cheapest first
@@ -1500,7 +1500,7 @@ function spawnTiles(team,type){
   const myTowers=[...towers].filter(([k,tm])=>tm===team&&!towerSpent(k)).map(([k])=>({k,c:+k.split(',')[0],r:+k.split(',')[1]}));
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     if(unitAt(c,r)||blocked(key(c,r))||tileCost(T.cls,c,r)==null) continue;
-    if(type==='archertower'&&!'.h'.includes(tileCh(c,r))) continue;   // towers go up on open grass or hills only (no forest, crags, mines, keeps or water)
+    if(type==='archertower'&&(!'.h'.includes(tileCh(c,r))||towers.has(key(c,r)))) continue;   // towers go up on open grass or hills only (no forest, crags, mines, keeps, water, or a fort's hex)
     let tw=null;
     const quotaOK=recruitsUsed[team]<recruitQuota(team);
     const nearKeep=owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=maxD);
@@ -1517,7 +1517,7 @@ function towerTiles(team){
   const out=[], mine=units.filter(u=>u.team===team), owned=KEEPS.filter((k,i)=>keepOwner[i]===team);
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     if(!'.h'.includes(tileCh(c,r))||towers.has(key(c,r))||blocked(key(c,r))||traps.has(key(c,r))) continue;   // meadow or hills (a hill fort keeps the hill's defence, sight and high ground)
-    const occ=unitAt(c,r); if(occ&&occ.team!==team) continue;
+    const occ=unitAt(c,r); if(occ&&(occ.team!==team||occ.key==='archertower')) continue;   // never under an Archer Tower: one building per hex
     if(mine.some(u=>hexDist(u,{c,r})<=2)||owned.some(([kc,kr])=>hexDist({c,r},{c:kc,r:kr})<=2)) out.push({c,r});
   }
   return out;
