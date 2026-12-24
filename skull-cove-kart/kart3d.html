@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Skull Cove Kart 3D</title>
+<title>Skull Cove Kart</title>
 <style>
   :root { --gold:#f4c542; --ink:#1b1410; --sea:#0f4c6b; --paper:#f3e3c3; --red:#c8382c; }
   * { box-sizing:border-box; }
@@ -223,6 +223,7 @@
 <div id="rotate"><div class="ico">&#128241;</div><div style="margin-top:14px">ROTATE YOUR PHONE<br>TO LANDSCAPE</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -863,6 +864,7 @@ async function startGame(){
   const active = setup.racers.map((r,i)=>({...r, idx:i})).filter(r => r.on);
   if (!active.some(r => r.idx === setup.driver)) setup.driver = active[0].idx;
   const faces = await Promise.all(active.map(r => loadImg(r.face)));
+  await modelsReady;
   const TD = themeData(theme.id), DF = theme.defaults;
   const pFace = await loadImg(TD.face);
   const vName = (TD.pirateName || DF.pirateName).toUpperCase();
@@ -964,13 +966,13 @@ function decorate(g){
   const XM = theme.id === 'xmas';
   const town = zoneRange('town'), fort = zoneRange('fort'), beach = zoneRange('beach');
   let posterIdx = 0;
-  for (let k=0;k<town.length;k+=14){
+  for (let k=0;k<town.length;k+=18){
     const p = S[town[k]];
     [-1,1].forEach(s => {
       const d = HW + p.z.shoulder + 60, x = p.x + p.nx*s*d, y = p.y + p.ny*s*d;
       if (!clearOfTrack(x,y,45)) return;
-      props.push({ t:'house', x, y, a:p.a, c:(k/14|0) });
-      if ((k/14|0) % 2 === 0){ const pd = HW + p.z.shoulder + 4; posterSpots.push({ x:p.x+p.nx*s*pd, y:p.y+p.ny*s*pd, a:p.a, side:s, who: posterIdx++ }); }
+      props.push({ t:'house', x, y, a:p.a, side:s, c:(k/18|0) });
+      if ((k/18|0) % 2 === 0){ const pd = HW + p.z.shoulder + 4; posterSpots.push({ x:p.x+p.nx*s*pd, y:p.y+p.ny*s*pd, a:p.a, side:s, who: posterIdx++ }); }
     });
   }
   signSpots.push({ i:town[Math.floor(town.length*0.35)], side:1, text: cfg.signs.tavern, kind:'tavern' });
@@ -979,8 +981,8 @@ function decorate(g){
   for (let k=0;k<fort.length;k+=5){ const p = S[fort[k]]; [-1,1].forEach(s => { const d = HW+p.z.shoulder+22, x=p.x+p.nx*s*d, y=p.y+p.ny*s*d; if (clearOfTrack(x,y,10)) props.push({ t:'block', x, y, a:p.a, c:k/5 }); }); }
   const fm = S[fort[Math.floor(fort.length*0.5)]];
   cannonPos = { x: fm.x - fm.nx*(HW+fm.z.shoulder+90), y: fm.y - fm.ny*(HW+fm.z.shoulder+90) };
-  beach.forEach((i,k) => { if (k%9) return; const p=S[i]; const s = (k/9)%2?1:-1; const d = HW+p.z.shoulder*0.75+Math.random()*30; props.push({ t: XM?'pine':'palm', x:p.x+p.nx*s*d, y:p.y+p.ny*s*d, s:1 }); });
-  for (let i=0;i<110;i++){ const x = 600+Math.random()*1900, y = 650+Math.random()*1150; if (pointOnLandInterior(x,y) && clearOfTrack(x,y,40)) props.push({ t: XM?'pine':'palm', x, y, s:0.8+Math.random()*0.7 }); }
+  beach.forEach((i,k) => { if (k%14) return; const p=S[i]; const s = (k/14)%2?1:-1; const d = HW+p.z.shoulder*0.75+Math.random()*30; props.push({ t: XM?'pine':'palm', x:p.x+p.nx*s*d, y:p.y+p.ny*s*d, s:1 }); });
+  for (let i=0;i<45;i++){ const x = 600+Math.random()*1900, y = 650+Math.random()*1150; if (pointOnLandInterior(x,y) && clearOfTrack(x,y,40)) props.push({ t: XM?'pine':'palm', x, y, s:0.8+Math.random()*0.7 }); }
   const lp = S[Math.floor(N*0.04)];
   props.push({ t: XM?'tree':'lighthouse', x: lp.x + lp.nx*(HW+140), y: lp.y + lp.ny*(HW+140) });
 }
@@ -1517,8 +1519,33 @@ const cylG = (rt,rb,h,n=10) => geo(`c${rt},${rb},${h},${n}`, () => new THREE.Cyl
 const sphG = r => geo(`s${r}`, () => new THREE.SphereGeometry(r,14,10));
 function add(parent, g, c, x=0, y=0, z=0){ const m = new THREE.Mesh(g, typeof c === 'string' ? mat(c) : c); m.position.set(x,y,z); parent.add(m); return m; }
 function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
-function panel(parent, w, h, tex, x, y, z){ return add(parent, geo(`p${w},${h}`, () => new THREE.PlaneGeometry(w,h)), new THREE.MeshBasicMaterial({ map:tex, side:THREE.DoubleSide, transparent:true }), x, y, z); }
+function panel(parent, w, h, tex, x, y, z){
+  const g = geo(`p${w},${h}`, () => new THREE.PlaneGeometry(w,h)), m = new THREE.MeshBasicMaterial({ map:tex, transparent:true });
+  const front = add(parent, g, m, x, y, z); add(front, g, m, 0, 0, -0.2).rotation.y = Math.PI;   // readable from both sides
+  return front; }
 
+/* FAL-made models: [size, turn so the front faces +x, size measured along] */
+const MODEL_DEF = { kart:[48,Math.PI/2,'long'], pirate:[56,Math.PI,'long'], krampus:[52,Math.PI/2,'long'], chest:[28,0,'long'],
+  palm:[120,0,'tall'], pine:[105,0,'tall'], house:[135,0,'tall'], lighthouse:[280,0,'tall'] };
+const MODELS = {};
+function loadModel(name){
+  return new Promise(res => {
+    if (!window.THREE || !THREE.GLTFLoader) return res();
+    new THREE.GLTFLoader().load('assets/models/' + name + '.glb', gl => {
+      const [size, yaw, how] = MODEL_DEF[name], obj = gl.scene;
+      obj.traverse(o => { if (!o.isMesh) return; const map = o.material.map; if (map) map.encoding = THREE.LinearEncoding;
+        if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+        o.material = new THREE.MeshLambertMaterial({ map, side:THREE.DoubleSide }); });
+      const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+      obj.position.set(obj.position.x - c.x, obj.position.y - b.min.y, obj.position.z - c.z);
+      const turn = new THREE.Group(); turn.add(obj); turn.rotation.y = yaw;
+      const root = new THREE.Group(); root.add(turn); root.scale.setScalar(size / (how === 'tall' ? sz.y : Math.max(sz.x, sz.z)));
+      MODELS[name] = root; res();
+    }, undefined, () => res());   // a missing model falls back to the block shapes
+  });
+}
+const modelsReady = Promise.race([Promise.all(Object.keys(MODEL_DEF).map(loadModel)), new Promise(r => setTimeout(r, 20000))]);
+function model(parent, name){ const m = MODELS[name].clone(true); parent.add(m); return m; }
 function init3D(){
   if (R3) return true;
   if (!window.THREE){ alert('The 3D library did not load. Check your connection and reload.'); return false; }
@@ -1532,7 +1559,7 @@ function build3D(worldCanvas){
   const XM = theme.id === 'xmas';
   const scene = R3.scene = new THREE.Scene();
   const sky = XM ? '#8fa9c9' : '#8fd0ee';
-  scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 900, 3200);
+  scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 700, 2000);
   scene.add(new THREE.HemisphereLight('#ffffff', '#6b6250', 0.85));
   const sun = new THREE.DirectionalLight('#ffffff', 0.55); sun.position.set(0.6, 1, 0.35); scene.add(sun);
   // sea beyond the map, then the painted map as the ground
@@ -1543,9 +1570,12 @@ function build3D(worldCanvas){
   ground.rotation.x = -Math.PI/2;
 
   const roofs = XM ? ['#9c2a2a','#2f5d7c','#1d6b44','#7a4a2a','#5c2f7c'] : ['#8d3b2a','#2f5d7c','#6b4a2a','#4b6b3a','#7c2f5d'];
+  V3.far = [];
   props.forEach(o => {
-    const G = new THREE.Group(); G.position.set(o.x, 0, o.y); G.rotation.y = -(o.a || 0); scene.add(G);
-    if (o.t === 'house'){
+    const G = new THREE.Group(); G.position.set(o.x, 0, o.y); G.rotation.y = -(o.a || 0); scene.add(G); V3.far.push(G);
+    if (o.t === 'house' && !XM && MODELS.house){ if (o.side > 0) G.rotation.y += Math.PI; model(G, 'house'); }
+    else if ((o.t === 'palm' || o.t === 'pine' || o.t === 'lighthouse') && MODELS[o.t]){ G.scale.setScalar(o.s || 1); G.rotation.y = (o.x + o.y) % 6.28; model(G, o.t); }
+    else if (o.t === 'house'){
       add(G, boxG(90,60,72), XM ? '#c9b59a' : '#e3cfa6', 0, 30, 0);
       add(G, geo('roof', () => new THREE.ConeGeometry(70, 42, 4)), XM ? '#f5f9ff' : roofs[o.c % 5], 0, 81, 0).rotation.y = Math.PI/4;
       [-37,37].forEach(z => { [-24,24].forEach(x => add(G, boxG(16,18,1), XM ? '#ffdc78' : '#3b5566', x, 34, z)); add(G, boxG(18,30,1.5), roofs[o.c % 5], 0, 15, z); });
@@ -1610,6 +1640,8 @@ function build3D(worldCanvas){
 function makeKartMesh(k){
   const XM = theme.id === 'xmas', G = new THREE.Group(), B = new THREE.Group(); G.add(B);
   const col = k.pirate ? '#1a1a1a' : k.color;
+  const which = k.pirate ? (XM ? 'krampus' : 'pirate') : 'kart';
+  if (MODELS[which]) return modelKart(G, B, k, which, col);
   const sh = add(G, geo('shadow', () => new THREE.CircleGeometry(22, 16)), geo('shadowM', () => new THREE.MeshBasicMaterial({ color:'#000', transparent:true, opacity:0.3 })), 0, 0.6, 0); sh.rotation.x = -Math.PI/2;
   add(B, boxG(34,8,20), col, -1, 9, 0); add(B, boxG(12,5,14), col, 21, 8, 0); add(B, boxG(10,3,4), k.pirate ? '#c8382c' : '#ffffff', 19, 12, 0);
   add(B, boxG(4,3,26), '#222222', 28, 6, 0); add(B, boxG(6,3,26), col, -19, 17, 0); add(B, boxG(3,8,3), '#222222', -18, 13, 0);
@@ -1621,6 +1653,21 @@ function makeKartMesh(k){
   else if (theme.santaHats){ add(B, geo('hat', () => new THREE.ConeGeometry(7,14,8)), '#d1102b', -8, 43, 0).rotation.z = 0.7; add(B, sphG(2.6), '#ffffff', -13, 47, 0); }
   G.userData.body = B;
   G.userData.flame = add(B, geo('flame', () => new THREE.ConeGeometry(6,22,8)), geo('flameM', () => new THREE.MeshBasicMaterial({ color:'#ffa726' })), -30, 10, 0);
+  G.userData.flame.rotation.z = Math.PI/2;
+  return G;
+}
+function modelKart(G, B, k, which, col){
+  const XM = theme.id === 'xmas';
+  const sh = add(G, geo('shadow', () => new THREE.CircleGeometry(22, 16)), geo('shadowM', () => new THREE.MeshBasicMaterial({ color:'#000', transparent:true, opacity:0.3 })), 0, 0.6, 0); sh.rotation.x = -Math.PI/2;
+  const m = model(B, which);
+  if (which === 'kart') m.traverse(o => { if (o.isMesh){ o.material = o.material.clone(); o.material.color.set(col); o.material.emissive.set(col).multiplyScalar(0.06); } });
+  const y = which === 'kart' ? 0 : which === 'pirate' ? 3 : 4, x = which === 'pirate' ? -5 : -4;
+  add(B, boxG(9,11,13), k.pirate ? '#5a1f1f' : '#2b3a55', x, 15 + y, 0);
+  add(B, sphG(8.5), col, x + 1, 27 + y, 0); add(B, boxG(3,5,11), '#10181c', x + 8.5, 27 + y, 0); add(B, boxG(13,1.5,3), '#eeeeee', x + 1, 35.5 + y, 0);
+  if (k.pirate && XM) [-1,1].forEach(s => { add(B, cylG(0.5,3,16,6), '#a07a52', x + 1, 38 + y, s*7).rotation.x = s*0.6; });
+  else if (!k.pirate && theme.santaHats){ add(B, geo('hat', () => new THREE.ConeGeometry(7,14,8)), '#d1102b', x - 2, 40, 0).rotation.z = 0.7; add(B, sphG(2.6), '#ffffff', x - 7, 44, 0); }
+  G.userData.body = B;
+  G.userData.flame = add(B, geo('flame', () => new THREE.ConeGeometry(6,22,8)), geo('flameM', () => new THREE.MeshBasicMaterial({ color:'#ffa726' })), -34, 10, 0);
   G.userData.flame.rotation.z = Math.PI/2;
   return G;
 }
@@ -1654,7 +1701,7 @@ function renderRace(){
   cam.position.set(player.x - cx*back + jx, 68 + jy, player.y - cz*back);
   cam.lookAt(player.x + cx*110, 14, player.y + cz*110);
 
-  pooled('chest', chests.filter(c => c.t <= 0), () => { const G = new THREE.Group(); add(G, boxG(22,18,22), XM ? '#d1102b' : '#8d5524'); add(G, boxG(23,4,23), '#f4c542'); add(G, boxG(5,19,23), '#f4c542'); return G; },
+  pooled('chest', chests.filter(c => c.t <= 0), () => { const G = new THREE.Group(); if (!XM && MODELS.chest){ model(G, 'chest').position.y = -10; return G; } add(G, boxG(22,18,22), XM ? '#d1102b' : '#8d5524'); add(G, boxG(23,4,23), '#f4c542'); add(G, boxG(5,19,23), '#f4c542'); return G; },
     (m,c) => { m.position.set(c.x, 17 + Math.sin(raceT*4 + c.x)*3, c.y); m.rotation.y = raceT*1.6; });
   pooled('barrel', hazards.filter(h => h.kind !== 'oil'), () => { const G = new THREE.Group(); add(G, cylG(13,13,28,12), XM ? '#7b1fa2' : '#6d4c41', 0, 14, 0); add(G, cylG(14,14,4,12), XM ? '#ffd23b' : '#c62828', 0, 15, 0); return G; },
     (m,h) => m.position.set(h.x, 0, h.y));
@@ -1668,6 +1715,14 @@ function renderRace(){
   const T = cannon.target; V3.ring.visible = V3.ball.visible = !!T;
   if (T){ const k = 1 - T.t/1.4; V3.ring.position.set(T.x, 2, T.y); V3.ball.position.set(cannonPos.x + (T.x-cannonPos.x)*k, 30 + Math.sin(k*Math.PI)*260, cannonPos.y + (T.y-cannonPos.y)*k); }
 
+  // slow device: draw less far, then drop the resolution
+  const P = R3.perf || (R3.perf = { t:now, n:0, far:1900 });
+  P.n++;
+  if (now - P.t > 3000){ const fps = P.n * 1000 / (now - P.t);
+    if (!document.hidden && fps > 55) P.far = Math.min(1900, P.far + 150);
+    if (!document.hidden && now - P.t < 6000 && fps < 40){ P.far = Math.max(1100, P.far - 300); if (fps < 28){ R3.renderer.setPixelRatio(1); R3.w = 0; } }
+    P.t = now; P.n = 0; }
+  V3.far.forEach(G => { G.visible = Math.hypot(G.position.x - cam.position.x, G.position.z - cam.position.z) < P.far; });
   R3.renderer.render(scene, cam);
   // flat overlay: name tags, taunts, snow and the usual HUD
   const g = ctx; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(DPR,0,0,DPR,0,0); g.lineJoin = 'round';
