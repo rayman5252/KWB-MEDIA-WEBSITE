@@ -351,7 +351,7 @@
     <li><b>Forts:</b> pay 25 gold to build one on any grass or hill hex near your units (a hill fort keeps the hill's defence, sight and high ground). It gives +2 defence to your unit standing there, +2 supply, fires a volley of arrows at the start of your turn (an enemy within 4 hexes takes a hit like an Archer Tower's), and lets you recruit two units per turn on adjacent hexes (even a ship, if water is adjacent). It collapses if that unit is slain, and is razed if an enemy steps on it. Keeps give +2 and recruit without limit; each fort recruits two units per turn.</li>
     <li><b>Disband:</b> select one of your units and press Disband (press again to confirm) to release it from your army and free its supply slot. Undo brings it back the same turn.</li>
     <li><b>Scriptorium (Normal and Long Game maps):</b> raise one on any open hex you can see (30 gold) to research technologies: armour, whetstones, dirigibles and a secret of your own army. Each discovery is paid for up front and lands at a random time, and a fire can destroy the work. If an enemy ends a move on your Scriptorium it is captured: you lose your newest discovery and the capturer learns one.</li>
-    <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 3 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy, and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
+    <li><b>Mana &amp; Wizards:</b> each keep you hold gives 1 mana a turn, each mana crystal mine you hold gives 3 (seize them like gold mines), and a Scriptorium gives 1. Mana pays for research and for Wizard spells, which a Wizard casts instead of attacking: Heal (3), Flash (6) stuns an enemy (it loses its next turn and cannot strike back), and Chain Lightning (9) leaps between up to four enemies. A Wizard beside a crystal mine mends 2 health a turn.</li>
     <li><b>Fog of war:</b> every army, yours and theirs, sees only 3 hexes around its units, keeps and forts (scouts and archer towers see 4). Explored ground stays revealed, but enemies in the dark are hidden.</li>
     <li><b>Healing:</b> wounded units that stay out of battle recover 5% of their health each turn, or 10% if they end within 2 hexes of a keep or fort you hold.</li>
     <li>Defenders counter-attack if the attacker is within their range and in their line of sight.</li>
@@ -588,7 +588,7 @@ const crystalsOf = t => MINES.filter(m=>m.mana&&mineOwner.get(key(m.c,m.r))===t)
 const manaIncome = t => keepsOf(t)*(t===0?2:1) + (scripOf(t)?1:0) + MANA_CRYSTAL*crystalsOf(t);
 const SPELLS = {
   heal:     {name:'Heal',            cost:3, color:'#7ee07a', desc:'Restores 6 health to a friendly unit within 3 hexes.'},
-  flash:    {name:'Flash',           cost:6, color:'#fff3a0', desc:'Stuns an enemy within 3 hexes: it cannot move or attack on its next turn.'},
+  flash:    {name:'Flash',           cost:6, color:'#fff3a0', desc:'Stuns an enemy within 3 hexes: it cannot move or attack on its next turn, or strike back before then.'},
   lightning:{name:'Chain Lightning', cost:9, color:'#8fc8ff', desc:'Strikes an enemy within 3 hexes for 6 damage, then leaps to up to 3 more nearby enemies for 5, 4 and 3. Ignores armour. Never hits your own units.'}
 };
 const SPELL_RANGE = 3, CHAIN_DMG = [6,5,4,3];
@@ -1466,6 +1466,7 @@ function calcDmg(a,d,charge){
   return Math.max(1,atk-def);
 }
 const chargeOf = (a,steps) => !!a.type.charge && steps>=2;
+const stunned = u => u.stun>0;   // caught by Flash: loses its next turn, and until then it cannot strike back
 const shootersOn = s => s.cargo.filter(p=>p.type.shooter);
 // Only siege engines, dragons (and their Dwarf counterpart, the Steam Tank) and Wizard magic can damage a ship itself
 const breaksHulls = a => !!a.type.siege || a.key==='wizard' || a.key==='steamtank';
@@ -1478,6 +1479,7 @@ function victimOf(a,t){
 function counterInfo(a,d,dmgToD){
   const v=victimOf(a,d)||d;
   if(v===d&&d.hp-dmgToD<=0) return 0;
+  if(stunned(d)) return 0;   // a stunned piece (or ship, with everyone aboard) never fires back
   if(d.cargo.length) return shootersOn(d).filter(p=>!(p===v&&v.hp<=dmgToD)&&shotClear(p,d.c,d.r,a)).reduce((n,p)=>n+calcDmg(p,a,false),0);   // archers aboard answer any attack they can see, from any distance
   const hit=a.aboard&&breaksHulls(d)?a.aboard:a;
   if(d.type.noattack||swimming(d,d.c,d.r)) return 0;   // a swimmer can't strike back
@@ -2481,7 +2483,7 @@ async function performAttack(a,d){
   if(chargeOf(a,steps)&&(unitVisible(a)||unitVisible(d))) log(`${a.name} charges!`,'sys');
   await strike(a,v,dmg,false);
   if(d.hp>0 && a.hp>0){
-    if(d.cargo.length){   // return fire from every archer aboard the ship that was attacked
+    if(d.cargo.length&&!stunned(d)){   // return fire from every archer aboard the ship that was attacked
       for(const p of shootersOn(d)){ if(a.hp<=0) break; p.c=d.c; p.r=d.r; await strike(p,a,calcDmg(p,a,false),true); }
     } else { const c=counterInfo(a,d,0); if(c) await strike(d,a.aboard&&breaksHulls(d)?a.aboard:a,c,true); }
   }
@@ -3518,7 +3520,7 @@ function previewFor(t){
   if(!sel||spellMode||!targets.includes(t)) return '';
   const steps=sel.steps, v=victimOf(sel,t)||t, dmg=calcDmg(sel,v,chargeOf(sel,steps));
   const ctr=counterInfo(sel,t,dmg);
-  return `<b>Attack:</b> ${dmg} damage${v!==t?` to the ${v.type.short} aboard`:''}${dmg>=v.hp?' — <b>lethal!</b>':''}${ctr?` · counter ${ctr}`:''}${chargeOf(sel,steps)?' · charge bonus':''}`;
+  return `<b>Attack:</b> ${dmg} damage${v!==t?` to the ${v.type.short} aboard`:''}${dmg>=v.hp?' — <b>lethal!</b>':''}${ctr?` · counter ${ctr}`:stunned(t)?' · stunned, no counter':''}${chargeOf(sel,steps)?' · charge bonus':''}`;
 }
 const COIN = '<i class="coin" role="img" aria-label="gold"></i>';
 function setHTML(id,html){ const el=document.getElementById(id); if(el.dataset.html!==html){ el.dataset.html=html; el.innerHTML=html; } return el; }
