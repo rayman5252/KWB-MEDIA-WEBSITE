@@ -908,7 +908,7 @@ function packUnit(u){
 const canSave = () => gameStarted && !MP && !TUT && !over && side===ME && !busy && MAP.length>0;
 const myFog = () => ({explored:[...explored], seenMine:[...seenMine], seenKeep:[...seenKeep], seenTower:[...seenTower], seenScrip:[...seenScrip], seenWall:[...seenWall], seenPali:[...seenPali], barbSeen:[...barbSeen]});
 function packState(){
-  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, godUsed, recruitsUsed, elim, keepOwner, seenKeep,
+  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, godUsed, godBonus, recruitsUsed, elim, keepOwner, seenKeep,
     mineOwner:[...mineOwner], walls:[...walls], seenWall:[...seenWall], wallsBuilt, palis:[...palis], seenPali:[...seenPali], traps:[...traps], freeing, towers:[...towers], scrip:[...scrip], seenScrip:[...seenScrip], techs, research, towerUsed:[...towerUsed], explored:[...explored], seenMine:[...seenMine], seenTower:[...seenTower],
     barbSeen:[...barbSeen], omenNow, omenNext, omenLast, armies:activeArmies, lastPay,
     aiFog:aiFog.map(F=>F&&{explored:[...F.explored], seenMine:[...F.seenMine], seenKeep:F.seenKeep}),
@@ -935,7 +935,7 @@ function restoreState(d){
   units=d.units.map(o=>unpack(o)).filter(Boolean);
   uid=Math.max(d.uid||0,...units.flatMap(u=>[u.id,...u.cargo.map(c=>c.id)]));
   turn=d.turn; side=d.side??ME; sel=null; hover=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; boardShips=[]; busy=false; over=false; effects=[]; proj=null;
-  gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); godUsed=padArmy(d.godUsed,false); godAim=null; lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
+  gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); godUsed=padArmy(d.godUsed,false); godBonus=padArmy(d.godBonus,0); godAim=null; lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
   walls=new Map(d.walls||[]); seenWall=new Map(d.seenWall||[]); wallsBuilt=d.wallsBuilt||0;
   palis=new Map((d.palis||[]).map(([k,v])=>[k,{...v}])); seenPali=new Map(d.seenPali||[]); traps=new Map((d.traps||[]).map(([k,v])=>[k,{...v}])); workMode=null;
   freeing=perArmy(()=>({wall:0,pali:0,trap:0})); (d.freeing||[]).forEach((f,i)=>{ if(f&&freeing[i]) freeing[i]={wall:f.wall|0,pali:f.pali|0,trap:f.trap|0}; });
@@ -1340,7 +1340,7 @@ function newGame(seed){
   activeArmies=perArmy(false); seats.forEach(t=>{ if(isArmy(t)) activeArmies[t]=true; });
   units = seats.flatMap((team,i)=>isArmy(team)?ROSTERS[team].map((type,n)=>{ const sp=START[i][n]; return sp&&makeUnit(type,team,sp.c,sp.r); }).filter(Boolean):[]);
   turn=1; side=MP?Math.min(ME,MP.foe):ME; sel=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; busy=false; over=false; effects=[]; proj=null;
-  godUsed=perArmy(false); godAim=null; gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
+  godUsed=perArmy(false); godBonus=perArmy(0); godAim=null; gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
   omenNow=null; omenLast=null; stopAmbience(); omenNext=rollOmen(2); refreshOmenPanel(); loadOmenSfx();
   explored=new Set(); visible=new Set(); seenMine=new Map(); seenKeep=[null,null,null,null]; seenTower=new Map();
   MINES.forEach(m=>{ const o=info.owners[key(m.c,m.r)]; mineOwner.set(key(m.c,m.r),o!=null&&isArmy(seats[o])?seats[o]:null); });
@@ -2228,7 +2228,7 @@ const GODS = {
 };
 const GOD_IMG = {};
 for(const t in GODS){ const i=new Image(); i.src='assets/god_'+GODS[t].art+'.webp'; GOD_IMG[t]=i; }
-let godUsed=perArmy(false), godAim=null;   // godAim: {cells,aim,armed} while you are choosing where it falls
+let godUsed=perArmy(false), godBonus=perArmy(0), godAim=null;   // godAim: {cells,aim,armed} while you are choosing where it falls
 const rawNeighbors = (c,r) => { const q=toCube(c,r); return DIRS.map(([x,y,z])=>fromCube({x:q.x+x,y:q.y+y,z:q.z+z})); };
 // the aimed hex and two neighbours, leaning towards the given angle
 function godCells(c,r,ang){
@@ -2268,7 +2268,7 @@ function godPlan(cells){
 
 async function godStrike(t,cells,apply){   // apply=false replays the show in head-to-head games
   const G=GODS[t], M=godMid(cells), seen=t===ME||cells.some(q=>isVis(q.c,q.r)), fast=FX.reduced;
-  if(apply){ godUsed[t]=true; mana[t]-=GOD_COST; undoSnap=null; mpRec({k:'god',t,cells}); }
+  if(apply){ if(godBonus[t]>0) godBonus[t]--; else { godUsed[t]=true; mana[t]-=GOD_COST; } undoSnap=null; mpRec({k:'god',t,cells}); }
   const plan=godPlan(cells);
   let fx=null;
   if(seen){
@@ -2403,7 +2403,7 @@ function godZoom(now){
 }
 
 // ---- choosing where yours falls
-const godReady = () => isArmy(ME)&&!TUT&&!over&&!busy&&side===ME&&!godUsed[ME]&&mana[ME]>=GOD_COST;
+const godReady = () => isArmy(ME)&&!TUT&&!over&&!busy&&side===ME&&(godBonus[ME]>0||(!godUsed[ME]&&mana[ME]>=GOD_COST));
 function toggleGod(){
   if(godAim){ godAim=null; refreshUI(); return; }
   if(!godReady()) return;
@@ -2435,9 +2435,9 @@ function godPanel(){
   if(godAim&&(side!==ME||!show)) godAim=null;
   let html='';
   if(show){
-    const used=godUsed[ME], ready=godReady();
-    const note=used?'Your god has answered. Once per game.':godAim?(godAim.armed?'Click the marked hexes again to strike. Esc cancels.':'Point at the map; move around a hex to turn the shape. Click to mark it.'):mana[ME]<GOD_COST?`Once per game. ${GOD_COST-mana[ME]} more mana needed.`:'Once per game. Destroys all in 3 hexes, friend or foe.';
-    html=`<h3><span>Wrath of your god</span><span>🔮 ${mana[ME]} / ${GOD_COST}</span></h3><div class="grid"><button class="sec ${godAim?'on':''}" style="grid-column:1/3;border-color:${G.color}" ${ready||godAim?'':'disabled'}><span>✦ ${G.name}</span><span>${used?'spent':GOD_COST+' 🔮'}</span></button></div><p style="margin:4px 2px 0;font-size:.82em;opacity:.8">${note}</p>`;
+    const gift=godBonus[ME], used=godUsed[ME]&&!gift, ready=godReady();
+    const note=used?'Your god has answered. Once per game.':godAim?(godAim.armed?'Click the marked hexes again to strike. Esc cancels.':'Point at the map; move around a hex to turn the shape. Click to mark it.'):gift?'A gift from above: costs no mana. Destroys all in 3 hexes, friend or foe.':mana[ME]<GOD_COST?`Once per game. ${GOD_COST-mana[ME]} more mana needed.`:'Once per game. Destroys all in 3 hexes, friend or foe.';
+    html=`<h3><span>Wrath of your god</span><span>🔮 ${mana[ME]} / ${GOD_COST}</span></h3><div class="grid"><button class="sec ${godAim?'on':''}" style="grid-column:1/3;border-color:${G.color}" ${ready||godAim?'':'disabled'}><span>✦ ${G.name}</span><span>${gift?'free'+(gift>1?' ×'+gift:''):used?'spent':GOD_COST+' 🔮'}</span></button></div><p style="margin:4px 2px 0;font-size:.82em;opacity:.8">${note}</p>`;
   }
   setHTML('god',html); const b=el.querySelector('button'); if(b) b.onclick=toggleGod;
 }
@@ -2517,6 +2517,13 @@ function secretDragon(){
   const p=center(c,r); effects.push({ring:true,x:p.x,y:p.y-S*0.3,t0:performance.now(),life:700,color:'#ff6a1a'}); addText(p.x,p.y-S*1.4,ME===DWARF?'The forges answer!':'A dragon answers!','#ff9a3a');
   log(`${ME===DWARF?'A Steam Tank rolls out of the forges':'A dragon answers your call'}. It rests at your keep until next turn.`,'t'+ME); sfx('recruit'); sfx('fire');
   clearSel(); recruitType=null; spawnSet=[]; updateVision(); refreshUI();
+}
+
+function secretHand(){
+  if(!gameStarted||busy||over||TUT||side!==ME||!isArmy(ME)) return;
+  godBonus[ME]++; undoSnap=null;
+  log(`The heavens owe you a favour: one more ${GODS[ME].name}.`,'t'+ME); sfx('magic'); spellFlash=0.6;
+  refreshUI();
 }
 
 // ---------------------------------------------------------------- player input
@@ -4278,6 +4285,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
     if(mpReplaying){ if(e.key===' '||e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); mpFast=true; } return; }
     if(/^[0-9]$/.test(e.key)) cheatBuf=(cheatBuf+e.key).slice(-4);
     else if(e.key==='Enter'&&cheatBuf==='5252'){ e.preventDefault(); cheatBuf=''; secretDragon(); return; }   // ssh. don't tell the barbarians
+    else if(e.key==='Enter'&&cheatBuf==='6356'){ e.preventDefault(); cheatBuf=''; secretHand(); return; }
     else if(e.key!=='Shift') cheatBuf='';
     if(e.key==='Escape'&&!busy){ inspected=null; if(sel) clearSel(); recruitType=null; spawnSet=[]; refreshUI(); }
     if((e.key===' '||e.key==='w')&&sel&&!busy){ e.preventDefault(); finishUnit(sel); }
