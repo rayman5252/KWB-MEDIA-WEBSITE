@@ -453,6 +453,21 @@ const xmas=()=>xmasSeason()&&!xmasOff;
 const SLEIGH=new Image(); if(xmasSeason()) SLEIGH.src='assets/sleigh.webp';
 const santaTurn=()=>3+(Math.abs(mapSeed)%5);   // the same visit turn for both players online
 let santa=null;
+// for Christmas week the Frost Giants are Krampus: same strength, new face and name
+const giantName=()=>xmas()?'Krampus':'Frost Giant', giantsName=n=>n>1?n+(xmas()?' Krampuses':' Frost Giants'):(xmas()?'Krampus':'A Frost Giant');
+const KRAMPUS_IMG=new Image(); if(xmasSeason()) KRAMPUS_IMG.src='assets/krampus.webp';
+let giantText=null;   // the everyday Frost Giant wording, kept so it can come back
+function dressGiants(){
+  const T=TYPES.frostgiant, O=OMENS.giants;
+  giantText=giantText||{T:{name:T.name,short:T.short,desc:T.desc},O:{name:O.name,rule:O.rule,flavor:O.flavor,icon:O.icon}};
+  Object.assign(T,xmas()?{name:'Krampus',short:'Krampus',desc:'The horned terror of midwinter, loose for Christmas week. 30 health, 9 attack and 3 defence, and he punishes anyone, any army. Slow, but he will walk the whole map. He slinks back to the mountains after 6 rounds. Slay him for a bounty of 15 gold.'}:giantText.T);
+  Object.assign(O,xmas()?{name:'Krampus Spotted',rule:'Krampus appears on the map and attacks anyone, then retreats to the mountains after 6 rounds. Slay him for 15 gold.',flavor:'Chains rattle on the high peaks. Somebody has been naughty.',icon:'krampus'}:giantText.O);
+  const li=[...document.querySelectorAll('#title li')].find(e=>e.textContent.startsWith('Omens:'));
+  if(li){ giantText.li=giantText.li||li.innerHTML; li.innerHTML=xmas()?giantText.li.replace(/Frost Giants Spotted:.*$/,'Krampus Spotted: Krampus appears, marches on the nearest army and attacks anyone, then retreats to the mountains after 6 rounds; slay him for 15 gold.'):giantText.li; }
+  giantText.tip=giantText.tip||TIPS.giant; TIPS.giant=xmas()?['Krampus','Krampus attacks anyone he can reach, then retreats to the mountains after 6 rounds. Slay him for 15 gold.']:giantText.tip;
+  SPRM.krampus={w:444,h:537,cx:226,bottom:569,bw:252}; IMG.krampus=KRAMPUS_IMG;
+  for(const u of units) if(u.key==='frostgiant'){ u.name=T.name; u.sprite=xmas()&&KRAMPUS_IMG.src?'krampus':spriteKey(BARB_TEAM,'frostgiant'); }
+}
 // once per game, at the start of your turn: Santa flies over and leaves 10 gold
 function santaVisit(){
   if(!xmasSeason()||TUT||over||side!==ME||santaPaid[ME]||turn<santaTurn()) return;
@@ -531,7 +546,7 @@ function xmasTitle(){
   const toggle=document.createElement('button'); toggle.id='xmasbtn'; toggle.className='sec'; title.appendChild(toggle);
   const small=document.createElement('button'); small.id='xmasmini'; small.className='sec'; small.textContent='🎄'; small.title='Christmas decorations on/off'; small.style.flex='none'; mute.parentNode.appendChild(small);
   const show=()=>{ toggle.textContent=xmasOff?'🎄 Decorations: off':'🎄 Decorations: on'; small.style.opacity=xmasOff?.45:1; banner_.style.display=cv.style.display=xmasOff?'none':''; };
-  const flip=()=>{ xmasOff=!xmasOff; try{ localStorage.setItem('raysRealm.xmas',xmasOff?'off':'on'); }catch(e){} santa=null; show(); if(MAP.length) buildBackground(); };
+  const flip=()=>{ xmasOff=!xmasOff; try{ localStorage.setItem('raysRealm.xmas',xmasOff?'off':'on'); }catch(e){} santa=null; show(); dressGiants(); if(MAP.length){ buildBackground(); refreshOmenPanel(); refreshUI(); } };
   toggle.onclick=flip; small.onclick=flip; show();
   const flakes=[...Array(160)].map(()=>({x:Math.random(),y:Math.random(),v:Math.random(),ph:Math.random()*6.28}));
   let last=0;
@@ -1054,7 +1069,7 @@ function restoreState(d){
   freeing=perArmy(()=>({wall:0,pali:0,trap:0})); (d.freeing||[]).forEach((f,i)=>{ if(f&&freeing[i]) freeing[i]={wall:f.wall|0,pali:f.pali|0,trap:f.trap|0}; });
   mineOwner=new Map(d.mineOwner); towers=new Map(d.towers); scrip=new Map(d.scrip||[]); seenScrip=new Map(d.seenScrip||[]); techs=padArmy(d.techs,()=>[]); research=padArmy(d.research,null); towerUsed=new Set(d.towerUsed);
   explored=new Set(d.explored); visible=new Set(); seenMine=new Map(d.seenMine); seenTower=new Map(d.seenTower); barbSeen=new Set(d.barbSeen);
-  resetAIFog();
+  dressGiants(); resetAIFog();
   (d.aiFog||[]).forEach((F,t)=>{ if(F&&aiFog[t]){ aiFog[t].explored=new Set(F.explored); aiFog[t].seenMine=new Map(F.seenMine); aiFog[t].seenKeep=F.seenKeep; } });
   [0,1,2,3,4,5].forEach(updateAIVision);
   { const fix=o=>o&&o.type==='surge'?{...o,type:'giants'}:o; omenNow=fix(d.omenNow); omenNext=fix(d.omenNext); omenLast=d.omenLast==='surge'?'giants':d.omenLast; } refreshOmenPanel();
@@ -2056,7 +2071,7 @@ function startOmen(o){
   }
   if(o.type==='giants'){
     const n=spawnFrostGiants();
-    log(n?`${n} Frost Giant${n>1?'s have':' has'} come down from the mountains! They march next round, and attack anyone.`:'The ice groans, but no giant finds a way down.','sys');
+    dressGiants(); log(n?`${giantsName(n)} ${n>1?'have':'has'} come down from the mountains! ${n>1?'They march':xmas()?'He marches':'It marches'} next round, and ${n>1?'attack':'attacks'} anyone.`:`The ice groans, but ${xmas()?'Krampus':'no giant'} ${xmas()?'finds no':'finds a'} way down.`,'sys');
   }
   showOmenSplash(o); omenSting(o.type); startAmbience(o.type);
 }
@@ -3490,7 +3505,7 @@ function spawnFrostGiants(){
   for(let i=0;i<want&&have+n<GIANT_MAX&&spots.length;i++){
     const j=Math.floor(Math.random()*spots.length), p=spots.splice(j,1)[0];
     spots=spots.filter(q=>hexDist(q,p)>=4);
-    const u=makeUnit('frostgiant',BARB_TEAM,p.c,p.r); u.done=true; u.moved=true; u.mp=0; u.hold=true; u.melt=GIANT_ROUNDS; units.push(u); mpRec({k:'spawn',u:packUnit(u)});
+    const u=makeUnit('frostgiant',BARB_TEAM,p.c,p.r); u.done=true; u.moved=true; u.mp=0; u.hold=true; u.melt=GIANT_ROUNDS; units.push(u); dressGiants(); mpRec({k:'spawn',u:packUnit(u)});
     if(isVis(p.c,p.r)){ const q=center(p.c,p.r); effects.push({ring:true,x:q.x,y:q.y-S*0.3,t0:performance.now(),life:800,color:'#9fd8ff'}); }
     n++;
   }
@@ -3498,7 +3513,7 @@ function spawnFrostGiants(){
 }
 function giantBounty(a,d){
   if(d.key!=='frostgiant'||!isArmy(a.team)) return false;
-  gold[a.team]+=GIANT_BOUNTY; log(`${FACTIONS[a.team].name} brings down a Frost Giant and claims ${GIANT_BOUNTY} gold!`,'sys'); return true;
+  gold[a.team]+=GIANT_BOUNTY; log(`${FACTIONS[a.team].name} brings down ${xmas()?'Krampus':'a Frost Giant'} and claims ${GIANT_BOUNTY} gold!`,'sys'); return true;
 }
 const barbUnitCount = tw => units.filter(u=>u.team===BARB_TEAM&&u.home===tw.id).length;
 function spawnBarbUnit(tw,force){
@@ -3522,7 +3537,7 @@ async function barbTurn(){
   for(const tw of towersB) if(units.includes(tw)&&Math.random()<0.5) spawnBarbUnit(tw);   // 50%: one more recruit
   { let gone=0; for(const g of mine().filter(x=>x.key==='frostgiant')){ if(!(g.melt>0)) g.melt=1;   // a giant from an old save with no timer still leaves
       if(--g.melt<=0){ units=units.filter(x=>x!==g); gone++; if(isVis(g.c,g.r)){ const q=center(g.c,g.r); effects.push({ring:true,x:q.x,y:q.y-S*0.3,t0:performance.now(),life:900,color:'#9fd8ff'}); } } }
-    if(gone) log(`${gone>1?gone+' Frost Giants trudge':'A Frost Giant trudges'} back into the mountains.`,'sys'); }
+    if(gone) log(`${giantsName(gone)} ${gone>1?'trudge':'trudges'} back into the mountains.`,'sys'); }
   updateAIVision(BARB_TEAM);
   for(const u of [...mine()]){ if(over) break; if(!units.includes(u)) continue; if(u.hold){ u.hold=false; u.done=true; continue; } u.steps=0; await barbAct(u); }   // surge raiders muster for a round first
 }
@@ -3612,7 +3627,7 @@ function unitNotes(u){
   }
   if(rallied(u)) ink(`<b>Rallied:</b> +${RALLY_ATK} attack near a Paladin.`,'#8a6a00');
   if(u.key==='paladin') ink(`<b>Aura:</b> allies within 2 hexes heal ${PALADIN_HEAL} HP at the start of each turn, and attack with +${RALLY_ATK}.`,'#8a6a00');
-  if(u.key==='frostgiant') ink(`<b>Frost Giant:</b> attacks anyone. Retreats to the mountains ${(u.melt||0)<=1?'at the end of this round':`in ${u.melt} rounds`}. Slay it for ${GIANT_BOUNTY} gold.`,'#2a6a9a');
+  if(u.key==='frostgiant') ink(`<b>${giantName()}:</b> attacks anyone. Retreats to the mountains ${(u.melt||0)<=1?'at the end of this round':`in ${u.melt} rounds`}. Slay ${xmas()?'him':'it'} for ${GIANT_BOUNTY} gold.`,'#2a6a9a');
   if(u.key==='hydra') ink('<b>Many heads:</b> 9 attack, and strikes targets up to 2 hexes away.','#6a3fa6');
   if(u.key==='valkyrie') ink('<b>Flies</b> over any terrain.','#2a5a8a');
   if(u.key==='ranger') ink('<b>Keen eyes:</b> sees 4 hexes.','#2a5a8a');
@@ -4414,6 +4429,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   });
   chatSetup();
   xmasTitle();
+  dressGiants();
   document.getElementById('givebtn').onclick=giveUpAsk; document.getElementById('giveyes').onclick=giveUpNow; document.getElementById('giveno').onclick=()=>document.getElementById('giveask').classList.add('hidden');
   document.getElementById('zin').onclick=()=>zoomBy(1.25);
   document.getElementById('zout').onclick=()=>zoomBy(0.8);
