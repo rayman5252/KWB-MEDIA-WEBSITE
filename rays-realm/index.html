@@ -178,6 +178,9 @@
   .scene .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0000 35%,#000b 100%),linear-gradient(#0005,#0000 30%,#0008)}
   .scene .box{position:relative;text-align:right;display:flex;flex-direction:column;align-items:flex-end;padding:20px;max-width:640px}
   .scene h2{font-family:Cinzel,Georgia,serif;font-size:clamp(44px,9vw,104px);margin:0;color:var(--gold);letter-spacing:.06em;text-shadow:0 4px 18px #000,0 0 40px #000}
+  #xmasbanner{font-family:Cinzel,Georgia,serif;font-size:clamp(20px,3.6vw,38px);color:#ffe9a8;letter-spacing:.08em;background:linear-gradient(90deg,#8d1620,#c62a33,#8d1620);border:2px solid #f0c860;border-radius:99px;padding:6px 24px;position:absolute;left:24px;bottom:62px;pointer-events:none;box-shadow:0 6px 20px #000a;text-shadow:0 2px 4px #000}
+  #xmascv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #title button#xmasbtn{font-size:14px;padding:7px 18px;position:absolute;left:24px;bottom:16px}
   .scene .tag{font-size:clamp(15px,2.4vw,22px);margin:6px 0 26px;text-shadow:0 2px 8px #000;color:#f3e6c4}
   .scene button{font-size:20px;padding:14px 40px}
   #armypick,#mappick{display:flex;align-items:center;gap:6px;margin:0 6px 12px;padding:6px 6px 6px 12px;background:#000a;border:1px solid #ffffff30;border-radius:8px;font-family:Cinzel,Georgia,serif;font-size:15px;color:var(--gold);text-shadow:0 2px 6px #000}
@@ -443,6 +446,129 @@ function wallBlock(o,poly,z0,z1,dim,seed,skip=-1){
   quad(top); ctx.strokeStyle='#2c2c27aa'; ctx.lineWidth=1; ctx.stroke();
   if(dim){ ctx.fillStyle='rgba(8,12,24,0.5)'; ctx.fill(); }
 }
+// ---------------------------------------------------------------- Christmas week (ends by itself after 1 January)
+const XMAS_END=new Date(2027,0,2), xmasSeason=()=>Date.now()<XMAS_END.getTime(), SANTA_GOLD=10;
+let xmasOff=false; try{ xmasOff=localStorage.getItem('raysRealm.xmas')==='off'; }catch(e){}
+const xmas=()=>xmasSeason()&&!xmasOff;
+const SLEIGH=new Image(); if(xmasSeason()) SLEIGH.src='assets/sleigh.webp';
+const santaTurn=()=>3+(Math.abs(mapSeed)%5);   // the same visit turn for both players online
+let santa=null;
+// for Christmas week the Frost Giants are Krampus: same strength, new face and name
+const giantName=()=>xmas()?'Krampus':'Frost Giant', giantsName=n=>n>1?n+(xmas()?' Krampuses':' Frost Giants'):(xmas()?'Krampus':'A Frost Giant');
+const KRAMPUS_IMG=new Image(); if(xmasSeason()) KRAMPUS_IMG.src='assets/krampus.webp';
+let giantText=null;   // the everyday Frost Giant wording, kept so it can come back
+function dressGiants(){
+  const T=TYPES.frostgiant, O=OMENS.giants;
+  giantText=giantText||{T:{name:T.name,short:T.short,desc:T.desc},O:{name:O.name,rule:O.rule,flavor:O.flavor,icon:O.icon}};
+  Object.assign(T,xmas()?{name:'Krampus',short:'Krampus',desc:'The horned terror of midwinter, loose for Christmas week. 30 health, 9 attack and 3 defence, and he punishes anyone, any army. Slow, but he will walk the whole map. He slinks back to the mountains after 6 rounds. Slay him for a bounty of 15 gold.'}:giantText.T);
+  Object.assign(O,xmas()?{name:'Krampus Spotted',rule:'Krampus appears on the map and attacks anyone, then retreats to the mountains after 6 rounds. Slay him for 15 gold.',flavor:'Chains rattle on the high peaks. Somebody has been naughty.',icon:'krampus'}:giantText.O);
+  const li=[...document.querySelectorAll('#title li')].find(e=>e.textContent.startsWith('Omens:'));
+  if(li){ giantText.li=giantText.li||li.innerHTML; li.innerHTML=xmas()?giantText.li.replace(/Frost Giants Spotted:.*$/,'Krampus Spotted: Krampus appears, marches on the nearest army and attacks anyone, then retreats to the mountains after 6 rounds; slay him for 15 gold.'):giantText.li; }
+  giantText.tip=giantText.tip||TIPS.giant; TIPS.giant=xmas()?['Krampus','Krampus attacks anyone he can reach, then retreats to the mountains after 6 rounds. Slay him for 15 gold.']:giantText.tip;
+  SPRM.krampus={w:444,h:537,cx:226,bottom:569,bw:252}; IMG.krampus=KRAMPUS_IMG;
+  for(const u of units) if(u.key==='frostgiant'){ u.name=T.name; u.sprite=xmas()&&KRAMPUS_IMG.src?'krampus':spriteKey(BARB_TEAM,'frostgiant'); }
+}
+// once per game, at the start of your turn: Santa flies over and leaves 10 gold
+function santaVisit(){
+  if(!xmasSeason()||TUT||over||side!==ME||santaPaid[ME]||turn<santaTurn()) return;
+  santaPaid[ME]=true; gold[ME]+=SANTA_GOLD;
+  log(`Santa flies over your realm and drops ${SANTA_GOLD} gold coins! (${gold[ME]} total)`,'t'+ME);
+  if(xmas()&&!FX.reduced&&SLEIGH.naturalWidth) santa={t0:performance.now()+1400,coins:[],dropped:0,said:false};
+  else sfx('coin');
+  refreshUI();
+}
+function drawSanta(now){
+  if(!santa) return;
+  const v=viewRect(); if(!v.w) return;
+  const t=(now-santa.t0)/6500; if(t<0) return;
+  const w=Math.min(v.w*0.62,520), h=w*SLEIGH.naturalHeight/SLEIGH.naturalWidth;
+  const x=v.sx+v.w-t*(v.w+w), y=v.sy+v.h*0.14+Math.sin(now/300)*8;   // flies right to left, the way the art faces
+  if(t<1){
+    ctx.drawImage(SLEIGH,x,y,w,h);
+    for(let i=0;i<14;i++){ const k=((now/700+i/14)%1), tw=0.5+0.5*Math.sin(now/90+i*2);
+      ctx.fillStyle=`rgba(255,235,150,${(1-k)*tw})`; ctx.beginPath(); ctx.arc(x+w*0.96+k*w*0.45,y+h*(0.75+0.2*Math.sin(i*2.3))+k*22,1.5+2*tw,0,7); ctx.fill(); }
+  }
+  // one coin for each gold piece, tossed out of the sleigh as it crosses the middle of the view
+  while(santa.dropped<SANTA_GOLD){ const sx=x+w*0.82-v.sx; if(sx>v.w*(0.86-santa.dropped*0.074)) break;
+    santa.coins.push({x:sx,y:y+h*0.5-v.sy,vx:(Math.random()-0.5)*60,vy:-60-Math.random()*60,floor:v.h*(0.55+Math.random()*0.25),t:now,last:now,land:0});
+    santa.dropped++; sfx('coin'); }
+  const r=Math.max(9,S*0.22);
+  for(const c of santa.coins){ const dt=Math.min(0.05,(now-c.last)/1000); c.last=now;
+    if(!c.land){ c.vy+=330*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; if(c.y>=c.floor){ c.y=c.floor; if(c.vy>90){ c.vy*=-0.45; c.vx*=0.6; } else c.land=now; } }
+    const age=c.land?(now-c.land)/1400:0; if(age>=1) continue;
+    ctx.save(); ctx.globalAlpha=1-age*age; ctx.translate(v.sx+c.x,v.sy+c.y); ctx.scale(c.land?1:Math.max(0.2,Math.abs(Math.cos((now-c.t)/130))),1); drawCoin(0,0,r); ctx.restore(); }
+  if(!santa.said&&santa.dropped>=SANTA_GOLD){ santa.said=true; banner(`Santa's gift: +${SANTA_GOLD} gold!`); }
+  if(t>=1&&santa.coins.every(c=>c.land&&now-c.land>=1400)) santa=null;
+}
+// snow lying on the board: painted once into the background, so it costs nothing per frame
+function snowTile(g,t,x,y,c,r){
+  const R=rng(c*311+r*173+5), blob=(px,py,rx,ry,col)=>{ g.fillStyle=col; g.beginPath(); g.ellipse(px,py,rx,ry,0,0,7); g.fill(); };
+  if(t==='~'){ hexPath(x,y,S*0.96); g.strokeStyle='rgba(225,242,255,0.55)'; g.lineWidth=S*0.09; g.stroke(); return; }
+  const cover={'.':0.72,'h':0.6,'f':0.24,'^':0.4}[t]??0.22;
+  g.fillStyle=`rgba(232,241,252,${cover})`; g.fillRect(x-S*1.2,y-S*1.2,S*2.4,S*2.4);
+  if(t==='.'){ for(let i=0;i<5;i++) blob(x+(R()-.5)*S*1.4,y+(R()-.5)*S*1.3,S*(0.16+R()*0.2),S*(0.08+R()*0.08),i%2?'rgba(255,255,255,0.65)':'rgba(160,185,220,0.22)'); }
+  else if(t==='h'){ for(let i=0;i<4;i++) blob(x+(R()-.5)*S*1.1,y+(R()-.6)*S*1.0,S*(0.22+R()*0.16),S*(0.11+R()*0.07),'rgba(255,255,255,0.75)'); }
+  else if(t==='f'){ for(let i=0;i<16;i++) blob(x+(R()-.5)*S*1.45,y+(R()-.6)*S*1.3,S*(0.07+R()*0.08),S*(0.045+R()*0.045),'rgba(255,255,255,0.8)'); }
+  else if(t==='^'){ for(let i=0;i<7;i++) blob(x+(R()-.5)*S*1.2,y+(R()-.8)*S*0.9,S*(0.09+R()*0.11),S*(0.05+R()*0.06),'rgba(255,255,255,0.85)'); }
+  else { for(let i=0;i<6;i++){ const a=R()*6.28; blob(x+Math.cos(a)*S*0.75,y+Math.sin(a)*S*0.7,S*0.16,S*0.09,'rgba(255,255,255,0.7)'); } }
+}
+// a string of coloured bulbs swagged across a keep or fort
+const BULBS=['#ff4545','#46d860','#ffd23d','#4aa8ff','#ff77d0'];
+function drawLights(x,y,w,seed,now){
+  const sag=S*0.16, half=w*0.34;
+  for(const [x0,x1] of [[x-half,x],[x,x+half]]){
+    ctx.strokeStyle='#14301a'; ctx.lineWidth=Math.max(1,S*0.03); ctx.beginPath(); ctx.moveTo(x0,y); ctx.quadraticCurveTo((x0+x1)/2,y+sag*2,x1,y); ctx.stroke(); }
+  let n=0;
+  for(const [x0,x1] of [[x-half,x],[x,x+half]]) for(const u of [0.12,0.38,0.62,0.88]){
+    const px=x0+(x1-x0)*u, py=y+4*sag*u*(1-u)+S*0.05, col=BULBS[(n+seed)%BULBS.length], on=FX.reduced?1:0.5+0.5*Math.sin(now/380+n*1.9+seed);
+    ctx.fillStyle=col; ctx.globalAlpha=0.28*on; ctx.beginPath(); ctx.arc(px,py,S*0.13,0,7); ctx.fill();
+    ctx.globalAlpha=0.55+0.45*on; ctx.beginPath(); ctx.arc(px,py,Math.max(1.6,S*0.055),0,7); ctx.fill(); ctx.globalAlpha=1; n++; }
+}
+// gentle snowfall over the part of the map on screen (the Hard Frost omen brings its own, so this one rests then)
+const FLAKES=[...Array(240)].map(()=>({x:Math.random(),y:Math.random(),v:Math.random(),ph:Math.random()*6.28}));
+let flakeLast=0;
+function drawXmasSnow(now){
+  const dt=Math.min(0.05,(now-flakeLast)/1000||0.016); flakeLast=now;
+  if(!xmas()||FX.reduced||WX.type==='frost') return;
+  const v=viewRect(); if(!v.w) return;
+  const n=Math.min(FLAKES.length,Math.round(v.w*v.h/6000));
+  ctx.fillStyle='rgba(255,255,255,0.85)';
+  for(let i=0;i<n;i++){ const p=FLAKES[i]; p.y+=(18+p.v*34)*dt/v.h; p.x+=Math.sin(now/1100+p.ph)*12*dt/v.w;
+    if(p.y>1){ p.y-=1; p.x=Math.random(); }
+    ctx.beginPath(); ctx.arc(v.sx+p.x*v.w,v.sy+p.y*v.h,0.8+p.v*1.9,0,7); ctx.fill(); }
+}
+// title screen: banner, garland of lights and falling snow; plus the on/off buttons
+function xmasTitle(){
+  if(!xmasSeason()) return;
+  const title=document.getElementById('title'), box=title.querySelector('.box'), mute=document.getElementById('mute');
+  const banner_=document.createElement('div'); banner_.id='xmasbanner'; banner_.textContent='🎄 Merry Christmas 🎄'; title.appendChild(banner_);
+  const cv=document.createElement('canvas'); cv.id='xmascv'; title.insertBefore(cv,box);
+  const toggle=document.createElement('button'); toggle.id='xmasbtn'; toggle.className='sec'; title.appendChild(toggle);
+  const small=document.createElement('button'); small.id='xmasmini'; small.className='sec'; small.textContent='🎄'; small.title='Christmas decorations on/off'; small.style.flex='none'; mute.parentNode.appendChild(small);
+  const show=()=>{ toggle.textContent=xmasOff?'🎄 Decorations: off':'🎄 Decorations: on'; small.style.opacity=xmasOff?.45:1; banner_.style.display=cv.style.display=xmasOff?'none':''; };
+  const flip=()=>{ xmasOff=!xmasOff; try{ localStorage.setItem('raysRealm.xmas',xmasOff?'off':'on'); }catch(e){} santa=null; show(); dressGiants(); if(MAP.length){ buildBackground(); refreshOmenPanel(); refreshUI(); } };
+  toggle.onclick=flip; small.onclick=flip; show();
+  const flakes=[...Array(160)].map(()=>({x:Math.random(),y:Math.random(),v:Math.random(),ph:Math.random()*6.28}));
+  let last=0;
+  (function frame(now){
+    requestAnimationFrame(frame);
+    if(xmasOff||title.classList.contains('hidden')) return;
+    const w=title.clientWidth, h=title.clientHeight; if(!w||!h) return;
+    if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
+    const g=cv.getContext('2d'), dt=FX.reduced?0:Math.min(0.05,(now-last)/1000||0.016); last=now; g.clearRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,0.85)';
+    for(const p of flakes){ p.y+=(20+p.v*40)*dt/h; p.x+=Math.sin(now/1100+p.ph)*14*dt/w; if(p.y>1){ p.y-=1; p.x=Math.random(); } g.beginPath(); g.arc(p.x*w,p.y*h,1+p.v*2.2,0,7); g.fill(); }
+    const swags=Math.max(2,Math.round(w/260)), sw=w/swags; let n=0;
+    for(let i=0;i<swags;i++){
+      const at=u=>[i*sw+sw*u, 6+4*34*u*(1-u)];
+      for(let k=0;k<=36;k++){ const [px,py]=at(k/36); g.fillStyle=k%2?'#1f5a2b':'#2c7a3a'; g.beginPath(); g.arc(px,py+(k%3-1)*2,8,0,7); g.fill(); }
+      for(const u of [0.14,0.32,0.5,0.68,0.86]){ const [px,py]=at(u), on=FX.reduced?1:0.5+0.5*Math.sin(now/380+n*1.9), col=BULBS[n%BULBS.length];
+        g.fillStyle=col; g.globalAlpha=0.3*on; g.beginPath(); g.arc(px,py+11,13,0,7); g.fill(); g.globalAlpha=0.6+0.4*on; g.beginPath(); g.ellipse(px,py+11,4.5,6.5,0,0,7); g.fill(); g.globalAlpha=1; n++; }
+      g.fillStyle='#d32f2f'; g.beginPath(); g.moveTo(i*sw,8); g.lineTo(i*sw-20,-2); g.lineTo(i*sw-18,20); g.closePath(); g.moveTo(i*sw,8); g.lineTo(i*sw+20,-2); g.lineTo(i*sw+18,20); g.closePath(); g.fill(); g.beginPath(); g.arc(i*sw,8,6,0,7); g.fill();
+    }
+  })(0);
+}
+
 function drawWallShadow(s){
   const {o,arms,post}=wallShape(s.c,s.r,s.team);
   ctx.fillStyle='rgba(0,0,0,0.24)';
@@ -467,6 +593,7 @@ function drawStruct(s){
   const i=STRUCT_IMG[s.img]; if(!i||!i.complete||!i.naturalWidth) return false;
   const {x,y}=center(s.c,s.r), w=S*STRUCT_W[s.kind], h=w*i.naturalHeight/i.naturalWidth;
   ctx.imageSmoothingQuality='high'; ctx.drawImage(s.dim?structDim(s.img):i, x-w/2, y+S*STRUCT_DROP-h, w, h);
+  if(xmas()&&!s.dim) drawLights(x, y+S*STRUCT_DROP-h*(s.kind==='keep'?0.36:0.42), w, s.c+s.r, performance.now());
   return true;
 }
 const BARB_TYPES = ['barbarcher','barbrider','barbtower','frostgiant','merc'];   // Barbarians (team 4) only have their own sprite set
@@ -722,6 +849,7 @@ let ME=myArmy, MP=null, lastPay=perArmy(0);   // lastPay: gold each army collect
 let inspected=null;   // enemy/other unit you clicked on, shown in the info card until you click elsewhere
 let units=[], turn=1, side=0, sel=null, hover=null, busy=false, over=false;
 let moveInfo=null, targets=[], recruitType=null, spawnSet=[], boardShips=[], undoSnap=null;
+let santaPaid=perArmy(false);
 let gold=perArmy(0), elim=perArmy(false), mineOwner=new Map(), keepOwner=[0,1,2,3];
 let explored=new Set(), visible=new Set(), seenMine=new Map(), seenKeep=[null,null,null,null], seenTower=new Map();
 let effects=[], proj=null, logEl, S=40, ox=0, oy=0, dpr=1, bg=null, uid=0;
@@ -783,7 +911,7 @@ function drawLiving(now){
     if(ch==='~'){ if(!frozen) water.push({c,r,x,y}); }
     else {
       const g=Math.pow(Math.max(0,Math.sin(t*1.05-x*0.011+y*0.004)),6); if(g<0.03) continue;
-      hexPath(x,y,S); ctx.fillStyle=ch==='f'?`rgba(220,255,170,${0.17*g})`:`rgba(235,255,190,${0.08*g})`; ctx.fill();
+      hexPath(x,y,S); ctx.fillStyle=xmas()?`rgba(255,255,255,${0.14*g})`:ch==='f'?`rgba(220,255,170,${0.17*g})`:`rgba(235,255,190,${0.08*g})`; ctx.fill();
     }
   }
   drawWater(water,t);
@@ -908,7 +1036,7 @@ function packUnit(u){
 const canSave = () => gameStarted && !MP && !TUT && !over && side===ME && !busy && MAP.length>0;
 const myFog = () => ({explored:[...explored], seenMine:[...seenMine], seenKeep:[...seenKeep], seenTower:[...seenTower], seenScrip:[...seenScrip], seenWall:[...seenWall], seenPali:[...seenPali], barbSeen:[...barbSeen]});
 function packState(){
-  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, godUsed, godBonus, recruitsUsed, elim, keepOwner, seenKeep,
+  return {v:1, savedAt:Date.now(), me:ME, enemyCount, mapSeed, mapSize, cols:COLS, rows:ROWS, turn, side, uid, gold, mana, santaPaid, godUsed, godBonus, recruitsUsed, elim, keepOwner, seenKeep,
     mineOwner:[...mineOwner], walls:[...walls], seenWall:[...seenWall], wallsBuilt, palis:[...palis], seenPali:[...seenPali], traps:[...traps], freeing, towers:[...towers], scrip:[...scrip], seenScrip:[...seenScrip], techs, research, towerUsed:[...towerUsed], explored:[...explored], seenMine:[...seenMine], seenTower:[...seenTower],
     barbSeen:[...barbSeen], omenNow, omenNext, omenLast, armies:activeArmies, lastPay,
     aiFog:aiFog.map(F=>F&&{explored:[...F.explored], seenMine:[...F.seenMine], seenKeep:F.seenKeep}),
@@ -935,13 +1063,13 @@ function restoreState(d){
   units=d.units.map(o=>unpack(o)).filter(Boolean);
   uid=Math.max(d.uid||0,...units.flatMap(u=>[u.id,...u.cargo.map(c=>c.id)]));
   turn=d.turn; side=d.side??ME; sel=null; hover=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; boardShips=[]; busy=false; over=false; effects=[]; proj=null;
-  gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); godUsed=padArmy(d.godUsed,false); godBonus=padArmy(d.godBonus,0); godAim=null; lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
+  gold=padArmy(d.gold,0); mana=padArmy(d.mana,0); godUsed=padArmy(d.godUsed,false); godBonus=padArmy(d.godBonus,0); godAim=null; santaPaid=padArmy(d.santaPaid,false); santa=null; lastPay=padArmy(d.lastPay,0); recruitsUsed=padArmy(d.recruitsUsed,0); elim=padArmy(d.elim,true); keepOwner=d.keepOwner; seenKeep=d.seenKeep;
   walls=new Map(d.walls||[]); seenWall=new Map(d.seenWall||[]); wallsBuilt=d.wallsBuilt||0;
   palis=new Map((d.palis||[]).map(([k,v])=>[k,{...v}])); seenPali=new Map(d.seenPali||[]); traps=new Map((d.traps||[]).map(([k,v])=>[k,{...v}])); workMode=null;
   freeing=perArmy(()=>({wall:0,pali:0,trap:0})); (d.freeing||[]).forEach((f,i)=>{ if(f&&freeing[i]) freeing[i]={wall:f.wall|0,pali:f.pali|0,trap:f.trap|0}; });
   mineOwner=new Map(d.mineOwner); towers=new Map(d.towers); scrip=new Map(d.scrip||[]); seenScrip=new Map(d.seenScrip||[]); techs=padArmy(d.techs,()=>[]); research=padArmy(d.research,null); towerUsed=new Set(d.towerUsed);
   explored=new Set(d.explored); visible=new Set(); seenMine=new Map(d.seenMine); seenTower=new Map(d.seenTower); barbSeen=new Set(d.barbSeen);
-  resetAIFog();
+  dressGiants(); resetAIFog();
   (d.aiFog||[]).forEach((F,t)=>{ if(F&&aiFog[t]){ aiFog[t].explored=new Set(F.explored); aiFog[t].seenMine=new Map(F.seenMine); aiFog[t].seenKeep=F.seenKeep; } });
   [0,1,2,3,4,5].forEach(updateAIVision);
   { const fix=o=>o&&o.type==='surge'?{...o,type:'giants'}:o; omenNow=fix(d.omenNow); omenNext=fix(d.omenNext); omenLast=d.omenLast==='surge'?'giants':d.omenLast; } refreshOmenPanel();
@@ -1079,7 +1207,7 @@ function mpApply(d,fresh,given){
     const o=OMENS[omenNow.type]; log(`Omen: ${o.name}. ${o.rule}`,'sys'); showOmenSplash(omenNow); omenSting(omenNow.type); startAmbience(omenNow.type);
   } else if(!omenNow&&prevOmen) stopAmbience();
   refreshOmenPanel(); refreshUI(); checkEnd();
-  if(!over&&side===ME&&!fresh){ banner('Your Turn'); sfx('turn'); log(`— Turn ${turn}: your move —`,'sys'); mpPayLog(); }
+  if(!over&&side===ME&&!fresh){ banner('Your Turn'); sfx('turn'); log(`— Turn ${turn}: your move —`,'sys'); mpPayLog(); santaVisit(); }
 }
 function mpPayLog(){ if(lastPay[ME]) { log(`${FACTIONS[ME].name}: +${lastPay[ME]} gold (${gold[ME]} total).`,'t'+ME); sfx('coin'); } }
 async function mpEndTurn(){
@@ -1340,7 +1468,7 @@ function newGame(seed){
   activeArmies=perArmy(false); seats.forEach(t=>{ if(isArmy(t)) activeArmies[t]=true; });
   units = seats.flatMap((team,i)=>isArmy(team)?ROSTERS[team].map((type,n)=>{ const sp=START[i][n]; return sp&&makeUnit(type,team,sp.c,sp.r); }).filter(Boolean):[]);
   turn=1; side=MP?Math.min(ME,MP.foe):ME; sel=null; moveInfo=null; targets=[]; recruitType=null; spawnSet=[]; busy=false; over=false; effects=[]; proj=null;
-  godUsed=perArmy(false); godBonus=perArmy(0); godAim=null; gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
+  godUsed=perArmy(false); santaPaid=perArmy(false); santa=null; godBonus=perArmy(0); godAim=null; gold=activeArmies.map(a=>a?2:0); mana=activeArmies.map(a=>a?2:0); recruitsUsed=perArmy(0); elim=activeArmies.map(a=>!a); mineOwner=new Map(); keepOwner=[...seats]; towers=new Map(); towerUsed=new Set(); scrip=new Map(); seenScrip=new Map(); walls=new Map(); palis=new Map(); seenPali=new Map(); traps=new Map(); freeing=perArmy(()=>({wall:0,pali:0,trap:0})); workMode=null; seenWall=new Map(); wallsBuilt=0; techs=perArmy(()=>[]); research=perArmy(null);
   omenNow=null; omenLast=null; stopAmbience(); omenNext=rollOmen(2); refreshOmenPanel(); loadOmenSfx();
   explored=new Set(); visible=new Set(); seenMine=new Map(); seenKeep=[null,null,null,null]; seenTower=new Map();
   MINES.forEach(m=>{ const o=info.owners[key(m.c,m.r)]; mineOwner.set(key(m.c,m.r),o!=null&&isArmy(seats[o])?seats[o]:null); });
@@ -1943,7 +2071,7 @@ function startOmen(o){
   }
   if(o.type==='giants'){
     const n=spawnFrostGiants();
-    log(n?`${n} Frost Giant${n>1?'s have':' has'} come down from the mountains! They march next round, and attack anyone.`:'The ice groans, but no giant finds a way down.','sys');
+    dressGiants(); log(n?`${giantsName(n)} ${n>1?'have':'has'} come down from the mountains! ${n>1?'They march':xmas()?'He marches':'It marches'} next round, and ${n>1?'attack':'attacks'} anyone.`:`The ice groans, but ${xmas()?'Krampus':'no giant'} ${xmas()?'finds no':'finds a'} way down.`,'sys');
   }
   showOmenSplash(o); omenSting(o.type); startAmbience(o.type);
 }
@@ -3339,6 +3467,7 @@ async function endTurn(){
   turn++; side=ME; advanceOmen(); startTeamTurn(ME); await fortVolleys(ME); if(over){ busy=false; refreshUI(); return; }
   busy=false; refreshUI(); banner('Your Turn'); sfx('turn');
   log(`— Turn ${turn} —`,'sys');
+  santaVisit();
   saveGame(true);   // autosave at the start of every one of your turns
 }
 
@@ -3376,7 +3505,7 @@ function spawnFrostGiants(){
   for(let i=0;i<want&&have+n<GIANT_MAX&&spots.length;i++){
     const j=Math.floor(Math.random()*spots.length), p=spots.splice(j,1)[0];
     spots=spots.filter(q=>hexDist(q,p)>=4);
-    const u=makeUnit('frostgiant',BARB_TEAM,p.c,p.r); u.done=true; u.moved=true; u.mp=0; u.hold=true; u.melt=GIANT_ROUNDS; units.push(u); mpRec({k:'spawn',u:packUnit(u)});
+    const u=makeUnit('frostgiant',BARB_TEAM,p.c,p.r); u.done=true; u.moved=true; u.mp=0; u.hold=true; u.melt=GIANT_ROUNDS; units.push(u); dressGiants(); mpRec({k:'spawn',u:packUnit(u)});
     if(isVis(p.c,p.r)){ const q=center(p.c,p.r); effects.push({ring:true,x:q.x,y:q.y-S*0.3,t0:performance.now(),life:800,color:'#9fd8ff'}); }
     n++;
   }
@@ -3384,7 +3513,7 @@ function spawnFrostGiants(){
 }
 function giantBounty(a,d){
   if(d.key!=='frostgiant'||!isArmy(a.team)) return false;
-  gold[a.team]+=GIANT_BOUNTY; log(`${FACTIONS[a.team].name} brings down a Frost Giant and claims ${GIANT_BOUNTY} gold!`,'sys'); return true;
+  gold[a.team]+=GIANT_BOUNTY; log(`${FACTIONS[a.team].name} brings down ${xmas()?'Krampus':'a Frost Giant'} and claims ${GIANT_BOUNTY} gold!`,'sys'); return true;
 }
 const barbUnitCount = tw => units.filter(u=>u.team===BARB_TEAM&&u.home===tw.id).length;
 function spawnBarbUnit(tw,force){
@@ -3408,7 +3537,7 @@ async function barbTurn(){
   for(const tw of towersB) if(units.includes(tw)&&Math.random()<0.5) spawnBarbUnit(tw);   // 50%: one more recruit
   { let gone=0; for(const g of mine().filter(x=>x.key==='frostgiant')){ if(!(g.melt>0)) g.melt=1;   // a giant from an old save with no timer still leaves
       if(--g.melt<=0){ units=units.filter(x=>x!==g); gone++; if(isVis(g.c,g.r)){ const q=center(g.c,g.r); effects.push({ring:true,x:q.x,y:q.y-S*0.3,t0:performance.now(),life:900,color:'#9fd8ff'}); } } }
-    if(gone) log(`${gone>1?gone+' Frost Giants trudge':'A Frost Giant trudges'} back into the mountains.`,'sys'); }
+    if(gone) log(`${giantsName(gone)} ${gone>1?'trudge':'trudges'} back into the mountains.`,'sys'); }
   updateAIVision(BARB_TEAM);
   for(const u of [...mine()]){ if(over) break; if(!units.includes(u)) continue; if(u.hold){ u.hold=false; u.done=true; continue; } u.steps=0; await barbAct(u); }   // surge raiders muster for a round first
 }
@@ -3498,7 +3627,7 @@ function unitNotes(u){
   }
   if(rallied(u)) ink(`<b>Rallied:</b> +${RALLY_ATK} attack near a Paladin.`,'#8a6a00');
   if(u.key==='paladin') ink(`<b>Aura:</b> allies within 2 hexes heal ${PALADIN_HEAL} HP at the start of each turn, and attack with +${RALLY_ATK}.`,'#8a6a00');
-  if(u.key==='frostgiant') ink(`<b>Frost Giant:</b> attacks anyone. Retreats to the mountains ${(u.melt||0)<=1?'at the end of this round':`in ${u.melt} rounds`}. Slay it for ${GIANT_BOUNTY} gold.`,'#2a6a9a');
+  if(u.key==='frostgiant') ink(`<b>${giantName()}:</b> attacks anyone. Retreats to the mountains ${(u.melt||0)<=1?'at the end of this round':`in ${u.melt} rounds`}. Slay ${xmas()?'him':'it'} for ${GIANT_BOUNTY} gold.`,'#2a6a9a');
   if(u.key==='hydra') ink('<b>Many heads:</b> 9 attack, and strikes targets up to 2 hexes away.','#6a3fa6');
   if(u.key==='valkyrie') ink('<b>Flies</b> over any terrain.','#2a5a8a');
   if(u.key==='ranger') ink('<b>Keen eyes:</b> sees 4 hexes.','#2a5a8a');
@@ -3858,6 +3987,7 @@ function buildBackground(){
       g.fillStyle='#5f5a4f'; for(const dx of [-.38,-.1,.2]) g.fillRect(x+dx*S,y-S*.22,S*.18,S*.14);
       g.fillStyle='#231a12'; g.beginPath(); g.moveTo(x-S*.12,y+S*.38); g.arc(x,y+S*.2,S*.12,Math.PI,0); g.lineTo(x+S*.12,y+S*.38); g.fill();
     }
+    if(xmas()) snowTile(g,t,x,y,c,r);
     g.restore();
     hexPath(x,y,S); g.strokeStyle='#00000066'; g.lineWidth=1.2; g.stroke();
   }
@@ -4177,7 +4307,7 @@ function draw(){
     hexPath(x,y,S*0.9); ctx.strokeStyle=FACTIONS[team].color; ctx.lineWidth=3; ctx.stroke();
     structs.push({c,r,y,kind:'fort',img:'f'+team+'_fort',dim:!isVis(c,r)||(team===ME&&towerSpent(k))}); }
   KEEPS.forEach(([c,r],i)=>{ const o=seenKeep[i]; if(o==null||!isArmy(o)||!STRUCT_IMG['f'+o+'_keep'].naturalWidth) return; const {x,y}=center(c,r);
-    hexPath(x,y,S); const gr=ctx.createLinearGradient(x,y-TILT*S,x,y+TILT*S); gr.addColorStop(0,'#8f8a78'); gr.addColorStop(1,'#615c4f'); ctx.fillStyle=gr; ctx.fill();   // cover the painted tile: the 3D keep stands here now
+    hexPath(x,y,S); const gr=ctx.createLinearGradient(x,y-TILT*S,x,y+TILT*S); gr.addColorStop(0,xmas()?'#f4f8ff':'#8f8a78'); gr.addColorStop(1,xmas()?'#b9c7de':'#615c4f'); ctx.fillStyle=gr; ctx.fill();   // cover the painted tile: the 3D keep stands here now
     hexPath(x,y,S*0.9); ctx.strokeStyle=FACTIONS[o].color; ctx.lineWidth=3; ctx.stroke();
     structs.push({c,r,y,kind:'keep',img:'f'+o+'_keep',dim:!isVis(c,r)}); });
   for(const [k,team] of seenWall){ const [c,r]=k.split(',').map(Number), {y}=center(c,r);
@@ -4235,6 +4365,7 @@ function draw(){
   if(spellFlash>0){ ctx.fillStyle=`rgba(200,225,255,${0.34*spellFlash})`; ctx.fillRect(0,0,w,h); spellFlash=Math.max(0,spellFlash-0.06); }
   drawFlocks(now);
   drawWeather(w,h,now);
+  drawXmasSnow(now); drawSanta(now);
   if(FX.punch){ const pt=(now-FX.punch.t0)/FX.punch.life, v=viewRect(); if(pt<1&&v.w){ const a=0.42*Math.sin(Math.PI*Math.min(1,pt*1.15));
     ctx.setTransform(dpr,0,0,dpr,0,0); const cx=v.sx+v.w/2, cy=v.sy+v.h/2, R=Math.hypot(v.w,v.h)/2;
     const gr=ctx.createRadialGradient(cx,cy,R*0.45,cx,cy,R); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,`rgba(20,0,0,${a})`); ctx.fillStyle=gr; ctx.fillRect(v.sx,v.sy,v.w,v.h); } }
@@ -4297,6 +4428,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
     if((e.key==='s'||e.key==='S')&&!e.altKey&&gameStarted){ e.preventDefault(); saveGame(false); }   // S or Ctrl/Cmd+S
   });
   chatSetup();
+  xmasTitle();
+  dressGiants();
   document.getElementById('givebtn').onclick=giveUpAsk; document.getElementById('giveyes').onclick=giveUpNow; document.getElementById('giveno').onclick=()=>document.getElementById('giveask').classList.add('hidden');
   document.getElementById('zin').onclick=()=>zoomBy(1.25);
   document.getElementById('zout').onclick=()=>zoomBy(0.8);
