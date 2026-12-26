@@ -66,6 +66,11 @@
       "permanent": true
     },
     {
+      "source": "/evils-of-emberford",
+      "destination": "/evils-of-emberford/",
+      "permanent": true
+    },
+    {
       "source": "/over-the-marne",
       "destination": "/over-the-marne/",
       "permanent": true

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Evils of Emberford</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "./assets/vendor/three/build/three.module.js",
+      "three/addons/": "./assets/vendor/three/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <a class="back" href="../ai-game-fun.html">&larr; KWB Media &middot; AI Game Fun</a>
+  <canvas id="view"></canvas>
+  <div id="hud" hidden>
+    <div id="stats"></div>
+    <canvas id="map" width="204" height="204"></canvas>
+    <div id="quests"></div>
+    <button id="gear" title="Or press I">My gear</button>
+    <button id="sneak" title="Or press Z" hidden></button>
+    <div id="help">W/S move · A/D or drag to turn · E interact · Q drink healing potion · I my gear</div>
+  </div>
+  <button id="prompt" hidden></button>
+  <div id="toast" hidden></div>
+  <div id="panel">Loading...</div>
+  <button id="mute" title="M turns sound on or off"></button>
+  <script type="module" src="assets/src/main.js"></script>
+</body>
+</html>

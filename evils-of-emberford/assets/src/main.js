@@ -1,0 +1,540 @@
+// Game flow: title, town, shops, quests, dungeon and combat.
+import * as R from './rules.js';
+import * as UI from './ui.js';
+import { generateFloor } from './dungeon.js';
+import { World, TILE } from './world.js';
+import { loadModels } from './models.js';
+import { speeches } from './mayor.js';
+import * as Sound from './audio.js';
+import { notice, canSee } from './aggro.js';
+
+const SAVE = 'the-dungeon-save';
+const world = new World(document.getElementById('view'));
+let hero, floor = null, seen = new Set(), fight = null;
+
+const store = {
+  read() { try { return localStorage.getItem(SAVE); } catch { return null; } },
+  write(s) { try { localStorage.setItem(SAVE, s); } catch { UI.toast('Your browser is blocking saves.'); } },
+};
+const save = () => store.write(R.serialize(hero));
+function refresh() {
+  UI.hud(hero, floor ? `Dungeon floor ${floor.floor}` : 'The town of Emberford');
+  const button = document.getElementById('sneak');
+  button.hidden = hero.classId !== 'rogue';
+  if (button.hidden || !floor) world.sneaking = false;
+  button.disabled = !floor;
+  button.textContent = !floor ? 'Sneak (Z): dungeon only'
+    : `Sneak (Z): ${world.sneaking ? 'on' : 'off'} · ${R.sneakChance(hero, floor.floor)}%`;
+}
+
+function toggleSneak() {
+  if (!hero || world.frozen || !floor || hero.classId !== 'rogue') return;
+  world.sneaking = !world.sneaking;
+  refresh();
+}
+
+function resume() {
+  UI.close();
+  world.frozen = false;
+  refresh();
+}
+
+function pause() {
+  world.frozen = true;
+  world.keys.clear();
+  UI.prompt(null);
+}
+
+// ---------- title ----------
+function title() {
+  pause();
+  const saved = R.deserialize(store.read() ?? '');
+  Sound.music('town');
+  UI.open(`<h1>The Evils of Emberford</h1>
+    <p>Beneath the town of Emberford the old halls go down ten floors, and something at the bottom is waking.</p>
+    ${saved ? `<div class="actions"><button data-do="load">Continue as ${UI.esc(saved.name)}, level ${saved.level}</button></div><p class="dim">Or start a new hero (this replaces the saved one):</p>` : ''}
+    <p><input id="name" maxlength="16" placeholder="Hero's name"></p>
+    ${Object.entries(R.CLASSES).map(([id, c]) => `<div class="row"><span><b>${c.name}</b><br><span class="dim">HP ${c.hp} · Mana ${c.mp} · ${c.ability.name}: ${c.ability.text}</span></span><button data-do="new:${id}">Choose</button></div>`).join('')}`,
+  {
+    load: () => { hero = saved; town(); },
+    new: id => { hero = R.newHero(id, document.getElementById('name').value.trim()); town(); UI.toast('Talk to the townsfolk marked with ! for quests.'); },
+  }, 'title');
+}
+
+// ---------- town ----------
+const PEOPLE = [
+  ['npc_innkeeper', 'Joy the Innkeeper', -5.2, -6, Math.PI / 2],
+  ['npc_tobin', 'Old Tobin', 3, 1, -Math.PI / 2],
+  ['npc_hale', 'Widow Hale', 5, -7, -0.6],
+  ['npc_captain', 'Captain Bren', 3.2, -11.5, 0],
+];
+
+function town() {
+  floor = null;
+  R.stockOffers(hero);
+  Sound.music('town');
+  world.showTown(hero.classId);
+  world.place('npc_smith', 1.8, -5.6, 4.6, Math.PI / 2);
+  world.thing({ x: -5.6, z: 4.6, label: 'Trade with the blacksmith', type: 'smith' });
+  world.place('npc_merchant', 1.8, 5.6, 4.6, -Math.PI / 2);
+  world.thing({ x: 5.6, z: 4.6, label: 'Shop at the general store', type: 'store' });
+  for (const [model, name, x, z, rot] of PEOPLE) {
+    const ready = hero.quests.some(a => a.done && a.giver === name);
+    const fresh = R.offerQuests(hero).some(q => q.giver === name);
+    world.addPerson(model, name, x, z, rot, 'person', ready ? 'ready' : fresh ? 'new' : null);
+  }
+  // The mayor is larger than life.
+  world.addPerson('npc_mayor', 'Mayor Ray', -3.4, 2.5, 0.5, 'mayor', null, 2.7);
+  UI.map(null);
+  save();
+  resume();
+}
+
+const nextSpeech = speeches();
+
+function mayor() {
+  pause();
+  UI.open(`<h2>Mayor Ray</h2><div class="portrait"><img src="assets/ray-portrait.jpg" alt="Mayor Ray"></div><p>"${UI.esc(nextSpeech())}"</p>
+    <div class="actions"><button data-do="more">Tell me more</button><button data-do="bye">Goodbye</button></div>`,
+  { more: mayor, bye: resume });
+}
+
+// Rebuild the town signs without moving the hero.
+function townAfterTalk() {
+  const { x, z } = world.hero.position, yaw = world.yaw;
+  town();
+  world.hero.position.set(x, 0, z);
+  world.yaw = yaw;
+}
+
+const JOY = [
+  'Come in, love, you look half frozen. There is stew on and a chair by the fire.',
+  'Back in one piece! I had a bet with the blacksmith, and you just won it for me.',
+  'Boots off the table, hero or not.',
+  'Nobody leaves my inn hungry. That is the one law Mayor Ray has not tried to tax.',
+  'Whatever is down there, it can wait until you have eaten.',
+];
+
+function talk(name) {
+  pause();
+  const ready = hero.quests.filter(a => a.done && a.giver === name);
+  const offers = R.offerQuests(hero).filter(q => q.giver === name);
+  const active = hero.quests.filter(a => !a.done && a.giver === name);
+  const card = (q, action) => `<div class="row"><span><b>${q.title}</b><br>${q.text}<br><span class="dim">Floor ${q.floor} · ${q.gold} gold, ${q.xp} XP</span></span>${action}</div>`;
+  const joy = name === 'Joy the Innkeeper';
+  UI.open(`<h2>${name}</h2>
+    ${joy ? `<div class="portrait face"><img src="assets/joy-portrait.png" alt="Joy"></div><p>"${JOY[Math.floor(Math.random() * JOY.length)]}"</p>` : ''}
+    ${ready.map(q => card(q, `<button data-do="turnin:${q.id}">Collect reward</button>`)).join('')}
+    ${offers.map(q => card(q, `<button data-do="accept:${q.id}">Accept</button>`)).join('')}
+    ${active.map(q => card(q, '<span class="dim">In progress</span>')).join('')}
+    ${ready.length + offers.length + active.length ? '' : '<p>"Nothing for you just now. Come back when you have been deeper."</p>'}
+    <div class="actions">${joy ? '<button data-do="rest">Rest by the fire (free)</button>' : ''}<button data-do="bye">Goodbye</button></div>`,
+  {
+    rest: () => { R.rest(hero); save(); refresh(); UI.toast('You feel rested.'); talk(name); },
+    turnin: id => { const level = hero.level, knew = R.knownSpells(hero); if (R.turnIn(hero, id)) { R.stockOffers(hero); Sound.sfx('coins'); if (hero.level > level) Sound.sfx('levelup', 500); save(); refresh(); const learned = R.knownSpells(hero).filter(s => !knew.includes(s)).map(s => R.SPELLS[s].name); UI.toast(learned.length ? `Reward collected! You learn ${learned.join(' and ')}.` : 'Reward collected!'); talk(name); } },
+    accept: id => { const q = offers.find(q => q.id === id); if (q && R.acceptQuest(hero, q)) { save(); refresh(); talk(name); } },
+    bye: townAfterTalk,
+  });
+}
+
+const details = id => `<span class="dim">${UI.esc(R.about(hero, id))}</span><br>${UI.esc(R.explain(hero, id))}`;
+// Weapons and armor look like what this class actually wears.
+function pictureOf(id) {
+  const { type, floor: found } = R.ITEMS[id];
+  const ownLook = type === 'weapon' || (type === 'armor' && (found || hero.classId !== 'fighter'));
+  return ownLook ? `${id}_${hero.classId}` : id;
+}
+
+// The treasure has already been equipped; this shows it off.
+function treasure(id) {
+  pause();
+  const name = UI.esc(R.itemName(id, hero.classId));
+  Sound.sfx('levelup');
+  UI.open(`<h2>You found a treasure!</h2>
+    <div class="row loot"><img class="item" tabindex="0" title="Click to enlarge" src="assets/items/${pictureOf(id)}.jpg" alt="${name}">
+    <span class="what"><b>${name}</b><br>${details(id)}<br><span class="dim">Now equipped.</span></span></div>
+    <div class="actions"><button data-do="ok">Take it</button></div>`, { ok: resume });
+}
+
+function myGear() {
+  if (!hero || world.frozen) return;
+  pause();
+  const d = R.derived(hero);
+  const row = (id, note, action = '') => {
+    const name = UI.esc(R.itemName(id, hero.classId));
+    return `<div class="row"><img class="item" tabindex="0" title="Click to enlarge" src="assets/items/${pictureOf(id)}.jpg" alt="${name}">
+      <span class="what"><b>${name}</b><br>${note}</span>${action}</div>`;
+  };
+  const worn = R.gear(hero).map(id => row(id, `${details(id)}${R.ITEMS[id].floor ? '<br><span class="dim">Treasure</span>' : ''}`)).join('');
+  const potions = ['health', 'mana'].filter(k => hero.potions[k] > 0).map(k => {
+    const [now, max, stat] = k === 'health' ? [hero.hp, d.maxHp, 'health'] : [hero.mp, d.maxMp, 'mana'];
+    const full = now >= max; // don't let a potion go to waste
+    return row(k, `${details(k)}<br><span class="dim">You have ${hero.potions[k]} · ${stat} ${now}/${max}</span>`,
+      `<button data-do="drink:${k}" ${full ? 'disabled' : ''}>${full ? 'Full' : 'Drink'}</button>`);
+  }).join('');
+  const scrolls = hero.potions.town ?? 0;
+  const teleport = scrolls ? row('town', `${details('town')}<br><span class="dim">You have ${scrolls}</span>`,
+    `<button data-do="teleport" ${floor ? '' : 'disabled'}>${floor ? 'Drink' : 'In town'}</button>`) : '';
+  UI.open(`<h2>My gear</h2>
+    <p>Armor class ${d.ac} · Damage bonus ${d.damageBonus} · To hit +${d.attack} · Health ${d.maxHp} · Mana ${d.maxMp}${hero.classId === 'rogue' ? ` · Sneak ${R.sneakChance(hero, floor?.floor ?? 1)}% on floor ${floor?.floor ?? 1}` : ''} · Spot traps ${R.trapChance(hero, floor?.floor ?? 1)}% on floor ${floor?.floor ?? 1}</p>
+    ${worn || '<p class="dim">Only your starting kit so far. Buy gear in town or find treasure below.</p>'}${potions}${teleport}
+    ${hero.classId !== 'wizard' ? '' : `<h2>Spells</h2><p>Fireball (4 mana): never misses, grows with your level.</p>${Object.values(R.SPELLS).map(s =>
+      `<p${hero.level < s.level ? ' class="dim"' : ''}>${s.name} (${s.cost} mana): ${hero.level < s.level ? `learned at level ${s.level}` : s.text}</p>`).join('')}`}
+    <div class="actions"><button data-do="bye">Close</button></div>`, { bye: resume, teleport: () => {
+    if (!floor || !R.drink(hero, 'town')) return;
+    Sound.sfx('potion'); town(); UI.toast('You are back in Emberford.');
+  }, drink: kind => {
+    if (!R.drink(hero, kind)) return;
+    const panel = document.getElementById('panel'), at = panel.scrollTop;
+    Sound.sfx('potion'); save(); refresh();
+    world.frozen = false; myGear(); // redraw with the new numbers
+    panel.scrollTop = at;
+  } });
+  document.getElementById('panel').dataset.gear = '1';
+}
+
+function shop(kind) {
+  pause();
+  const d = R.derived(hero);
+  const rows = Object.entries(R.ITEMS).filter(([, it]) => it.shop === kind && (!it.for || it.for === hero.classId)).map(([id, it]) => {
+    const owned = it.type !== 'potion' && (R.ITEMS[hero[it.type]]?.bonus ?? 0) >= it.bonus;
+    const what = `${details(id)}${it.type === 'potion' ? `<br><span class="dim">You have ${hero.potions[id] ?? 0}</span>` : ''}`;
+    const name = R.itemName(id, hero.classId);
+    const picture = pictureOf(id);
+    return `<div class="row"><img class="item" tabindex="0" title="Click to enlarge" src="assets/items/${picture}.jpg" alt="${UI.esc(name)}"><span class="what"><b>${UI.esc(name)}</b><br>${what}</span>
+      <button data-do="buy:${id}" ${owned || hero.gold < it.price ? 'disabled' : ''}>${owned ? 'Owned' : `${it.price} gold`}</button></div>`;
+  }).join('');
+  UI.open(`<h2>${kind === 'smith' ? 'The Blacksmith' : 'General Store'}</h2>
+    <p>Your gold: ${hero.gold} · Armor class ${d.ac} · Damage bonus ${d.damageBonus}${hero.classId === 'wizard' ? ` · Max mana ${d.maxMp}` : ''}</p>${rows}
+    <div class="actions"><button data-do="bye">Leave</button></div>`,
+  { buy: id => {
+    if (!R.buy(hero, id)) return;
+    const panel = document.getElementById('panel'), at = panel.scrollTop;
+    Sound.sfx('coins'); save(); refresh(); shop(kind);
+    panel.scrollTop = at; // stay where the shopper was in the list
+  }, bye: resume });
+}
+
+function tavern() {
+  pause();
+  UI.open(`<h2>The Tavern</h2><p>A warm fire and a soft bed. Resting restores all health and mana.</p>
+    <div class="actions"><button data-do="rest">Rest (free)</button><button data-do="bye">Leave</button></div>`,
+  { rest: () => { R.rest(hero); save(); resume(); UI.toast('You feel rested.'); }, bye: resume });
+}
+
+let inDoorway = false; // so closing the floor list doesn't reopen it at once
+
+function gate() {
+  if (hero.deepest === 1) return dungeon(1);
+  pause();
+  UI.open(`<h2>The Dungeon</h2><p>Which floor do you go to? You can return to any floor you have reached.</p>
+    <div class="actions">${Array.from({ length: hero.deepest }, (_, i) => `<button data-do="go:${i + 1}">Floor ${i + 1}</button>`).join('')}
+    <button data-do="bye">Not yet</button></div>`,
+  { go: n => dungeon(Number(n)), bye: resume });
+}
+
+// ---------- dungeon ----------
+function dungeon(n) {
+  floor = generateFloor(n, Math.random, hero.quests);
+  seen = new Set();
+  hero.deepest = Math.max(hero.deepest, n);
+  world.showDungeon(floor, hero.classId);
+  Sound.music(`floor${n}`);
+  Sound.sfx('stairs');
+  if (n === 10) Sound.sfx('roar', 1500);
+  save();
+  resume();
+  explore();
+  UI.toast(n === 10 ? 'The air is hot. Something huge is breathing.' : `Floor ${n}`);
+}
+
+let lastCell = '';
+function explore() {
+  const cell = { x: Math.round(world.hero.position.x / TILE), y: Math.round(world.hero.position.z / TILE) };
+  for (let dy = -4; dy <= 4; dy++)
+    for (let dx = -4; dx <= 4; dx++)
+      if (dx * dx + dy * dy <= 18 && floor.grid[cell.y + dy]?.[cell.x + dx]) seen.add(`${cell.x + dx},${cell.y + dy}`);
+  UI.map(floor, seen, cell);
+  lastCell = `${cell.x},${cell.y}`;
+}
+
+// Shows what was in the chest, with its picture.
+function loot(picture, name, note) {
+  pause();
+  UI.open(`<h2>Inside the chest</h2>
+    <div class="row loot"><img class="item" tabindex="0" title="Click to enlarge" src="assets/items/${picture}.jpg" alt="${UI.esc(name)}">
+    <span class="what"><b>${UI.esc(name)}</b><br>${note}</span></div>
+    <div class="actions"><button data-do="ok">Take it</button></div>`, { ok: resume });
+}
+
+function openChest(t) {
+  const c = t.data;
+  Sound.sfx('chest');
+  const relic = c.quest ? null : R.findRelic(hero, floor.floor, 'chest');
+  let found = null; // picture, name, note
+  if (c.quest) {
+    const q = hero.quests.find(q => q.id === c.quest);
+    if (R.completeObjective(hero, floor.floor, c.quest))
+      found = [R.questPicture(q.item), q.item[0].toUpperCase() + q.item.slice(1), `Take it back to ${UI.esc(q.giver)}.`];
+  } else if (!relic && Math.random() < 0.3) {
+    const kind = Math.random() < 0.6 ? 'health' : 'mana';
+    hero.potions[kind]++;
+    found = [kind, R.itemName(kind, hero.classId), details(kind)];
+  } else if (!relic) {
+    const gold = R.roll(15) + floor.floor * R.roll(10);
+    hero.gold += gold;
+    Sound.sfx('coins', 700);
+    found = ['gold', `${gold} gold`, 'A sack of coins for the shops in town.'];
+  }
+  c.gone = true;
+  world.remove(t);
+  save(); refresh(); explore();
+  if (relic) treasure(relic);
+  else if (found) loot(...found);
+}
+
+function rescue(t) {
+  if (R.completeObjective(hero, floor.floor, t.data.quest)) UI.toast(`${t.data.name} hugs you and scampers home.`);
+  t.data.gone = true;
+  world.remove(t);
+  save(); refresh(); explore();
+}
+
+const TRAPS = { spikes: 'Iron spikes stab up from the floor!', flame: 'A jet of flame roars up beneath you!', gas: 'Poison gas hisses out around you!' };
+
+function spring(trap) {
+  trap.sprung = true;
+  world.springTrap(trap);
+  Sound.sfx('trap');
+  Sound.sfx('hurt', 250);
+  const dmg = R.springTrap(hero, floor.floor);
+  UI.damage(world.screenPoint(world.hero), { dmg }, 'hero');
+  refresh();
+  if (hero.hp > 0) { save(); return UI.toast(`${TRAPS[trap.kind]} -${dmg} health.`); }
+  pause();
+  const lost = R.defeat(hero);
+  save();
+  UI.open(`<h2>You fell</h2><p>${TRAPS[trap.kind]} Townsfolk drag you out of the dark. You wake in the tavern, ${lost} gold lighter.</p>
+    <div class="actions"><button data-do="ok">Get up</button></div>`, { ok: town });
+}
+
+// ---------- combat ----------
+function startFight(t) {
+  pause();
+  t.moving = false;
+  const m = t.data;
+  fight = { ...R.startFight(hero, R.makeMonster(m.id, floor.floor, Boolean(m.quest))), thing: t, log: [], busy: false };
+  fight.log.push(`${m.id === 'dragon' ? '' : /^[AEIOU]/.test(fight.monster.name) ? 'An ' : 'A '}${fight.monster.name} attacks!`);
+  world.fighting = true;
+  world.face(t);
+  fightPanel();
+}
+
+const SPELL_KEYS = ['7', '8', '9', '0'];
+
+function fightPanel() {
+  const m = fight.monster, c = R.CLASSES[hero.classId], off = fight.busy || fight.over;
+  const button = (act, label, can = true) => `<button data-do="act:${act}" ${off || !can ? 'disabled' : ''}>${label}</button>`;
+  UI.open(`<h2>${m.name}</h2>
+    <div class="bar"><i style="width:${100 * m.hp / m.maxHp}%;background:#c0392b"></i></div>
+    <p class="dim">HP ${m.hp}/${m.maxHp} · Armor class ${m.ac}</p>
+    <div id="log">${fight.log.map(UI.esc).join('<br>')}</div>
+    <div class="actions">
+      ${button('attack', '1 · Attack')}
+      ${button('ability', `2 · ${c.ability.name} (${c.ability.cost} mana)`, hero.mp >= c.ability.cost)}
+      ${button('potion', `3 · Heal (${hero.potions.health})`, hero.potions.health > 0)}
+      ${button('mana', `4 · Mana (${hero.potions.mana})`, hero.potions.mana > 0)}
+      ${button('flee', '5 · Flee', m.id !== 'dragon')}
+      ${hero.potions.town ? button('teleport', `6 · Teleport (${hero.potions.town})`, m.id !== 'dragon') : ''}
+    </div>
+    ${R.knownSpells(hero).length ? `<div class="actions">${R.knownSpells(hero).map((id, i) =>
+      button(`spell:${id}`, `${SPELL_KEYS[i]} · ${R.SPELLS[id].name} (${R.SPELLS[id].cost})`, hero.mp >= R.SPELLS[id].cost)).join('')}</div>` : ''}`, { act: turn }, 'fight');
+  const log = document.getElementById('log');
+  log.scrollTop = log.scrollHeight;
+}
+
+function turn(action) {
+  if (!fight || fight.busy || fight.over) return;
+  const lines = R.act(fight, action);
+  const events = fight.events ?? [];
+  fight.log.push(...lines);
+  const foe = fight.thing.object;
+  if ((action === 'potion' || action === 'mana' || action === 'teleport') && lines.some(l => l.startsWith('You drink'))) Sound.sfx('potion');
+  const spell = hero.classId === 'wizard' && events.find(e => e.target === 'monster') && (action === 'ability' ? 'fireball' : action.startsWith('spell:') && action.slice(6));
+  if (spell) {
+    Sound.sfx(spell, 300);
+    setTimeout(() => world.cast(spell, world.hero, foe), 300); // arrives as the number pops up
+  } else if (events.some(e => e.target === 'monster')) Sound.sfx('swing', 350);
+  let wait = 0; // extra time for the hero's attack move before the monster answers
+  const popup = (target, after) => {
+    const hit = events.find(e => e.target === target);
+    if (hit) setTimeout(() => {
+      if (target === 'monster' && hit.dmg !== null) { if (!spell) world.splat(foe, hit.crit); fight?.thing.boss?.hurt(hit.crit || Boolean(spell)); }
+      if (hit.dmg !== null && !(spell && target === 'monster')) Sound.sfx(target === 'hero' ? 'hurt' : hit.crit ? 'crit' : 'hit');
+      UI.damage(world.screenPoint(target === 'hero' ? world.hero : foe), hit, target);
+    }, after);
+  };
+  if ((action === 'attack' || action === 'ability' || action.startsWith('spell:')) && events.some(e => e.target === 'monster')) {
+    if (world.strike(1.2)) {
+      wait = 700;
+      // Blades step in to reach; the wizard casts from where he stands.
+      if (hero.classId !== 'wizard') world.lunge(world.hero, foe, 1.2);
+    } else world.lunge(world.hero, foe);
+  }
+  popup('monster', wait ? 600 : 180); // as the swing lands
+  popup('hero', (fight.thing.boss ? 900 : 560) + wait); // as the monster's attack lands
+  const after = fight.thing.boss ? 700 : 0;
+  fight.busy = true;
+  const current = fight;
+  setTimeout(() => {
+    if (current.over !== 'win' && lines.some(l => l.includes(' rolls '))) {
+      const boss = current.thing.boss;
+      if (boss) { boss.breathe(world.hero.position); Sound.sfx('fireball', 300); Sound.sfx('growl'); }
+      else { world.lunge(foe, world.hero); Sound.sfx('growl'); }
+    }
+  }, 380 + wait);
+  setTimeout(() => {
+    current.busy = false;
+    refresh();
+    if (current.over) endFight(current);
+    else fightPanel();
+  }, 800 + wait + after);
+  fightPanel();
+  refresh();
+}
+
+function endFight(f) {
+  const t = f.thing;
+  fight = null;
+  world.fighting = false;
+  if (f.over === 'win') {
+    const m = t.data;
+    t.dying = true;
+    t.radius = 0; t.type = null;
+    m.gone = true;
+    if (t.boss) t.boss.die();
+    else world.fall(t.object, () => world.remove(t));
+    Sound.sfx(m.id === 'dragon' ? 'roar' : 'die');
+    if (f.log.some(l => l.startsWith('You reach level'))) Sound.sfx('levelup', 900);
+    if (m.quest && R.completeObjective(hero, floor.floor, m.quest)) f.log.push('Quest complete! Return to town for your reward.');
+    const relic = m.id === 'dragon' ? null : R.findRelic(hero, floor.floor, m.quest ? 'boss' : 'monster');
+    save();
+    if (m.id === 'dragon') { UI.close(); return setTimeout(victory, 3200); } // watch it fall
+    resume(); explore();
+    UI.toast(f.log.slice(-2).join(' '));
+    if (relic) treasure(relic);
+  } else if (f.over === 'teleport') {
+    town();
+    UI.toast('You are back in Emberford.');
+  } else if (f.over === 'fled') {
+    t.ignore = true;
+    resume();
+    UI.toast('You slip away.');
+  } else {
+    const lost = R.defeat(hero);
+    save();
+    UI.open(`<h2>You fell</h2><p>Townsfolk drag you out of the dark. You wake in the tavern, ${lost} gold lighter.</p>
+      <div class="actions"><button data-do="ok">Get up</button></div>`, { ok: town });
+  }
+}
+
+function victory() {
+  UI.open(`<h2>Victory!</h2><p>Vorrak the Ember Wyrm is dead. ${UI.esc(hero.name)} the ${R.CLASSES[hero.classId].name}, level ${hero.level}, is the hero of Emberford.</p>
+    <p class="dim">You can keep playing: collect your rewards and delve again.</p>
+    <div class="actions"><button data-do="ok">Return to town</button></div>`, { ok: town });
+}
+
+// ---------- input and frame ----------
+function interact() {
+  if (world.frozen) return;
+  const t = world.nearest();
+  if (!t || t.type === 'monster') return;
+  const act = {
+    smith: () => shop('smith'), store: () => shop('store'), tavern,
+    person: () => talk(t.giver), mayor, chest: () => openChest(t), captive: () => rescue(t),
+    up: town, down: () => dungeon(floor.floor + 1),
+  }[t.type];
+  act?.();
+}
+
+const sneakButton = document.getElementById('sneak');
+sneakButton.addEventListener('click', () => { sneakButton.blur(); toggleSneak(); });
+
+const gearButton = document.getElementById('gear');
+gearButton.addEventListener('click', () => { gearButton.blur(); myGear(); });
+
+addEventListener('keydown', e => {
+  if (e.repeat || e.target.tagName === 'INPUT') return;
+  // I or Escape shuts the gear screen (Escape first shuts an enlarged picture).
+  const close = document.querySelector('#panel[data-gear] [data-do="bye"]');
+  if (close && !e.defaultPrevented && (e.code === 'KeyI' || e.key === 'Escape')) return close.click();
+  if (e.code === 'KeyI' && !fight) return myGear();
+  if (e.code === 'KeyZ' && !fight) return toggleSneak();
+  if (fight) {
+    const spell = R.knownSpells(hero)[SPELL_KEYS.indexOf(e.key)];
+    const action = spell ? `spell:${spell}` : ['attack', 'ability', 'potion', 'mana', 'flee', 'teleport'][Number(e.key) - 1];
+    if (action) document.querySelector(`[data-do="act:${action}"]:not(:disabled)`)?.click();
+  } else if (e.code === 'KeyE') interact();
+  else if (e.code === 'KeyQ' && !world.frozen && R.drink(hero, 'health')) { Sound.sfx('potion'); save(); refresh(); }
+});
+document.getElementById('prompt').addEventListener('click', interact);
+
+const mute = document.getElementById('mute');
+const showMute = () => { mute.textContent = Sound.isMuted() ? 'Sound: off' : 'Sound: on'; };
+mute.addEventListener('click', () => { Sound.toggleMute(); showMute(); mute.blur(); });
+addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && e.target.tagName !== 'INPUT') mute.click(); });
+showMute();
+
+world.onFrame = dt => {
+  if (world.frozen) return;
+  const p = world.hero.position;
+  for (const t of world.things) {
+    if (t.type !== 'monster') continue;
+    t.radius0 ??= t.radius;
+    const change = notice(t, p, { sneaking: world.sneaking ? hero : null, floor: floor.floor,
+      sees: canSee(world.walkable, t, p) });
+    if (change) {
+      UI.float(world.screenPoint(t.object), change === 'slipped' ? 'Unnoticed' : '!', change);
+      if (change === 'spotted') {
+        Sound.sfx(t.boss ? 'roar' : 'growl');
+        t.boss?.roar();
+      }
+    }
+    t.radius = t.mind === 'unaware' ? 0 : t.radius0; // room to slip by
+    t.moving = false;
+    if (t.mind !== 'alert') continue;
+    if (Math.hypot(t.x - p.x, t.z - p.z) < t.reach) return startFight(t);
+    world.chaseStep(t, dt);
+  }
+  for (const trap of floor?.traps ?? []) {
+    const gap = Math.hypot(trap.x * TILE - p.x, trap.y * TILE - p.z);
+    if (trap.sprung || trap.found) continue;
+    // One look at each trap, from a couple of paces off.
+    if (!trap.checked && gap < 5.5 && canSee(world.walkable, { x: trap.x * TILE, z: trap.y * TILE }, p)) {
+      trap.checked = true;
+      if (Math.random() * 100 < R.trapChance(hero, floor.floor)) {
+        trap.found = true;
+        world.showTrap(trap);
+        Sound.sfx('spot');
+        UI.toast('You spot a trap and step around it.');
+      }
+    }
+    if (!trap.found && gap < 1.2) return spring(trap);
+  }
+  if (world.portal) {
+    const inside = Math.abs(p.x - world.portal.x) < 0.75 && p.z < world.portal.z + 0.75;
+    const entered = inside && !inDoorway;
+    inDoorway = inside;
+    if (entered) return gate();
+  }
+  const near = world.nearest();
+  UI.prompt(near && near.type !== 'monster' ? near.label : null);
+  if (floor && `${Math.round(p.x / TILE)},${Math.round(p.z / TILE)}` !== lastCell) explore();
+};
+
+// For playtesting from the browser console.
+window.game = { world, sound: Sound.state, get hero() { return hero; }, get floor() { return floor; }, dungeon, town };
+
+loadModels((n, total) => { document.getElementById('panel').textContent = `Loading models ${n}/${total}...`; })
+  .then(title)
+  .catch(e => { document.getElementById('panel').textContent = `The game could not start: ${e.message}`; });
