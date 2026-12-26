@@ -82,7 +82,50 @@ export function generateFloor(floor, rng = Math.random, quests = []) {
   for (let i = 0; i < 3 + Math.floor(floor / 2) && open.length; i++)
     traps.push({ ...open.splice(int(0, open.length - 1), 1)[0], kind: ['spikes', 'flame', 'gas'][int(0, 2)] });
 
-  return { floor, w, h, grid, rooms, traps, start, stairsUp, stairsDown, monsters, chests, captives };
+  // A vault walled off from everything, reached only through a false wall.
+  const rock = (x, y) => x >= 0 && y >= 0 && x < w && y < h && !grid[y][x];
+  const SIDES = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+  const sites = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (const [dx, dy] of SIDES) {
+        if (!grid[y][x] || used.has(`${x},${y}`)) continue;
+        // The door is one step out; the 3x3 vault beyond it has solid rock all round.
+        const cx = x + dx * 3, cy = y + dy * 3;
+        let solid = rock(x + dx, y + dy) && rock(x + dx + dy, y + dy + dx) && rock(x + dx - dy, y + dy - dx);
+        for (let j = -2; solid && j <= 2; j++)
+          for (let i = -2; solid && i <= 2; i++)
+            if (i * dx + j * dy > -2) solid = rock(cx + i, cy + j);
+        if (solid) sites.push({ x, y, dx, dy, cx, cy });
+      }
+  let vault = null;
+  if (sites.length) {
+    const site = sites[int(0, sites.length - 1)];
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) grid[site.cy + j][site.cx + i] = 1; // cut off: the door cell is still rock
+    // x,y is the open cell in front; dx,dy points into the false wall.
+    vault = { x: site.x, y: site.y, dx: site.dx, dy: site.dy, door: { x: site.x + site.dx, y: site.y + site.dy },
+      chest: { x: site.cx + site.dx, y: site.cy + site.dy }, open: false };
+  }
+
+  // Hidden compartments: a loose stone in a wall face.
+  const faces = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (const [dx, dy] of SIDES) {
+        if (!grid[y][x] || used.has(`${x},${y}`) || grid[y + dy]?.[x + dx]) continue;
+        // none inside the vault, and none on its false wall
+        if (vault && (Math.abs(x - vault.chest.x + vault.dx) <= 1 && Math.abs(y - vault.chest.y + vault.dy) <= 1
+          || x + dx === vault.door.x && y + dy === vault.door.y)) continue;
+        faces.push({ x, y, dx, dy });
+      }
+  const secrets = [];
+  while (secrets.length < 3 && faces.length) {
+    const [face] = faces.splice(int(0, faces.length - 1), 1);
+    if (secrets.every(s => Math.abs(s.x - face.x) + Math.abs(s.y - face.y) > 5)) secrets.push(face);
+  }
+
+  return { floor, w, h, grid, rooms, traps, secrets, vault, start, stairsUp, stairsDown, monsters, chests, captives };
 }
 
 export function reachable(d, from) {

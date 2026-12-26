@@ -70,6 +70,9 @@ export function map(floor, seen, heroCell) {
   if (floor.stairsDown && seen.has(`${floor.stairsDown.x},${floor.stairsDown.y}`)) dot(floor.stairsDown, '#ff9a5a', 1.6);
   for (const t of [...floor.monsters, ...floor.chests, ...floor.captives])
     if (t.quest && !t.gone) dot(t, '#ffd23a', 2);
+  // Hidden things the hero has made out.
+  for (const s of [...floor.secrets, floor.vault])
+    if (s && s.found && !s.done) dot(s, '#5fd8ff', 1.4);
   dot(heroCell, '#ffffff', 1.6);
 }
 

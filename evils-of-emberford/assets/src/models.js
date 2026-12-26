@@ -121,6 +121,7 @@ export function getModel(name, height) {
       const strike = mixer.clipAction(attacks.get(name));
       strike.setLoop(THREE.LoopOnce);
       outer.userData.walk.strike = strike;
+      outer.userData.walk.swing = spec.swing ?? 1; // how much of the attack move to use
     }
   }
   // Generated braziers are made unlit: the fire is added here so it glows properly.

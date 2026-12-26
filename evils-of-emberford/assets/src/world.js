@@ -6,29 +6,24 @@ import { THEMES, surface } from './themes.js';
 import { chase } from './aggro.js';
 import { Dragon } from './boss.js';
 import { addTownScenery, CAMERA_LIMIT } from './scenery.js';
+import { DepthBlur, SIGNS } from './blur.js';
+import { Secrets } from './secrets.js';
 
 export const TILE = 3;
 
-// Rounded paving stones.
+// The FAL-painted street. Mirrored when repeated, so the seams don't show.
+const paving = new Map();
 function cobbles(across, along) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#3a342c';
-  g.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 8; y++)
-    for (let x = -1; x < 8; x++) {
-      const v = 80 + Math.random() * 45;
-      g.fillStyle = `rgb(${v + 8}, ${v}, ${v - 10})`;
-      g.beginPath();
-      g.ellipse(x * 32 + (y % 2) * 16 + 16 + Math.random() * 4, y * 32 + 16, 13 + Math.random() * 2, 12 + Math.random() * 2, Math.random() - 0.5, 0, Math.PI * 2);
-      g.fill();
-    }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(across, along);
-  return t;
+  const key = `${across},${along}`;
+  if (!paving.has(key)) {
+    const t = new THREE.TextureLoader().load('assets/textures/cobble.jpg');
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+    t.repeat.set(across, along);
+    t.anisotropy = 8;
+    paving.set(key, t);
+  }
+  return paving.get(key);
 }
 
 function noiseTexture(base, mortar, blocks, repeat = 1) {
@@ -111,6 +106,7 @@ export class World {
     this.time = 0;
     this.onFrame = () => {};
 
+    this.blur = new DepthBlur(this.renderer);
     addEventListener('resize', () => this.resize());
     this.resize();
     addEventListener('keydown', e => this.keys.add(e.code));
@@ -130,7 +126,7 @@ export class World {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       this.update(dt);
-      this.renderer.render(this.scene, this.camera);
+      this.draw();
     });
   }
 
@@ -138,6 +134,16 @@ export class World {
     this.renderer.setSize(innerWidth, innerHeight);
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
+    this.blur.resize();
+  }
+
+  // Sharp around the hero, soft into the distance. Fights and the dragon reach further back.
+  draw() {
+    if (!this.hero) return this.renderer.render(this.scene, this.camera);
+    const focus = this.camera.position.distanceTo(this.hero.position);
+    const huge = this.boss && (this.fighting || this.boss.dead !== null);
+    const from = focus + (huge ? 10 : this.fighting ? 6 : this.walls ? 3 : 4);
+    this.blur.render(this.scene, this.camera, from, from + (this.walls ? 10 : 16));
   }
 
   reset(background, fogNear, fogFar, fill) {
@@ -151,6 +157,7 @@ export class World {
     this.tweens = [];
     this.boss = null;
     this.walls = null;
+    this.secrets = null;
     this.portal = null;
     this.cameraLimit = Infinity;
     this.keys.clear();
@@ -202,6 +209,7 @@ export class World {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
     s.scale.set(c.width / 80, 0.8, 1);
     s.position.y = height;
+    s.layers.set(SIGNS);
     object.add(s);
   }
 
@@ -218,14 +226,14 @@ export class World {
     ground.rotation.x = -Math.PI / 2;
     this.scene.add(ground);
     const road = new THREE.Mesh(new THREE.PlaneGeometry(5, 80),
-      new THREE.MeshStandardMaterial({ map: cobbles(2, 32) }));
+      new THREE.MeshStandardMaterial({ map: cobbles(1, 16), color: '#d8cdbd' }));
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0.01, 23);
     this.scene.add(road);
     // Paths from the street to each door, and a cobbled patch round the well.
     for (const [x, z, width, depth] of [[-5, 3, 5, 2.2], [5, 3, 5, 2.2], [-5, -7, 5, 2.2], [4.5, -3, 4, 4]]) {
       const path = new THREE.Mesh(new THREE.PlaneGeometry(width, depth),
-        new THREE.MeshStandardMaterial({ map: cobbles(width / 2.5, depth / 2.5) }));
+        new THREE.MeshStandardMaterial({ map: cobbles(width / 5, depth / 5), color: '#d8cdbd' }));
       path.rotation.x = -Math.PI / 2;
       path.position.set(x, 0.015, z);
       this.scene.add(path);
@@ -279,7 +287,8 @@ export class World {
           float heat = clamp(1.25 - d * 0.8, 0.0, 1.0);
           vec3 colour = mix(vec3(0.45, 0.04, 0.0), vec3(1.0, 0.42, 0.05), heat * (0.55 + 0.45 * swirl));
           colour += vec3(1.0, 0.8, 0.35) * (pow(heat, 3.0) + 0.25 * ripple * swirl);
-          gl_FragColor = vec4(colour, 0.95);
+          gl_FragColor = vec4(pow(colour, vec3(2.2)), 0.95);
+          #include <colorspace_fragment>
         }`,
     }));
     sheet.position.set(x, 0.02, z);
@@ -308,22 +317,10 @@ export class World {
     this.lantern = new THREE.PointLight(theme.light, 30, 22, 1.4);
     this.scene.add(this.lantern);
 
-    const floors = [], walls = [];
-    for (let y = 0; y < d.h; y++)
-      for (let x = 0; x < d.w; x++) {
-        if (d.grid[y][x]) floors.push([x, y]);
-        else if ([-1, 0, 1].some(dy => [-1, 0, 1].some(dx => d.grid[y + dy]?.[x + dx]))) walls.push([x, y]);
-      }
-    const instanced = (geo, part, cells, height) => {
-      const mesh = new THREE.InstancedMesh(geo,
-        new THREE.MeshStandardMaterial({ ...surface(theme, part), roughness: 0.95 }), cells.length);
-      const m = new THREE.Matrix4();
-      cells.forEach(([x, y], i) => mesh.setMatrixAt(i, m.makeTranslation(x * TILE, height, y * TILE)));
-      this.scene.add(mesh);
-      return mesh;
-    };
-    instanced(new THREE.PlaneGeometry(TILE, TILE).rotateX(-Math.PI / 2), 'ground', floors, 0);
-    this.walls = instanced(new THREE.BoxGeometry(TILE, 2.4, TILE), 'wall', walls, 1.2);
+    this.theme = theme;
+    this.maze = null;
+    this.buildMaze(d);
+    this.secrets = new Secrets(this, d);
 
     d.rooms.forEach((r, i) => {
       const x = r.x * TILE, z = r.y * TILE;
@@ -374,6 +371,31 @@ export class World {
     const [x, z] = at(d.start);
     // Face the open side of the first room.
     this.addHero(classId, x, z, Math.PI);
+  }
+
+  // The floor and wall blocks. An unopened vault is drawn as solid rock and its false wall is left to Secrets.
+  buildMaze(d) {
+    for (const mesh of this.maze ?? []) { this.scene.remove(mesh); mesh.dispose(); mesh.geometry.dispose(); }
+    const v = d.vault && !d.vault.open ? d.vault : null;
+    const open = (x, y) => d.grid[y]?.[x] && !(v && Math.abs(x - v.chest.x + v.dx) <= 1 && Math.abs(y - v.chest.y + v.dy) <= 1);
+    const floors = [], walls = [];
+    for (let y = 0; y < d.h; y++)
+      for (let x = 0; x < d.w; x++) {
+        if (open(x, y)) floors.push([x, y]);
+        else if (!(v && x === v.door.x && y === v.door.y)
+          && [-1, 0, 1].some(dy => [-1, 0, 1].some(dx => open(x + dx, y + dy)))) walls.push([x, y]);
+      }
+    const instanced = (geo, part, cells, height) => {
+      const mesh = new THREE.InstancedMesh(geo,
+        new THREE.MeshStandardMaterial({ ...surface(this.theme, part), roughness: 0.95 }), cells.length);
+      const m = new THREE.Matrix4();
+      cells.forEach(([x, y], i) => mesh.setMatrixAt(i, m.makeTranslation(x * TILE, height, y * TILE)));
+      this.scene.add(mesh);
+      return mesh;
+    };
+    const ground = instanced(new THREE.PlaneGeometry(TILE, TILE).rotateX(-Math.PI / 2), 'ground', floors, 0);
+    this.walls = instanced(new THREE.BoxGeometry(TILE, 2.4, TILE), 'wall', walls, 1.2);
+    this.maze = [ground, this.walls];
   }
 
   blocked(x, z) {
@@ -616,7 +638,7 @@ export class World {
       if (strike?.isRunning()) {
         // Ease into and out of the swing so the hero doesn't snap between poses.
         const done = strike.time / strike.getClip().duration;
-        strike.setEffectiveWeight(Math.max(0, Math.min(1, done / 0.12, (1 - done) / 0.2)));
+        strike.setEffectiveWeight(walk.swing * Math.max(0, Math.min(1, done / 0.12, (1 - done) / 0.2)));
       }
       walk.mixer.update(dt);
       if (walk.robe) { // a gentle rise, sway and lean in step with the feet
@@ -646,6 +668,7 @@ export class World {
       return false;
     });
     this.lantern?.position.set(p.x, 3, p.z);
+    this.secrets?.update(p, this.time);
 
     // Stand well back for the dragon, and stay there to watch it fall.
     const huge = this.boss && (this.fighting || this.boss.dead !== null);

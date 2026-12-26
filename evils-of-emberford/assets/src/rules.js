@@ -39,6 +39,7 @@ export const ITEMS = {
   health:      { name: 'Healing Potion', shop: 'store', type: 'potion', price: 20 },
   mana:        { name: 'Mana Potion',    shop: 'store', type: 'potion', price: 25 },
   town:        { name: 'Teleport Potion', shop: 'store', type: 'potion', price: 40 },
+  detect:      { name: 'Scroll of Detect Magic', shop: 'store', type: 'potion', price: 30 },
   // Gear for one class. Each type is its own slot, so different types stack.
   shadow_cloak: { name: 'Shadow Cloak',      shop: 'store', for: 'rogue',  type: 'cloak',  stat: 'ac',     bonus: 1,  price: 90, sneak: 10 },
   venom_belt:   { name: 'Venom Vial Belt',   shop: 'store', for: 'rogue',  type: 'belt',   stat: 'damage', bonus: 3,  price: 180 },
@@ -60,7 +61,7 @@ export const ITEMS = {
   warning_ring: { name: 'Ring of Warning', type: 'signet', stat: 'sense', bonus: 25, floor: 1 },
 };
 
-const DROP_CHANCE = { monster: 0.07, chest: 0.2, boss: 0.35 };
+const DROP_CHANCE = { monster: 0.07, chest: 0.2, boss: 0.35, secret: 0.3 };
 
 // Maybe turns up a treasure better than what the hero has. Equips it and returns its id, or null.
 export function findRelic(h, floor, source, rng = Math.random) {
@@ -96,6 +97,7 @@ export const itemName = (id, classId) => CLASS_NAMES[classId]?.[id] ?? ITEMS[id]
 
 // What each thing is. Weapons and armor differ by class, so they are worded per class.
 const ABOUT = {
+  detect: 'A brittle scroll inked in silver.',
   health: 'A flask of bitter red tonic.', mana: 'A blue draught that tastes of cold iron.', town: 'Silver smoke in a bottle, brewed for cowards and survivors.',
   shadow_cloak: 'A dyed wool cloak that drinks the torchlight.', night_cloak: 'A cloak woven so dark that eyes slide off it.',
   venom_belt: 'Vials of poison within reach of your blades.', keen_ring: 'A ring that steadies the hand before a strike.',
@@ -117,6 +119,8 @@ export function explain(h, id) {
   const it = ITEMS[id];
   if (id === 'health') return 'Drink to restore half your health.';
   if (id === 'mana') return 'Drink to restore most of your mana.';
+  if (id === 'detect') return h.classId === 'wizard' ? `You can cast this yourself for ${DETECT_COST} mana (press V).`
+    : 'Press V in the dungeon to make hidden compartments, hidden walls and traps near you glow.';
   if (id === 'town') return 'Drink in the dungeon to return to town at once. It will not work against the dragon.';
   const n = it.bonus;
   const does = {
@@ -250,9 +254,11 @@ export function stockOffers(h, rng = Math.random) {
 
 export const roll = (sides, rng = Math.random) => 1 + Math.floor(rng() * sides);
 
-export function newHero(classId, name) {
+export const heroModel = h => `hero_${h.classId}${h.gender === 'f' ? '_f' : ''}`;
+
+export function newHero(classId, name, gender = 'm') {
   const c = CLASSES[classId];
-  return { v: 1, classId, name: name || c.name, level: 1, xp: 0, gold: 40, hp: c.hp, mp: c.mp,
+  return { v: 1, classId, gender, name: name || c.name, level: 1, xp: 0, gold: 40, hp: c.hp, mp: c.mp,
     weapon: null, armor: null, potions: { health: 2, mana: 1 }, quests: [], done: [], deepest: 1 };
 }
 
@@ -384,6 +390,30 @@ export function drink(h, kind) {
   if (kind === 'health') h.hp = Math.min(d.maxHp, h.hp + Math.round(d.maxHp * 0.5));
   else if (kind === 'mana') h.mp = Math.min(d.maxMp, h.mp + Math.round(d.maxMp * 0.6));
   return true;
+}
+
+export const DETECT_COST = 3;
+// Wizards cast it from their own mana; everyone else burns a scroll.
+export function detectMagic(h) {
+  if (h.classId === 'wizard' && h.mp >= DETECT_COST) h.mp -= DETECT_COST;
+  else if (h.potions.detect > 0) h.potions.detect--;
+  else return false;
+  return true;
+}
+
+// What a hidden compartment or vault chest holds: a treasure if one is due, else gold, potions or a scroll.
+export function openSecret(h, floor, rng = Math.random) {
+  const relic = findRelic(h, floor, 'secret', rng);
+  if (relic) return { relic };
+  const pick = rng();
+  if (pick < 0.6) {
+    const gold = 10 + floor * 6 + roll(floor * 12, rng);
+    h.gold += gold;
+    return { gold };
+  }
+  const item = pick < 0.75 ? 'health' : pick < 0.87 ? 'mana' : pick < 0.94 ? 'detect' : 'town';
+  h.potions[item] = (h.potions[item] ?? 0) + 1;
+  return { item };
 }
 
 export function buy(h, id) {

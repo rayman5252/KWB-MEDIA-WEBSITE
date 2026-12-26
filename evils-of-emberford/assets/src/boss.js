@@ -65,7 +65,9 @@ export class Dragon {
       uniforms: { scale: { value: 500 } },
       vertexShader: `attribute float size; attribute vec3 color; uniform float scale; varying vec3 c;
         void main() { c = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(c * (1.0 - d * d), 1.0); }`,
+      fragmentShader: `varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(pow(c * (1.0 - d * d), vec3(2.2)), 1.0);
+        #include <colorspace_fragment>
+        }`,
     }));
     this.points.frustumCulled = false;
     this.points.onBeforeRender = renderer => { this.points.material.uniforms.scale.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y; };

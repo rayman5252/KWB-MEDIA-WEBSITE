@@ -51,6 +51,9 @@ input { font: inherit; padding: 7px; border-radius: 5px; border: 1px solid #b08a
 #zoom p { margin: 10px 0 0; font-size: 22px; color: #ffe9b0; }
 #gear { position: fixed; right: 12px; bottom: 46px; font-size: 13px; padding: 4px 10px; }
 #sneak { position: fixed; right: 12px; bottom: 80px; font-size: 13px; padding: 4px 10px; }
+#detect { position: fixed; right: 12px; bottom: 114px; font-size: 13px; padding: 4px 10px; }
+.choose label { margin-left: 10px; cursor: pointer; white-space: nowrap; }
+.choose input { width: auto; margin: 0 4px 0 0; vertical-align: middle; }
 .popup.spotted { color: #ff4a3d; font-size: 64px; }
 .popup.slipped { color: #9fe0b0; font-size: 34px; }
 /* Opening screen: the key art behind, the menu kept clear of the dragon. */

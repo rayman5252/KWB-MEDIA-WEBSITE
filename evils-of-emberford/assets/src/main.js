@@ -23,6 +23,9 @@ function refresh() {
   button.hidden = hero.classId !== 'rogue';
   if (button.hidden || !floor) world.sneaking = false;
   button.disabled = !floor;
+  const detect = document.getElementById('detect');
+  detect.disabled = !floor || !(hero.classId === 'wizard' ? hero.mp >= R.DETECT_COST : hero.potions.detect > 0);
+  detect.textContent = hero.classId === 'wizard' ? `Detect magic (V) · ${R.DETECT_COST} mana` : `Detect magic (V) · ${hero.potions.detect ?? 0} scroll${hero.potions.detect === 1 ? '' : 's'}`;
   button.textContent = !floor ? 'Sneak (Z): dungeon only'
     : `Sneak (Z): ${world.sneaking ? 'on' : 'off'} · ${R.sneakChance(hero, floor.floor)}%`;
 }
@@ -54,10 +57,11 @@ function title() {
     <p>Beneath the town of Emberford the old halls go down ten floors, and something at the bottom is waking.</p>
     ${saved ? `<div class="actions"><button data-do="load">Continue as ${UI.esc(saved.name)}, level ${saved.level}</button></div><p class="dim">Or start a new hero (this replaces the saved one):</p>` : ''}
     <p><input id="name" maxlength="16" placeholder="Hero's name"></p>
+    <p class="choose">Play as <label><input type="radio" name="sex" value="m" checked> a man</label> <label><input type="radio" name="sex" value="f"> a woman</label></p>
     ${Object.entries(R.CLASSES).map(([id, c]) => `<div class="row"><span><b>${c.name}</b><br><span class="dim">HP ${c.hp} · Mana ${c.mp} · ${c.ability.name}: ${c.ability.text}</span></span><button data-do="new:${id}">Choose</button></div>`).join('')}`,
   {
     load: () => { hero = saved; town(); },
-    new: id => { hero = R.newHero(id, document.getElementById('name').value.trim()); town(); UI.toast('Talk to the townsfolk marked with ! for quests.'); },
+    new: id => { hero = R.newHero(id, document.getElementById('name').value.trim(), document.querySelector('input[name=sex]:checked').value); town(); UI.toast('Talk to the townsfolk marked with ! for quests.'); },
   }, 'title');
 }
 
@@ -73,7 +77,7 @@ function town() {
   floor = null;
   R.stockOffers(hero);
   Sound.music('town');
-  world.showTown(hero.classId);
+  world.showTown(R.heroModel(hero).slice(5));
   world.place('npc_smith', 1.8, -5.6, 4.6, Math.PI / 2);
   world.thing({ x: -5.6, z: 4.6, label: 'Trade with the blacksmith', type: 'smith' });
   world.place('npc_merchant', 1.8, 5.6, 4.6, -Math.PI / 2);
@@ -94,7 +98,7 @@ const nextSpeech = speeches();
 
 function mayor() {
   pause();
-  UI.open(`<h2>Mayor Ray</h2><div class="portrait"><img src="assets/ray-portrait.jpg" alt="Mayor Ray"></div><p>"${UI.esc(nextSpeech())}"</p>
+  UI.open(`<h2>Mayor Ray</h2><div class="portrait"><img src="assets/ray-portrait.jpg" alt="Mayor Ray"></div><p>"${UI.esc(nextSpeech(hero.gender))}"</p>
     <div class="actions"><button data-do="more">Tell me more</button><button data-do="bye">Goodbye</button></div>`,
   { more: mayor, bye: resume });
 }
@@ -238,7 +242,7 @@ function dungeon(n) {
   floor = generateFloor(n, Math.random, hero.quests);
   seen = new Set();
   hero.deepest = Math.max(hero.deepest, n);
-  world.showDungeon(floor, hero.classId);
+  world.showDungeon(floor, R.heroModel(hero).slice(5));
   Sound.music(`floor${n}`);
   Sound.sfx('stairs');
   if (n === 10) Sound.sfx('roar', 1500);
@@ -248,12 +252,17 @@ function dungeon(n) {
   UI.toast(n === 10 ? 'The air is hot. Something huge is breathing.' : `Floor ${n}`);
 }
 
+const inShutVault = (x, y) => {
+  const v = floor.vault;
+  return v && !v.open && Math.abs(x - v.chest.x + v.dx) <= 1 && Math.abs(y - v.chest.y + v.dy) <= 1;
+};
+
 let lastCell = '';
 function explore() {
   const cell = { x: Math.round(world.hero.position.x / TILE), y: Math.round(world.hero.position.z / TILE) };
   for (let dy = -4; dy <= 4; dy++)
     for (let dx = -4; dx <= 4; dx++)
-      if (dx * dx + dy * dy <= 18 && floor.grid[cell.y + dy]?.[cell.x + dx]) seen.add(`${cell.x + dx},${cell.y + dy}`);
+      if (dx * dx + dy * dy <= 18 && floor.grid[cell.y + dy]?.[cell.x + dx] && !inShutVault(cell.x + dx, cell.y + dy)) seen.add(`${cell.x + dx},${cell.y + dy}`);
   UI.map(floor, seen, cell);
   lastCell = `${cell.x},${cell.y}`;
 }
@@ -269,6 +278,7 @@ function loot(picture, name, note) {
 
 function openChest(t) {
   const c = t.data;
+  if (c.vault) { world.remove(t); return treasureTrove('The vault chest', 20 + floor.floor * 10); }
   Sound.sfx('chest');
   const relic = c.quest ? null : R.findRelic(hero, floor.floor, 'chest');
   let found = null; // picture, name, note
@@ -291,6 +301,50 @@ function openChest(t) {
   save(); refresh(); explore();
   if (relic) treasure(relic);
   else if (found) loot(...found);
+}
+
+// A hidden compartment, or the chest in a vault.
+function treasureTrove(title, bonus = 0) {
+  const got = R.openSecret(hero, floor.floor);
+  if (bonus) hero.gold += bonus;
+  Sound.sfx('chest');
+  save(); refresh(); explore();
+  if (got.relic) return treasure(got.relic);
+  pause();
+  const [picture, name, note] = got.item ? [got.item, R.itemName(got.item, hero.classId), details(got.item)]
+    : ['gold', `${got.gold + bonus} gold`, 'Somebody hid this a long time ago.'];
+  if (!got.item) Sound.sfx('coins', 700);
+  UI.open(`<h2>${title}</h2>
+    <div class="row loot"><img class="item" tabindex="0" title="Click to enlarge" src="assets/items/${picture}.jpg" alt="${UI.esc(name)}">
+    <span class="what"><b>${UI.esc(name)}</b><br>${note}${got.item && bonus ? `<br>And ${bonus} gold.` : ''}</span></div>
+    <div class="actions"><button data-do="ok">Take it</button></div>`, { ok: resume });
+}
+
+function openSecret(t) {
+  if (t.data.door) {
+    world.secrets.openVault(t);
+    Sound.sfx('trap');
+    refresh(); explore();
+    return UI.toast('Stone grinds on stone. A hidden vault!');
+  }
+  world.secrets.empty(t);
+  treasureTrove('A hidden compartment!');
+}
+
+function detectMagic() {
+  if (!hero || world.frozen || !floor) return;
+  if (!R.detectMagic(hero)) return UI.toast(hero.classId === 'wizard' ? 'Not enough mana.' : 'You have no scrolls of Detect Magic. The General Store sells them.');
+  const found = world.secrets.detect();
+  let traps = 0;
+  for (const trap of floor.traps)
+    if (!trap.sprung && !trap.found && Math.hypot(trap.x * TILE - world.hero.position.x, trap.y * TILE - world.hero.position.z) < 4.5 * TILE) {
+      trap.found = true;
+      world.showTrap(trap);
+      traps++;
+    }
+  Sound.sfx('spot');
+  save(); refresh(); explore();
+  UI.toast(found || traps ? [found && 'Something hidden glows blue.', traps && 'Traps show themselves.'].filter(Boolean).join(' ') : 'Nothing magical stirs nearby.');
 }
 
 function rescue(t) {
@@ -452,13 +506,16 @@ function interact() {
   const act = {
     smith: () => shop('smith'), store: () => shop('store'), tavern,
     person: () => talk(t.giver), mayor, chest: () => openChest(t), captive: () => rescue(t),
-    up: town, down: () => dungeon(floor.floor + 1),
+    up: town, down: () => dungeon(floor.floor + 1), secret: () => openSecret(t),
   }[t.type];
   act?.();
 }
 
 const sneakButton = document.getElementById('sneak');
 sneakButton.addEventListener('click', () => { sneakButton.blur(); toggleSneak(); });
+
+const detectButton = document.getElementById('detect');
+detectButton.addEventListener('click', () => { detectButton.blur(); detectMagic(); });
 
 const gearButton = document.getElementById('gear');
 gearButton.addEventListener('click', () => { gearButton.blur(); myGear(); });
@@ -470,6 +527,7 @@ addEventListener('keydown', e => {
   if (close && !e.defaultPrevented && (e.code === 'KeyI' || e.key === 'Escape')) return close.click();
   if (e.code === 'KeyI' && !fight) return myGear();
   if (e.code === 'KeyZ' && !fight) return toggleSneak();
+  if (e.code === 'KeyV' && !fight) return detectMagic();
   if (fight) {
     const spell = R.knownSpells(hero)[SPELL_KEYS.indexOf(e.key)];
     const action = spell ? `spell:${spell}` : ['attack', 'ability', 'potion', 'mana', 'flee', 'teleport'][Number(e.key) - 1];
@@ -527,6 +585,7 @@ world.onFrame = dt => {
     inDoorway = inside;
     if (entered) return gate();
   }
+  if (floor && world.secrets.noticed(p)) UI.toast('Something about this wall looks odd...');
   const near = world.nearest();
   UI.prompt(near && near.type !== 'monster' ? near.label : null);
   if (floor && `${Math.round(p.x / TILE)},${Math.round(p.z / TILE)}` !== lastCell) explore();

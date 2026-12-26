@@ -41,6 +41,7 @@ Special Olympics and United Way can be named as clients. Do **not** name Electri
 - Ray works on two computers. At the start of a session, `git pull` before touching anything; push when done.
 
 ## Current state / where we left off
+- Last work (Dec 26): The Evils of Emberford update: male or female hero, hidden wall compartments and vaults, Detect Magic (V), new Mayor Ray lines, new cobblestones, distance blur. Folder is about 53 MB.
 - Last work (Dec 25): **The Evils of Emberford added** at `/evils-of-emberford/`, card second on `ai-game-fun.html`; also in the JSON-LD, `sitemap.xml` and `vercel.json`. About 49 MB (a player downloads about 40). Early version, Ray will add to it. Keyboard only for now (no touch controls).
 - Last work (Dec 23): Ray's Realm — **stunned pieces cannot counter-attack** (`stunned(u)`, i.e. `stun>0`, checked in `counterInfo` and the ship return-fire loop in `performAttack`; a stunned ship's passengers hold fire too).
 - Last work (Dec 23, pushed): Ray's Realm — **Dark Host swimmers can't fight from the water.** The swim rule (`swims`, one river hex a turn) existed, but nothing stopped attacks from the river. New `swimming(u,c,r)` (ground unit, not aboard, on `~`): `targetsFrom`, `wallTargetsFrom`, `paliTargetsFrom` and `spellTargets` return nothing, and `counterInfo` gives no return fire. Ship passengers are unaffected. Dig In was already blocked in water. Rules, river note, army bonus and unit card text updated. Test: /home/claude/tests/swim.py.
