@@ -69,6 +69,14 @@ body:has(#panel.title:not([hidden])) #view { visibility: hidden; }
 /* the chest reveal: one big picture */
 .row.loot { flex-direction: column; text-align: center; }
 .row.loot img.item { width: 240px; height: 240px; }
+#dice { position: fixed; left: 50%; top: 4%; transform: translateX(-50%); z-index: 30; text-align: center; pointer-events: none; }
+#dice canvas { filter: drop-shadow(0 8px 10px #000); }
+#dice.crit canvas { filter: drop-shadow(0 0 18px #ffcf40); }
+#dice p { margin: -8px 0 0; font: 18px Georgia, serif; color: #f3e6c4; text-shadow: 0 0 6px #000, 0 0 3px #000; }
+#dice p b { display: block; font-size: 30px; letter-spacing: 2px; }
+#dice p b.yes { color: #ffd45a; }
+#dice p b.no { color: #b9bcc4; }
+#dice.monster p b.yes { color: #ff5a48; }
 
 .back { position: fixed; top: 10px; left: 12px; z-index: 20; color: #e8d6a8; font: 14px Georgia, serif; text-decoration: none; text-shadow: 0 0 4px #000; }
 body:not(:has(#panel.title:not([hidden]))) .back { display: none; }

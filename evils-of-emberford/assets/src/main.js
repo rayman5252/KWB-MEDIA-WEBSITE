@@ -6,6 +6,7 @@ import { World, TILE } from './world.js';
 import { loadModels } from './models.js';
 import { speeches } from './mayor.js';
 import * as Sound from './audio.js';
+import * as Dice from './dice.js';
 import { notice, canSee } from './aggro.js';
 
 const SAVE = 'the-dungeon-save';
@@ -388,10 +389,11 @@ const SPELL_KEYS = ['7', '8', '9', '0'];
 
 function fightPanel() {
   const m = fight.monster, c = R.CLASSES[hero.classId], off = fight.busy || fight.over;
+  const hp = fight.shownHp ?? m.hp; // held back while the die is still rolling
   const button = (act, label, can = true) => `<button data-do="act:${act}" ${off || !can ? 'disabled' : ''}>${label}</button>`;
   UI.open(`<h2>${m.name}</h2>
-    <div class="bar"><i style="width:${100 * m.hp / m.maxHp}%;background:#c0392b"></i></div>
-    <p class="dim">HP ${m.hp}/${m.maxHp} · Armor class ${m.ac}</p>
+    <div class="bar"><i style="width:${100 * hp / m.maxHp}%;background:#c0392b"></i></div>
+    <p class="dim">HP ${hp}/${m.maxHp} · Armor class ${m.ac}</p>
     <div id="log">${fight.log.map(UI.esc).join('<br>')}</div>
     <div class="actions">
       ${button('attack', '1 · Attack')}
@@ -402,23 +404,36 @@ function fightPanel() {
       ${hero.potions.town ? button('teleport', `6 · Teleport (${hero.potions.town})`, m.id !== 'dragon') : ''}
     </div>
     ${R.knownSpells(hero).length ? `<div class="actions">${R.knownSpells(hero).map((id, i) =>
-      button(`spell:${id}`, `${SPELL_KEYS[i]} · ${R.SPELLS[id].name} (${R.SPELLS[id].cost})`, hero.mp >= R.SPELLS[id].cost)).join('')}</div>` : ''}`, { act: turn }, 'fight');
+      button(`spell:${id}`, `${SPELL_KEYS[i]} · ${R.SPELLS[id].name} (${R.SPELLS[id].cost})`, hero.mp >= R.SPELLS[id].cost)).join('')}</div>` : ''}
+    <div class="actions"><button data-do="dice">Dice: ${Dice.isOn() ? 'on' : 'off'}</button></div>`,
+  { act: turn, dice: () => { Dice.toggle(); fightPanel(); } }, 'fight');
   const log = document.getElementById('log');
   log.scrollTop = log.scrollHeight;
 }
 
 function turn(action) {
   if (!fight || fight.busy || fight.over) return;
+  const hpBefore = fight.monster.hp;
   const lines = R.act(fight, action);
   const events = fight.events ?? [];
-  fight.log.push(...lines);
+  // With dice on, each attack waits for its d20, and nothing gives the result away early.
+  const rolled = target => Dice.isOn() ? events.find(e => e.target === target && e.roll) : undefined;
+  const mine = rolled('monster'), theirs = rolled('hero');
+  const first = mine ? Dice.ROLL_TIME : 0, second = theirs ? Dice.ROLL_TIME : 0;
+  const answer = theirs ? lines.findIndex(l => l.includes(' rolls ')) : -1; // where the monster's part of the log starts
+  const heroLines = answer < 0 ? lines : lines.slice(0, answer), theirLines = answer < 0 ? [] : lines.slice(answer);
+  const current = fight;
+  const later = (ms, fn) => ms ? setTimeout(fn, ms) : fn();
+  const report = (more) => { current.log.push(...more); if (fight === current) fightPanel(); };
+  if (mine) { current.shownHp = hpBefore; Dice.roll('hero', 'You roll', mine); }
+  else current.log.push(...heroLines);
   const foe = fight.thing.object;
   if ((action === 'potion' || action === 'mana' || action === 'teleport') && lines.some(l => l.startsWith('You drink'))) Sound.sfx('potion');
   const spell = hero.classId === 'wizard' && events.find(e => e.target === 'monster') && (action === 'ability' ? 'fireball' : action.startsWith('spell:') && action.slice(6));
   if (spell) {
     Sound.sfx(spell, 300);
     setTimeout(() => world.cast(spell, world.hero, foe), 300); // arrives as the number pops up
-  } else if (events.some(e => e.target === 'monster')) Sound.sfx('swing', 350);
+  } else if (events.some(e => e.target === 'monster')) Sound.sfx('swing', first + 350);
   let wait = 0; // extra time for the hero's attack move before the monster answers
   const popup = (target, after) => {
     const hit = events.find(e => e.target === target);
@@ -428,33 +443,40 @@ function turn(action) {
       UI.damage(world.screenPoint(target === 'hero' ? world.hero : foe), hit, target);
     }, after);
   };
-  if ((action === 'attack' || action === 'ability' || action.startsWith('spell:')) && events.some(e => e.target === 'monster')) {
-    if (world.strike(1.2)) {
-      wait = 700;
-      // Blades step in to reach; the wizard casts from where he stands.
-      if (hero.classId !== 'wizard') world.lunge(world.hero, foe, 1.2);
-    } else world.lunge(world.hero, foe);
-  }
-  popup('monster', wait ? 600 : 180); // as the swing lands
-  popup('hero', (fight.thing.boss ? 900 : 560) + wait); // as the monster's attack lands
+  const swings = (action === 'attack' || action === 'ability' || action.startsWith('spell:')) && events.some(e => e.target === 'monster');
+  if (swings && world.hero.userData.walk?.strike) wait = 700;
+  later(first, () => {
+    if (mine) { current.shownHp = null; report(heroLines); }
+    if (!swings) return;
+    // Blades step in to reach; the wizard casts from where he stands.
+    if (world.strike(1.2)) { if (hero.classId !== 'wizard') world.lunge(world.hero, foe, 1.2); }
+    else world.lunge(world.hero, foe);
+  });
+  popup('monster', first + (wait ? 600 : 180)); // as the swing lands
+  // The monster's die follows once the hero's blow has been seen.
+  const reply = first + (theirs && swings ? wait + 300 : 0);
+  if (theirs) setTimeout(() => Dice.roll('monster', current.monster.name, theirs), reply);
+  const struck = theirs ? reply + second : first + wait; // when the monster moves
+  popup('hero', struck + (current.thing.boss ? 900 : 560)); // as the monster's attack lands
   const after = fight.thing.boss ? 700 : 0;
   fight.busy = true;
-  const current = fight;
   setTimeout(() => {
+    if (theirs) report(theirLines);
     if (current.over !== 'win' && lines.some(l => l.includes(' rolls '))) {
       const boss = current.thing.boss;
       if (boss) { boss.breathe(world.hero.position); Sound.sfx('fireball', 300); Sound.sfx('growl'); }
       else { world.lunge(foe, world.hero); Sound.sfx('growl'); }
     }
-  }, 380 + wait);
+  }, struck + 380);
   setTimeout(() => {
+    current.shownHp = null;
     current.busy = false;
     refresh();
     if (current.over) endFight(current);
     else fightPanel();
-  }, 800 + wait + after);
+  }, struck + 800 + after);
   fightPanel();
-  refresh();
+  if (!theirs) refresh(); // otherwise the health bar waits for the blow
 }
 
 function endFight(f) {

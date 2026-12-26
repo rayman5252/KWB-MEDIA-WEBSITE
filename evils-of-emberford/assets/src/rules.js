@@ -307,12 +307,12 @@ export function act(fight, action, rng = Math.random) {
   const strike = (nDice, hitBonus, label) => {
     const r = roll(20, rng), total = r + d.attack + hitBonus;
     if (r === 1 || (r !== 20 && total < m.ac)) {
-      fight.events.push({ target: 'monster', dmg: null });
+      fight.events.push({ target: 'monster', dmg: null, roll: r, total, need: m.ac });
       return log.push(`${label}: you roll ${r} (${total}) vs ${m.ac}. Miss.`);
     }
     const dmg = dice(r === 20 ? nDice * 2 : nDice, c.die, rng) + d.damageBonus;
     m.hp -= dmg;
-    fight.events.push({ target: 'monster', dmg, crit: r === 20 });
+    fight.events.push({ target: 'monster', dmg, crit: r === 20, roll: r, total, need: m.ac });
     log.push(`${label}: you roll ${r} (${total}) vs ${m.ac}. ${r === 20 ? 'CRITICAL! ' : 'Hit, '}${dmg} damage.`);
   };
 
@@ -373,11 +373,11 @@ export function act(fight, action, rng = Math.random) {
   if (r !== 1 && (r === 20 || total >= d.ac)) {
     const dmg = dice(r === 20 ? 2 : 1, m.die, rng) + (m.bonus ?? 4);
     h.hp = Math.max(0, h.hp - dmg);
-    fight.events.push({ target: 'hero', dmg, crit: r === 20 });
+    fight.events.push({ target: 'hero', dmg, crit: r === 20, roll: r, total, need: d.ac });
     log.push(`${m.name} rolls ${r} (${total}) and hits for ${dmg}.`);
     if (h.hp === 0) { fight.over = 'lose'; log.push('You fall...'); }
   } else {
-    fight.events.push({ target: 'hero', dmg: null });
+    fight.events.push({ target: 'hero', dmg: null, roll: r, total, need: d.ac });
     log.push(`${m.name} rolls ${r} (${total}) and misses.`);
   }
   return log;
