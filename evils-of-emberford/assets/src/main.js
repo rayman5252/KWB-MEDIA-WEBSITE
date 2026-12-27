@@ -140,7 +140,7 @@ function talk(name) {
     ${ready.length + offers.length + active.length ? '' : '<p>"Nothing for you just now. Come back when you have been deeper."</p>'}
     <div class="actions">${joy ? '<button data-do="rest">Rest by the fire (free)</button>' : ''}<button data-do="bye">Goodbye</button></div>`,
   {
-    rest: () => { R.rest(hero); save(); refresh(); UI.toast('You feel rested.'); talk(name); },
+    rest: () => restByFire(() => talk(name)), // back to Joy afterwards
     turnin: id => { const level = hero.level, knew = R.knownSpells(hero); if (R.turnIn(hero, id)) { R.stockOffers(hero); Sound.sfx('coins'); if (hero.level > level) Sound.sfx('levelup', 500); save(); refresh(); const learned = R.knownSpells(hero).filter(s => !knew.includes(s)).map(s => R.SPELLS[s].name); UI.toast(learned.length ? `Reward collected! You learn ${learned.join(' and ')}.` : 'Reward collected!'); talk(name); } },
     accept: id => { const q = offers.find(q => q.id === id); if (q && R.acceptQuest(hero, q)) { save(); refresh(); talk(name); } },
     bye: townAfterTalk,
@@ -227,16 +227,19 @@ function shop(kind) {
   }, bye: resume });
 }
 
+// Both ways of resting (the tavern door and Joy) come through here.
+function restByFire(after) {
+  R.rest(hero); save(); resume();
+  pause(); // hold still while the scene plays
+  const hush = Sound.fire(6);
+  play('inn', 'The fire is warm, and the stew is hot.').then(() => { hush(); resume(); UI.toast('You feel rested.'); after?.(); });
+}
+
 function tavern() {
   pause();
   UI.open(`<h2>The Tavern</h2><p>A warm fire and a soft bed. Resting restores all health and mana.</p>
     <div class="actions"><button data-do="rest">Rest (free)</button><button data-do="bye">Leave</button></div>`,
-  { rest: () => {
-    R.rest(hero); save(); resume();
-    pause(); // hold still while the scene plays
-    const hush = Sound.fire(6);
-    play('inn', 'The fire is warm, and the stew is hot.').then(() => { hush(); resume(); UI.toast('You feel rested.'); });
-  }, bye: resume });
+  { rest: () => restByFire(), bye: resume });
 }
 
 let inDoorway = false; // so closing the floor list doesn't reopen it at once

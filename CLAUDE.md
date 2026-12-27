@@ -41,6 +41,7 @@ Special Olympics and United Way can be named as clients. Do **not** name Electri
 - Ray works on two computers. At the start of a session, `git pull` before touching anything; push when done.
 
 ## Current state / where we left off
+- Last work (Dec 26): Emberford fix: resting via Joy's window now plays the fireside scene.
 - Last work (Dec 26): The Evils of Emberford: deeper shop tiers, cutscenes (`assets/video`, ~9 MB), townsfolk portraits, bats, dust/embers, combat shake. Game folder is now ~64 MB.
 - Last work (Dec 26): The Evils of Emberford: 3D d20 roll in fights (`assets/src/dice.js`), with a Dice on/off button.
 - Last work (Dec 26): The Evils of Emberford update: male or female hero, hidden wall compartments and vaults, Detect Magic (V), new Mayor Ray lines, new cobblestones, distance blur. Folder is about 53 MB.
