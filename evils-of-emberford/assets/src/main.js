@@ -108,6 +108,17 @@ function mayor() {
 const FACES = { 'Old Tobin': 'tobin', 'Widow Hale': 'hale', 'Captain Bren': 'captain' };
 const portrait = (src, name) => `<div class="portrait face"><img src="${src}" alt="${name}"></div>`;
 
+// A secret: type LOVE while talking to Joy.
+let typed = '';
+addEventListener('keydown', e => {
+  if (e.repeat || document.querySelector('#panel:not([hidden]) h2')?.textContent !== 'Joy the Innkeeper') return void (typed = '');
+  typed = (typed + e.key.toLowerCase()).slice(-4);
+  if (typed !== 'love') return;
+  typed = '';
+  UI.open(`<h2>Joy the Innkeeper</h2>${portrait('assets/joy-portrait.png', 'Joy')}<p>"Love? Sweetheart, what you need is sleep."</p>`, {});
+  setTimeout(() => play('cat', 'Not quite what you had in mind.').then(() => talk('Joy the Innkeeper')), 2500);
+});
+
 // Rebuild the town signs without moving the hero.
 function townAfterTalk() {
   const { x, z } = world.hero.position, yaw = world.yaw;
