@@ -8,6 +8,8 @@ import { Dragon } from './boss.js';
 import { addTownScenery, CAMERA_LIMIT } from './scenery.js';
 import { DepthBlur, SIGNS } from './blur.js';
 import { Secrets } from './secrets.js';
+import { Atmosphere } from './atmosphere.js';
+import { Bats } from './bats.js';
 
 export const TILE = 3;
 
@@ -158,6 +160,8 @@ export class World {
     this.boss = null;
     this.walls = null;
     this.secrets = null;
+    this.air = this.bats = null;
+    this.jolt = this.slow = 0;
     this.portal = null;
     this.cameraLimit = Infinity;
     this.keys.clear();
@@ -322,6 +326,7 @@ export class World {
     this.buildMaze(d);
     this.secrets = new Secrets(this, d);
 
+    const fires = [];
     d.rooms.forEach((r, i) => {
       const x = r.x * TILE, z = r.y * TILE;
       this.place('brazier', 0.9, x, z);
@@ -329,7 +334,8 @@ export class World {
         const light = new THREE.PointLight('#ff8a30', 14, 14, 1.6);
         light.position.set(x, 2.2, z);
         this.scene.add(light);
-      }
+        fires.push({ x, z, light });
+      } else fires.push({ x, z });
     });
 
     const stairs = (p, color, label, type) => {
@@ -369,6 +375,9 @@ export class World {
       if (m.id === 'dragon') t.boss = this.boss = new Dragon(this.scene, object);
     }
     const [x, z] = at(d.start);
+    this.glow ??= glowTexture();
+    this.air = new Atmosphere(this.scene, this.glow, fires, this.lantern, { x, z });
+    this.bats = new Bats(this.scene, () => this.onSqueak?.());
     // Face the open side of the first room.
     this.addHero(classId, x, z, Math.PI);
   }
@@ -601,8 +610,27 @@ export class World {
     this.tweens.push({ t: 0, dur: seconds, step: k => from.position.copy(home).addScaledVector(dir, Math.sin(k * Math.PI)) });
   }
 
+  // Topple over, then fade into the floor.
   fall(object, done) {
-    this.tweens.push({ t: 0, dur: 0.7, step: k => { object.rotation.x = -k * Math.PI / 2; object.position.y = -k * 0.4; }, done });
+    this.tweens.push({ t: 0, dur: 0.7, step: k => { object.rotation.x = -k * k * Math.PI / 2; object.position.y = -k * 0.4; }, done: () => {
+      const faded = []; // copies, since monsters of a kind share their materials
+      object.traverse(o => {
+        if (!o.material) return;
+        o.material = o.material.clone();
+        o.material.transparent = true;
+        faded.push([o.material, o.material.opacity]);
+      });
+      this.tweens.push({ t: 0, dur: 1.3, step: k => {
+        for (const [material, opacity] of faded) material.opacity = opacity * (1 - k);
+        object.position.y = -0.4 - k * 0.5;
+      }, done: () => { for (const [material] of faded) material.dispose(); done?.(); } });
+    } });
+  }
+
+  // The weight of a blow: the view jerks, and a critical hit briefly slows everything down.
+  impact(strength, crit = false) {
+    this.jolt = Math.max(this.jolt, crit ? strength * 2 : strength);
+    if (crit) this.slow = 0.7;
   }
 
   face(t) {
@@ -613,6 +641,8 @@ export class World {
 
   update(dt) {
     if (!this.hero) return;
+    if (this.jolt > 0.004) this.jolt *= Math.pow(0.004, dt); else this.jolt = 0;
+    if (this.slow > 0) { this.slow -= dt; dt *= 0.3; }
     this.time += dt;
     const p = this.hero.position, k = this.keys;
     let moving = 0;
@@ -625,6 +655,10 @@ export class World {
         if (!this.blocked(x, p.z)) p.x = x;
         if (!this.blocked(p.x, z)) p.z = z;
         p.y = this.hero.userData.walk ? 0 : Math.abs(Math.sin(this.time * 10)) * 0.08;
+        // Two footfalls to each walk cycle; without one, go by the clock.
+        const gait = this.hero.userData.walk?.action;
+        const beat = Math.floor(gait ? gait.time / gait.getClip().duration * 2 : this.time * 3);
+        if (beat !== this.beat) { this.beat = beat; this.onStep?.(Boolean(this.sneaking)); }
       } else p.y = 0;
       this.hero.rotation.y = this.yaw + Math.PI;
     }
@@ -660,15 +694,20 @@ export class World {
         if (t.mind !== 'unaware' && Math.hypot(t.x - p.x, t.z - p.z) < 9) t.object.rotation.y = Math.atan2(p.x - t.x, p.z - t.z);
       }
     this.boss?.update(dt);
-    this.tweens = this.tweens.filter(tw => {
+    // A tween may start others as it runs or ends, so those must land in the new list.
+    const running = this.tweens;
+    this.tweens = [];
+    for (const tw of running) {
       tw.t = Math.min(1, tw.t + dt / tw.dur);
       tw.step(tw.t);
-      if (tw.t < 1) return true;
-      tw.done?.();
-      return false;
-    });
+      if (tw.t < 1) this.tweens.push(tw);
+      else tw.done?.();
+    }
     this.lantern?.position.set(p.x, 3, p.z);
     this.secrets?.update(p, this.time);
+    this.air?.update(dt, p, this.time);
+    this.bats?.update(dt, p, this.yaw, this.frozen || this.fighting); // none set off during a fight
+    if (this.air && !this.frozen) this.onAmbience?.(dt, this.fighting);
 
     // Stand well back for the dragon, and stay there to watch it fall.
     const huge = this.boss && (this.fighting || this.boss.dead !== null);
@@ -685,7 +724,7 @@ export class World {
     this.camera.lookAt(p.x - Math.sin(this.yaw) * ahead, huge ? -0.8 : this.fighting ? -2 : 1, p.z - Math.cos(this.yaw) * ahead);
     // The dragon shakes the room.
     const shake = this.boss?.shake ?? 0;
-    if (shake) this.camera.position.add(new THREE.Vector3().randomDirection().multiplyScalar(shake));
+    if (shake + this.jolt) this.camera.position.add(new THREE.Vector3().randomDirection().multiplyScalar(shake + this.jolt));
     this.onFrame(dt);
   }
 

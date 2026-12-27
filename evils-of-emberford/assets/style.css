@@ -77,6 +77,11 @@ body:has(#panel.title:not([hidden])) #view { visibility: hidden; }
 #dice p b.yes { color: #ffd45a; }
 #dice p b.no { color: #b9bcc4; }
 #dice.monster p b.yes { color: #ff5a48; }
+#cutscene { position: fixed; inset: 0; z-index: 50; background: #000; transition: opacity 0.5s; }
+#cutscene.gone { opacity: 0; pointer-events: none; }
+#cutscene video { width: 100%; height: 100%; object-fit: cover; }
+#cutscene p { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; padding: 0 20px; text-align: center; font: italic 22px Georgia, serif; color: #f1e2bc; text-shadow: 0 0 8px #000, 0 0 3px #000; }
+#cutscene button { position: absolute; right: 16px; bottom: 16px; }
 
 .back { position: fixed; top: 10px; left: 12px; z-index: 20; color: #e8d6a8; font: 14px Georgia, serif; text-decoration: none; text-shadow: 0 0 4px #000; }
 body:not(:has(#panel.title:not([hidden]))) .back { display: none; }

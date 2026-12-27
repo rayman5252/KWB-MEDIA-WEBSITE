@@ -22,6 +22,7 @@ export async function loadModels(onProgress = () => {}) {
       loaded.set(name, gltf.scene);
       if (rigged && gltf.animations[0]) {
         if (specs[name].robe) hangRobe(gltf.scene, gltf.animations[0]);
+        if (specs[name].upright !== undefined) standTall(gltf.scene, gltf.animations[0], specs[name].upright);
         walks.set(name, gltf.animations[0]);
       }
       if (rigged && have.includes(`${name}_attack`)) {
@@ -33,6 +34,18 @@ export async function loadModels(onProgress = () => {}) {
     }
     onProgress(++done, have.length);
   }));
+}
+
+// The stock walk hunches a heavily armored figure. Carry everything above the hips as it is when
+// standing, then lean the lower back by `lean` radians (negative straightens up).
+function standTall(scene, walk, lean) {
+  for (const track of walk.tracks) {
+    const [bone, property] = track.name.split('.');
+    if (property !== 'quaternion' || !/^(Spine0?[12]?|neck|Head|(Left|Right)(Shoulder|Arm|ForeArm|Hand))$/.test(bone)) continue;
+    const rest = scene.getObjectByName(bone).quaternion.clone();
+    if (bone === 'Spine02') rest.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), lean));
+    for (let i = 0; i < track.values.length; i += 4) rest.toArray(track.values, i);
+  }
 }
 
 // Some library moves step forward; hold the hips over the starting spot.

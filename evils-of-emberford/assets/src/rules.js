@@ -26,29 +26,45 @@ export const MONSTERS = {
   orc:      { name: 'Orc Raider',     hp: 30,  ac: 12, attack: 4, die: 9,  xp: 55,  gold: 28 },
   wraith:   { name: 'Grave Wraith',   hp: 34,  ac: 14, attack: 5, die: 9,  xp: 75,  gold: 36 },
   ogre:     { name: 'Ogre Brute',     hp: 50,  ac: 12, attack: 5, die: 12, xp: 100, gold: 55 },
-  dragon:   { name: 'Vorrak the Ember Wyrm', hp: 220, ac: 17, attack: 9, die: 18, xp: 1500, gold: 1000 },
+  dragon:   { name: 'Vorrak the Ember Wyrm', hp: 280, ac: 17, attack: 11, die: 18, xp: 1500, gold: 1000 },
 };
 
 export const ITEMS = {
-  iron_sword:  { name: 'Iron Weapon',    shop: 'smith', type: 'weapon', bonus: 2, price: 60 },
-  steel_sword: { name: 'Steel Weapon',   shop: 'smith', type: 'weapon', bonus: 4, price: 220 },
-  rune_sword:  { name: 'Rune Weapon',    shop: 'smith', type: 'weapon', bonus: 7, price: 700 },
-  leather:     { name: 'Leather Armor',  shop: 'smith', type: 'armor',  bonus: 2, price: 50 },
-  chain:       { name: 'Chain Mail',     shop: 'smith', type: 'armor',  bonus: 4, price: 240 },
-  plate:       { name: 'Dragonsteel Plate', shop: 'smith', type: 'armor', bonus: 7, price: 800 },
+  // unlock: the floor you must have reached before the shop will sell it.
+  iron_sword:  { name: 'Iron Weapon',    shop: 'smith', type: 'weapon', bonus: 2,  price: 80 },
+  steel_sword: { name: 'Steel Weapon',   shop: 'smith', type: 'weapon', bonus: 4,  price: 400,  unlock: 2 },
+  rune_sword:  { name: 'Rune Weapon',    shop: 'smith', type: 'weapon', bonus: 7,  price: 1400, unlock: 4 },
+  mithril_sword:  { name: 'Mithril Weapon',  shop: 'smith', type: 'weapon', bonus: 9,  price: 3200, unlock: 6 },
+  obsidian_sword: { name: 'Obsidian Weapon', shop: 'smith', type: 'weapon', bonus: 11, price: 6500, unlock: 8 },
+  leather:     { name: 'Leather Armor',  shop: 'smith', type: 'armor',  bonus: 2,  price: 70 },
+  chain:       { name: 'Chain Mail',     shop: 'smith', type: 'armor',  bonus: 4,  price: 450,  unlock: 2 },
+  plate:       { name: 'Dragonsteel Plate', shop: 'smith', type: 'armor', bonus: 7, price: 1600, unlock: 4 },
+  mithril_armor:  { name: 'Mithril Armor',   shop: 'smith', type: 'armor',  bonus: 8,  price: 3500, unlock: 6 },
+  obsidian_armor: { name: 'Obsidian Armor',  shop: 'smith', type: 'armor',  bonus: 9,  price: 7000, unlock: 8 },
   health:      { name: 'Healing Potion', shop: 'store', type: 'potion', price: 20 },
   mana:        { name: 'Mana Potion',    shop: 'store', type: 'potion', price: 25 },
   town:        { name: 'Teleport Potion', shop: 'store', type: 'potion', price: 40 },
   detect:      { name: 'Scroll of Detect Magic', shop: 'store', type: 'potion', price: 30 },
   // Gear for one class. Each type is its own slot, so different types stack.
-  shadow_cloak: { name: 'Shadow Cloak',      shop: 'store', for: 'rogue',  type: 'cloak',  stat: 'ac',     bonus: 1,  price: 90, sneak: 10 },
-  venom_belt:   { name: 'Venom Vial Belt',   shop: 'store', for: 'rogue',  type: 'belt',   stat: 'damage', bonus: 3,  price: 180 },
-  keen_ring:    { name: "Cutthroat's Ring",  shop: 'store', for: 'rogue',  type: 'ring',   stat: 'hit',    bonus: 2,  price: 260 },
-  night_cloak:  { name: 'Cloak of Nightfall', shop: 'store', for: 'rogue', type: 'cloak',  stat: 'ac',     bonus: 3,  price: 420, sneak: 20 },
-  spellbook:    { name: 'Spellbook',         shop: 'store', for: 'wizard', type: 'book',   stat: 'mana',   bonus: 8,  price: 90 },
-  ember_orb:    { name: 'Ember Orb',         shop: 'store', for: 'wizard', type: 'orb',    stat: 'damage', bonus: 3,  price: 200 },
-  ward_amulet:  { name: 'Warding Amulet',    shop: 'store', for: 'wizard', type: 'amulet', stat: 'ac',     bonus: 2,  price: 230 },
-  grimoire:     { name: 'Black Grimoire',    shop: 'store', for: 'wizard', type: 'book',   stat: 'mana',   bonus: 18, price: 420 },
+  shadow_cloak: { name: 'Shadow Cloak',      shop: 'store', for: 'rogue',  type: 'cloak',  stat: 'ac',     bonus: 1,  price: 150, sneak: 10 },
+  venom_belt:   { name: 'Venom Vial Belt',   shop: 'store', for: 'rogue',  type: 'belt',   stat: 'damage', bonus: 3,  price: 350, unlock: 2 },
+  keen_ring:    { name: "Cutthroat's Ring",  shop: 'store', for: 'rogue',  type: 'ring',   stat: 'hit',    bonus: 2,  price: 600, unlock: 3 },
+  night_cloak:  { name: 'Cloak of Nightfall', shop: 'store', for: 'rogue', type: 'cloak',  stat: 'ac',     bonus: 3,  price: 1200, sneak: 20, unlock: 5 },
+  spellbook:    { name: 'Spellbook',         shop: 'store', for: 'wizard', type: 'book',   stat: 'mana',   bonus: 8,  price: 150 },
+  ember_orb:    { name: 'Ember Orb',         shop: 'store', for: 'wizard', type: 'orb',    stat: 'damage', bonus: 3,  price: 400, unlock: 2 },
+  ward_amulet:  { name: 'Warding Amulet',    shop: 'store', for: 'wizard', type: 'amulet', stat: 'ac',     bonus: 2,  price: 550, unlock: 3 },
+  grimoire:     { name: 'Black Grimoire',    shop: 'store', for: 'wizard', type: 'book',   stat: 'mana',   bonus: 18, price: 1200, unlock: 5 },
+  serpent_belt: { name: "Serpent's Kiss Belt", shop: 'store', for: 'rogue',  type: 'belt',   stat: 'damage', bonus: 6,  price: 2800, unlock: 7 },
+  fang_ring:    { name: 'Shadowfang Ring',     shop: 'store', for: 'rogue',  type: 'ring',   stat: 'hit',    bonus: 4,  price: 3200, unlock: 7 },
+  storm_orb:    { name: 'Stormheart Orb',      shop: 'store', for: 'wizard', type: 'orb',    stat: 'damage', bonus: 6,  price: 2800, unlock: 7 },
+  arch_amulet:  { name: "Archmage's Ward",     shop: 'store', for: 'wizard', type: 'amulet', stat: 'ac',     bonus: 4,  price: 3000, unlock: 7 },
+  deep_codex:   { name: 'Codex of the Deep',   shop: 'store', for: 'wizard', type: 'book',   stat: 'mana',   bonus: 32, price: 3500, unlock: 8 },
+  war_helm:     { name: 'Iron War Helm',       shop: 'store', for: 'fighter', type: 'helm',   stat: 'ac',     bonus: 1,  price: 200 },
+  giant_girdle: { name: 'Girdle of the Ox',    shop: 'store', for: 'fighter', type: 'girdle', stat: 'hp',     bonus: 18, price: 400,  unlock: 2 },
+  gauntlets:    { name: "Crusher's Gauntlets", shop: 'store', for: 'fighter', type: 'gloves', stat: 'damage', bonus: 3,  price: 650,  unlock: 3 },
+  crown_helm:   { name: 'Horned Helm of Kings', shop: 'store', for: 'fighter', type: 'helm',  stat: 'ac',     bonus: 2,  price: 1800, unlock: 5 },
+  titan_girdle: { name: "Titan's Girdle",      shop: 'store', for: 'fighter', type: 'girdle', stat: 'hp',     bonus: 45, price: 3000, unlock: 7 },
+  ogre_fists:   { name: 'Ogre Fist Gauntlets', shop: 'store', for: 'fighter', type: 'gloves', stat: 'damage', bonus: 6,  price: 3400, unlock: 7 },
   // Treasures: never sold, only found. floor is the shallowest floor they turn up on.
   bone_charm:   { name: 'Gambler\'s Knucklebone', type: 'charm',  stat: 'hit',    bonus: 1,  floor: 1 },
   troll_heart:  { name: 'Troll Heart Stone',     type: 'heart',  stat: 'hp',     bonus: 12, floor: 2 },
@@ -56,8 +72,8 @@ export const ITEMS = {
   grave_armor:  { name: "Gravewarden's Mail",    type: 'armor',  bonus: 5,  floor: 4, sneak: 8 },
   moon_band:    { name: 'Moonsilver Band',       type: 'band',   stat: 'ac',     bonus: 2,  floor: 5, sneak: 10 },
   dragon_tooth: { name: "Wyrm's Tooth Talisman", type: 'tooth',  stat: 'damage', bonus: 4,  floor: 7 },
-  king_weapon:  { name: 'Sunfire, Blade of Kings', type: 'weapon', bonus: 10, floor: 7 },
-  king_armor:   { name: 'Aegis of the Sunken King', type: 'armor', bonus: 9,  floor: 8, sneak: 20 },
+  king_weapon:  { name: 'Sunfire, Blade of Kings', type: 'weapon', bonus: 13, floor: 7 },
+  king_armor:   { name: 'Aegis of the Sunken King', type: 'armor', bonus: 10, floor: 8, sneak: 20 },
   warning_ring: { name: 'Ring of Warning', type: 'signet', stat: 'sense', bonus: 25, floor: 1 },
 };
 
@@ -85,11 +101,13 @@ function wear(h, id) {
 }
 
 const CLASS_NAMES = {
-  fighter: { iron_sword: 'Iron Sword', steel_sword: 'Steel Sword', rune_sword: 'Rune Sword' },
-  rogue: { iron_sword: 'Iron Daggers', steel_sword: 'Steel Daggers', rune_sword: 'Rune Daggers',
+  fighter: { iron_sword: 'Iron Sword', steel_sword: 'Steel Sword', rune_sword: 'Rune Sword', mithril_sword: 'Mithril Greatsword', obsidian_sword: 'Obsidian Greatsword' },
+  rogue: { iron_sword: 'Iron Daggers', steel_sword: 'Steel Daggers', rune_sword: 'Rune Daggers', mithril_sword: 'Mithril Daggers', obsidian_sword: 'Obsidian Daggers',
+    mithril_armor: 'Mithril Weave', obsidian_armor: 'Obsidian Scale',
     leather: 'Leather Jerkin', chain: 'Shadow Mail', plate: 'Dragonhide Suit',
     old_weapon: "Gravewarden's Fangs", grave_armor: "Gravewarden's Leathers", king_weapon: 'Whisper and Woe', king_armor: 'Nightking Shroud' },
-  wizard: { iron_sword: 'Oak Staff', steel_sword: 'Crystal Staff', rune_sword: 'Rune Staff',
+  wizard: { iron_sword: 'Oak Staff', steel_sword: 'Crystal Staff', rune_sword: 'Rune Staff', mithril_sword: 'Mithril Staff', obsidian_sword: 'Obsidian Staff',
+    mithril_armor: 'Starweave Robe', obsidian_armor: 'Voidweave Robe',
     leather: "Apprentice's Robe", chain: 'Warded Robe', plate: 'Dragonweave Robe',
     old_weapon: "Gravewarden's Staff", grave_armor: "Gravewarden's Shroud", king_weapon: 'Staff of the Ember Throne', king_armor: 'Robe of the Sunken King' },
 };
@@ -97,6 +115,11 @@ export const itemName = (id, classId) => CLASS_NAMES[classId]?.[id] ?? ITEMS[id]
 
 // What each thing is. Weapons and armor differ by class, so they are worded per class.
 const ABOUT = {
+  serpent_belt: 'Black vials from something far deadlier than a cellar snake.', fang_ring: 'A ring cut from a fang that never misses its mark.',
+  storm_orb: 'A small thunderstorm, trapped in glass.', arch_amulet: 'The ward an archmage wore to the very end.', deep_codex: 'Pages copied from the walls of the lowest halls.',
+  war_helm: 'A dented iron helm that has already saved one skull.', crown_helm: 'A horned helm worn by the old kings of Emberford.',
+  giant_girdle: 'A broad studded belt that squares your shoulders.', titan_girdle: 'A girdle wide enough for a giant, and as strong.',
+  gauntlets: 'Weighted steel gloves that add to every blow.', ogre_fists: 'Gauntlets riveted from ogre hide and black iron.',
   detect: 'A brittle scroll inked in silver.',
   health: 'A flask of bitter red tonic.', mana: 'A blue draught that tastes of cold iron.', town: 'Silver smoke in a bottle, brewed for cowards and survivors.',
   shadow_cloak: 'A dyed wool cloak that drinks the torchlight.', night_cloak: 'A cloak woven so dark that eyes slide off it.',
@@ -110,7 +133,7 @@ const CLASS_ABOUT = {
   weapon: { fighter: 'blade', rogue: 'pair of daggers', wizard: 'staff' },
   armor: { fighter: 'armor', rogue: 'armor cut for quiet movement', wizard: 'robe with protections stitched in' },
 };
-const GRADE = { iron_sword: 'A plain, honest', steel_sword: 'A well forged', rune_sword: 'A rune-carved', old_weapon: "A dead warden's", king_weapon: 'A legendary',
+const GRADE = { iron_sword: 'A plain, honest', steel_sword: 'A well forged', rune_sword: 'A rune-carved', mithril_sword: 'A bright mithril', obsidian_sword: 'A wickedly sharp obsidian', mithril_armor: 'A featherlight mithril', obsidian_armor: 'A black volcanic', old_weapon: "A dead warden's", king_weapon: 'A legendary',
   leather: 'A simple', chain: 'A sturdy', plate: 'A superb', grave_armor: "A dead warden's", king_armor: 'A legendary' };
 export const about = (h, id) => ABOUT[id] ?? `${GRADE[id]} ${CLASS_ABOUT[ITEMS[id].type][h.classId]}.`;
 
@@ -418,7 +441,7 @@ export function openSecret(h, floor, rng = Math.random) {
 
 export function buy(h, id) {
   const it = ITEMS[id];
-  if (!it || h.gold < it.price || (it.for && it.for !== h.classId)) return false;
+  if (!it || h.gold < it.price || (it.unlock ?? 1) > h.deepest || (it.for && it.for !== h.classId)) return false;
   if (it.type === 'potion') h.potions[id] = (h.potions[id] ?? 0) + 1;
   else {
     if ((ITEMS[h[it.type]]?.bonus ?? 0) >= it.bonus) return false;

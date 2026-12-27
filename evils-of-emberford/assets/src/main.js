@@ -7,6 +7,7 @@ import { loadModels } from './models.js';
 import { speeches } from './mayor.js';
 import * as Sound from './audio.js';
 import * as Dice from './dice.js';
+import { play } from './cutscene.js';
 import { notice, canSee } from './aggro.js';
 
 const SAVE = 'the-dungeon-save';
@@ -104,6 +105,9 @@ function mayor() {
   { more: mayor, bye: resume });
 }
 
+const FACES = { 'Old Tobin': 'tobin', 'Widow Hale': 'hale', 'Captain Bren': 'captain' };
+const portrait = (src, name) => `<div class="portrait face"><img src="${src}" alt="${name}"></div>`;
+
 // Rebuild the town signs without moving the hero.
 function townAfterTalk() {
   const { x, z } = world.hero.position, yaw = world.yaw;
@@ -128,7 +132,8 @@ function talk(name) {
   const card = (q, action) => `<div class="row"><span><b>${q.title}</b><br>${q.text}<br><span class="dim">Floor ${q.floor} · ${q.gold} gold, ${q.xp} XP</span></span>${action}</div>`;
   const joy = name === 'Joy the Innkeeper';
   UI.open(`<h2>${name}</h2>
-    ${joy ? `<div class="portrait face"><img src="assets/joy-portrait.png" alt="Joy"></div><p>"${JOY[Math.floor(Math.random() * JOY.length)]}"</p>` : ''}
+    ${joy ? portrait('assets/joy-portrait.png', 'Joy') : portrait(`assets/portraits/${FACES[name]}.jpg`, name)}
+    ${joy ? `<p>"${JOY[Math.floor(Math.random() * JOY.length)]}"</p>` : ''}
     ${ready.map(q => card(q, `<button data-do="turnin:${q.id}">Collect reward</button>`)).join('')}
     ${offers.map(q => card(q, `<button data-do="accept:${q.id}">Accept</button>`)).join('')}
     ${active.map(q => card(q, '<span class="dim">In progress</span>')).join('')}
@@ -203,13 +208,15 @@ function shop(kind) {
   const d = R.derived(hero);
   const rows = Object.entries(R.ITEMS).filter(([, it]) => it.shop === kind && (!it.for || it.for === hero.classId)).map(([id, it]) => {
     const owned = it.type !== 'potion' && (R.ITEMS[hero[it.type]]?.bonus ?? 0) >= it.bonus;
+    const locked = !owned && (it.unlock ?? 1) > hero.deepest;
     const what = `${details(id)}${it.type === 'potion' ? `<br><span class="dim">You have ${hero.potions[id] ?? 0}</span>` : ''}`;
     const name = R.itemName(id, hero.classId);
     const picture = pictureOf(id);
     return `<div class="row"><img class="item" tabindex="0" title="Click to enlarge" src="assets/items/${picture}.jpg" alt="${UI.esc(name)}"><span class="what"><b>${UI.esc(name)}</b><br>${what}</span>
-      <button data-do="buy:${id}" ${owned || hero.gold < it.price ? 'disabled' : ''}>${owned ? 'Owned' : `${it.price} gold`}</button></div>`;
+      <button data-do="buy:${id}" ${owned || locked || hero.gold < it.price ? 'disabled' : ''}>${owned ? 'Owned' : locked ? `Reach floor ${it.unlock}<br>${it.price} gold` : `${it.price} gold`}</button></div>`;
   }).join('');
   UI.open(`<h2>${kind === 'smith' ? 'The Blacksmith' : 'General Store'}</h2>
+    ${portrait(`assets/portraits/${kind === 'smith' ? 'smith' : 'merchant'}.jpg`, kind === 'smith' ? 'The blacksmith' : 'The merchant')}
     <p>Your gold: ${hero.gold} · Armor class ${d.ac} · Damage bonus ${d.damageBonus}${hero.classId === 'wizard' ? ` · Max mana ${d.maxMp}` : ''}</p>${rows}
     <div class="actions"><button data-do="bye">Leave</button></div>`,
   { buy: id => {
@@ -224,7 +231,12 @@ function tavern() {
   pause();
   UI.open(`<h2>The Tavern</h2><p>A warm fire and a soft bed. Resting restores all health and mana.</p>
     <div class="actions"><button data-do="rest">Rest (free)</button><button data-do="bye">Leave</button></div>`,
-  { rest: () => { R.rest(hero); save(); resume(); UI.toast('You feel rested.'); }, bye: resume });
+  { rest: () => {
+    R.rest(hero); save(); resume();
+    pause(); // hold still while the scene plays
+    const hush = Sound.fire(6);
+    play('inn', 'The fire is warm, and the stew is hot.').then(() => { hush(); resume(); UI.toast('You feel rested.'); });
+  }, bye: resume });
 }
 
 let inDoorway = false; // so closing the floor list doesn't reopen it at once
@@ -245,12 +257,22 @@ function dungeon(n) {
   hero.deepest = Math.max(hero.deepest, n);
   world.showDungeon(floor, R.heroModel(hero).slice(5));
   Sound.music(`floor${n}`);
-  Sound.sfx('stairs');
-  if (n === 10) Sound.sfx('roar', 1500);
+  // Each scene plays once for a hero: the lair on reaching it, the descent on the next trip down.
+  const scene = n === 10 ? 'lair' : 'descent', first = !hero.scenes?.[scene];
+  if (first) hero.scenes = { ...hero.scenes, [scene]: true };
+  const arrive = () => {
+    Sound.sfx('stairs');
+    if (n === 10) Sound.sfx('roar', 1500);
+    resume();
+    UI.toast(n === 10 ? 'The air is hot. Something huge is breathing.' : `Floor ${n}`);
+  };
   save();
-  resume();
   explore();
-  UI.toast(n === 10 ? 'The air is hot. Something huge is breathing.' : `Floor ${n}`);
+  if (!first) return arrive();
+  pause();
+  if (n === 10) Sound.sfx('roar', 2500);
+  else Sound.sfx('stairs', 800);
+  play(scene, n === 10 ? 'Vorrak wakes.' : 'Ten floors down, something is waiting.').then(arrive);
 }
 
 const inShutVault = (x, y) => {
@@ -440,6 +462,7 @@ function turn(action) {
     if (hit) setTimeout(() => {
       if (target === 'monster' && hit.dmg !== null) { if (!spell) world.splat(foe, hit.crit); fight?.thing.boss?.hurt(hit.crit || Boolean(spell)); }
       if (hit.dmg !== null && !(spell && target === 'monster')) Sound.sfx(target === 'hero' ? 'hurt' : hit.crit ? 'crit' : 'hit');
+      if (hit.dmg !== null) world.impact(target === 'hero' ? 0.16 : 0.09, hit.crit);
       UI.damage(world.screenPoint(target === 'hero' ? world.hero : foe), hit, target);
     }, after);
   };
@@ -565,6 +588,10 @@ mute.addEventListener('click', () => { Sound.toggleMute(); showMute(); mute.blur
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && e.target.tagName !== 'INPUT') mute.click(); });
 showMute();
 
+world.onStep = soft => Sound.step(soft);
+world.onSqueak = () => Sound.squeak();
+world.onAmbience = (dt, fighting) => Sound.ambience(dt, fighting);
+
 world.onFrame = dt => {
   if (world.frozen) return;
   const p = world.hero.position;
@@ -614,7 +641,7 @@ world.onFrame = dt => {
 };
 
 // For playtesting from the browser console.
-window.game = { world, sound: Sound.state, get hero() { return hero; }, get floor() { return floor; }, dungeon, town };
+window.game = { world, sound: Sound.state, heard: Sound.heard, get hero() { return hero; }, get floor() { return floor; }, dungeon, town };
 
 loadModels((n, total) => { document.getElementById('panel').textContent = `Loading models ${n}/${total}...`; })
   .then(title)
