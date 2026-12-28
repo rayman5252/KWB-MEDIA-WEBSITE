@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="/styles.css">
 <style>
   .audit-wrap { max-width:960px; margin:0 auto; padding:32px 24px 56px; }
-  .audit-intro { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:18px; }
-  .audit-intro p { max-width:600px; }
-  .audit-frame { width:100%; height:1500px; border:1px solid #e6e6e6; border-radius:6px; background:#f4f4f4; display:block; }
+  .audit-launch { text-align:center; background:#fff; border:1px solid #e6e6e6; border-top:3px solid #111; border-radius:6px; padding:36px 24px; }
+  .audit-launch p { max-width:560px; margin:0 auto 22px; }
+  .audit-launch .audit-tip { font-size:.85rem; color:#777; margin:18px auto 0; }
   .audit-help { margin-top:18px; font-size:.9rem; color:#555; }
   .audit-help li { margin:4px 0 4px 18px; }
 </style>
@@ -37,23 +37,21 @@
 </div>
 
 <div class="audit-wrap">
-  <div class="audit-intro">
-    <p>Plug in a drive, scan it, and the master drive list updates itself. You'll need to be signed in to Google with an account that can edit the sheet.</p>
-    <a class="btn" id="openFull" href="https://script.google.com/macros/s/AKfycbyeYoT0bU4Z3fuwpdSyoCLyXdhGJFrLbXS4OBUSm6IdHcgkUrk0tY6RBPi8WowmAvkL/exec" target="_blank" rel="noopener">Open full screen</a>
+  <div class="audit-launch">
+    <p>Plug in a drive, scan it, and the master drive list updates itself. You'll need a Google account that can edit the sheet &mdash; Google will ask you to sign in if you aren't already.</p>
+    <a class="btn pulse" href="https://script.google.com/macros/s/AKfycbyeYoT0bU4Z3fuwpdSyoCLyXdhGJFrLbXS4OBUSm6IdHcgkUrk0tY6RBPi8WowmAvkL/exec" target="_blank" rel="noopener">Open Drive Audit</a>
+    <p class="audit-tip">Opens in a new tab. Bookmark that tab if you'll be doing a stack of drives.</p>
   </div>
 
-  <iframe class="audit-frame" title="Drive Audit"
-    src="https://script.google.com/macros/s/AKfycbyeYoT0bU4Z3fuwpdSyoCLyXdhGJFrLbXS4OBUSm6IdHcgkUrk0tY6RBPi8WowmAvkL/exec"
-    allow="clipboard-read; clipboard-write"></iframe>
-
   <div class="audit-help">
-    <strong>If the box above is blank or asks you to sign in over and over,</strong> hit <em>Open full screen</em>. Some browsers block Google sign-in inside another site.
+    <strong>Before you start:</strong>
     <ul>
       <li>Use Chrome or Edge.</li>
       <li>Chrome may pop up a scary &ldquo;Upload 40,000 files to this site?&rdquo; box. Say yes &mdash; nothing is uploaded; only folder names are read. Google just words it like a ransom note.</li>
       <li>Big video drives take a few seconds to a minute to scan, since the browser reads every file name. Let it finish.</li>
       <li>Sign in with your Frontline account. A personal Gmail may work, but the audit stamp might say &ldquo;unknown&rdquo; instead of your email.</li>
       <li>First time only: Google will show a permission screen and call the app &ldquo;Unverified.&rdquo; Click <em>Advanced</em> &rarr; <em>Go to Drive Audit</em> &rarr; <em>Allow</em>.</li>
+      <li>If Google says it &ldquo;can't open the file&rdquo; and you're signed into more than one Google account, sign out of the others (or use a Chrome window with only your Frontline account) and try again.</li>
       <li>New projects get added to the sheet; missing ones get highlighted yellow, never deleted.</li>
     </ul>
   </div>
