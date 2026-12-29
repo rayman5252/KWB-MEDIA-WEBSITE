@@ -167,7 +167,7 @@ function thought(back){
    <div class="row"><button class="b" id="prev">Day before</button>${back?'<button class="b" id="now">Back to today</button>':''}<button class="b" id="copy">Copy it</button></div>`);
   $('prev').onclick=()=>thought(back+1); if(back)$('now').onclick=()=>thought(0); copyBtn(t);
 }
-function copyBtn(t){$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(`\u201C${t.q}\u201D \u2014 ${t.w}, ${t.s}`);b.textContent='Copied'}catch(x){b.textContent='Copy was blocked here'}}}
+function copyBtn(t){$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.m?`${t.q} (${t.p}): ${t.m}`:`\u201C${t.q}\u201D \u2014 ${t.w}, ${t.s}`);b.textContent='Copied'}catch(x){b.textContent='Copy was blocked here'}}}
 
 /* ---- the two games ---- */
 const N=10;
@@ -250,9 +250,9 @@ const ROOMS=['All',...new Set(PARTY.map(t=>t.c))]; let used=[];
 function party(room){
   enter(false,true); const pool=PARTY.filter(t=>room==='All'||t.c===room);
   let left=pool.filter(t=>!used.includes(t)); if(!left.length){const last=used[used.length-1];used=used.filter(t=>!pool.includes(t));left=pool.length>1?pool.filter(t=>t!==last):pool}
-  const t=pick(left); used.push(t); unroll('\u201C'+t.q+'\u201D',t.w,2.4);
+  const t=pick(left); used.push(t); unroll(t.m?t.q:'\u201C'+t.q+'\u201D',t.w,2.4);
   panel(`<div class="chips">${ROOMS.map(c=>`<button aria-pressed="${c===room}">${c}</button>`).join('')}</div>
-   <div class="card pn"><p class="src">${t.sp===t.w?'':esc(t.sp)+', in '}${esc(t.s)}</p><h2>When to drop it</h2><p>${esc(t.d)}</p><h2>How to play it</h2><p>${esc(t.l)}</p><h2>If somebody presses you</h2><p>${esc(t.a)}</p>${t.x?`<h2>Don\u2019t blow it</h2><p>${esc(t.x)}</p>`:''}</div>
+   <div class="card pn"><p class="src">${t.m||t.sp===t.w?'':esc(t.sp)+', in '}${esc(t.s)}</p>${t.m?`<h2>What it means</h2><p>${esc(t.m)}</p><h2>How to say it</h2><p>${esc(t.p)}</p>`:''}<h2>When to drop it</h2><p>${esc(t.d)}</p><h2>How to play it</h2><p>${esc(t.l)}</p><h2>If somebody presses you</h2><p>${esc(t.a)}</p>${t.x?`<h2>Don\u2019t blow it</h2><p>${esc(t.x)}</p>`:''}</div>
    <div class="row"><button class="b go" id="nt">Another line</button><button class="b" id="copy">Copy it</button></div>`);
   M.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>party(b.textContent)); $('nt').onclick=()=>{top_();party(room)}; copyBtn(t);
 }

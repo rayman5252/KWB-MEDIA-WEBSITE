@@ -41,6 +41,7 @@ Special Olympics and United Way can be named as clients. Do **not** name Electri
 - Ray works on two computers. At the start of a session, `git pull` before touching anything; push when done.
 
 ## Current state / where we left off
+- Last work (Dec 29, pushed): Ray's Deep Think — **12 "Big words" in Party Nerd** (sophistry, mimetic desire, panopticon...). They sit at the top of `PARTY` in `quotes.js`; terms have `m` (meaning) and `p` (pronunciation) instead of a `b` book number, and show without quote marks. Party Nerd is now 43 entries in 9 situations.
 - Last work (Dec 26): Emberford easter egg at Joy's window (`assets/video/cat.mp4`).
 - Last work (Dec 26): Emberford fix: resting via Joy's window now plays the fireside scene.
 - Last work (Dec 26): The Evils of Emberford: deeper shop tiers, cutscenes (`assets/video`, ~9 MB), townsfolk portraits, bats, dust/embers, combat shake. Game folder is now ~64 MB.
