@@ -21,7 +21,7 @@ Ray Wolters' ("Big Ray") business site for KWB Media LLC: video production, soci
   - `over-the-marne/` — Over the Marne (2D WWI biplanes)
   - `skull-cove-kart/` — Skull Cove Kart (racing)
   - `dead-air/` — Dead Air (first-person zombie shooter)
-  - `rays-deep-think/` — Ray's Deep Think (quote app: new quote on open, thought of the day, Real or Fake, Who Said It, tips, Philosopher Smackdown, Party Nerd, orchestral background music; installable to a phone home screen)
+  - `rays-deep-think/` — Ray's Deep Think (quote app: opens on the thought of the day, Mind Traps, Real or Fake, Who Said It, tips, Philosopher Smackdown, Party Nerd, orchestral background music; installable to a phone home screen)
 - **Brand Fighter always stays first on `ai-game-fun.html`.** New games go after it.
 - Game art: full-size PNG originals in `art-source/<game>/`; the games load WebP copies from `<game>/assets/`. Change a sprite by editing the PNG, then export a same-size WebP (~quality 90) into `assets/`.
 
@@ -41,6 +41,7 @@ Special Olympics and United Way can be named as clients. Do **not** name Electri
 - Ray works on two computers. At the start of a session, `git pull` before touching anything; push when done.
 
 ## Current state / where we left off
+- Last work (Dec 30, pushed): Ray's Deep Think — **Mind Traps + new opening screen.** `TRAPS` in `quotes.js` (15 concepts in 3 groups; `q` situation that never names the concept, `o` two calls each with its own comeback, `n` name revealed after the call), run by `traps()`. These are ideas, not quotes, so they have no `b` book number; origins were checked online. Thought of the day lost its button: the first open each day shows it (`today()`, same for everybody), later opens show a new quote, and both carry the take, the question and the six buttons underneath (`homeView`, `rdt-day`). The old "Day before" browsing is gone. Home scroll is shorter on phones (`#scroll.home`).
 - Last work (Dec 30, pushed): *Midnight Asylum* is no longer called a "horror-comedy" (Ray: "comedy" is a stretch). The homepage and `authors-corner.html` now say "supernatural horror" with the tagline **"Dark. Bloody. Occasionally hilarious."**, matching the Facebook ads that are set for Jan 4-17. The Halloween blog post still says horror-comedy (his own first-person words; change only if he asks).
 - Last work (Dec 29, pushed): Ray's Deep Think — **21 more tips** (43 total). "Mornings" is now 13 and is about starting, tackling and changing things, not literal mornings (Ray's call); Temper, Money, Talking and Worry were filled out too. Dickens was checked against Gutenberg 766.
 - Last work (Dec 29, pushed): Ray's Deep Think — **12 "Big words" in Party Nerd** (sophistry, mimetic desire, panopticon...). They sit at the top of `PARTY` in `quotes.js`; terms have `m` (meaning) and `p` (pronunciation) instead of a `b` book number, and show without quote marks. Party Nerd is now 43 entries in 9 situations.

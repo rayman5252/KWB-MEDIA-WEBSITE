@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ray's Deep Think | KWB Media LLC</title>
-<meta name="description" content="Ray's Deep Think: A new quote every time you open it, plus Party Nerd, Philosopher Smackdown, Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds. Free from KWB Media LLC.">
+<meta name="description" content="Ray's Deep Think: A new quote every time you open it, plus Mind Traps, Party Nerd, Philosopher Smackdown, Real or Fake, Who Said It and everyday tips from history's great minds. Free from KWB Media LLC.">
 <link rel="canonical" href="https://www.kwbmedia.com/rays-deep-think/">
-<meta property="og:type" content="website"><meta property="og:title" content="Ray's Deep Think | KWB Media LLC"><meta property="og:description" content="A new quote every time you open it, plus Real or Fake, Who Said It, a thought of the day and everyday tips from history's great minds."><meta property="og:url" content="https://www.kwbmedia.com/rays-deep-think/"><meta property="og:image" content="https://www.kwbmedia.com/rays-deep-think/assets/title.jpg">
+<meta property="og:type" content="website"><meta property="og:title" content="Ray's Deep Think | KWB Media LLC"><meta property="og:description" content="A new quote every time you open it, plus Mind Traps, Real or Fake, Who Said It and everyday tips from history's great minds."><meta property="og:url" content="https://www.kwbmedia.com/rays-deep-think/"><meta property="og:image" content="https://www.kwbmedia.com/rays-deep-think/assets/title.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17120c">
@@ -26,18 +26,21 @@ h1{margin:0;font:700 clamp(19px,3.4vw,26px)/1.1 Cinzel,Georgia,serif;color:var(-
 #tools{display:flex;gap:8px}#snd{width:46px;height:46px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:4px;background:#17120ccc}
 #snd[aria-pressed=true] #mute{display:none}#snd[aria-pressed=false]{color:var(--dim)}
 /* the scroll */
-#scroll{position:relative;margin:-6px auto -26px;width:min(100vw,900px,calc((100svh - 270px)*1.5));min-width:min(100vw,520px);aspect-ratio:3/2;container-type:inline-size;overflow:hidden;cursor:pointer;
+#scroll{position:relative;margin:-6px auto -26px;width:min(100vw,900px,calc((100svh - var(--dg,270px))*1.5));min-width:min(100vw,520px);aspect-ratio:3/2;container-type:inline-size;overflow:hidden;cursor:pointer;
  -webkit-mask-image:radial-gradient(ellipse 51% 50% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 51% 50% at 50% 50%,#000 78%,transparent 100%)}
 #scroll video,#scroll img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 #scroll.still video,#scroll:not(.still) img{display:none}
 #txt{position:absolute;left:22.5%;right:22.5%;top:26%;bottom:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);opacity:0;transition:opacity .25s}
 #scroll.open #txt{opacity:1;transition:opacity .9s}
+#q,.think p,#chew{text-wrap:balance}
 #q{margin:0;font:400 38px/1.2 'Pinyon Script','Snell Roundhand','Apple Chancery',cursive;-webkit-text-stroke:.45px var(--ink)}
 #by{margin:.7em 0 0;font:700 17px/1.25 Cinzel,Georgia,serif;color:var(--sepia)}
+#scroll{--gap:300px}#scroll.home{--dg:350px}
 @media(max-width:640px){
- #scroll:not(.wide){width:100vw;min-width:0;height:min(132vw,calc(100svh - 300px));min-height:400px;aspect-ratio:auto;margin:0 auto;
+ #scroll.home{--gap:415px;--min:340px}
+ #scroll:not(.wide){width:100vw;min-width:0;height:min(132vw,calc(100svh - var(--gap)));min-height:var(--min,400px);aspect-ratio:auto;margin:0 auto;
   -webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
- #scroll:not(.wide) video,#scroll:not(.wide) img{--h:calc(min(132vw,max(400px,100svh - 300px))*1.19);width:var(--h);height:126vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+ #scroll:not(.wide) video,#scroll:not(.wide) img{--h:calc(min(132vw,max(var(--min,400px),100svh - var(--gap)))*1.19);width:var(--h);height:126vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
  #scroll:not(.wide) #txt{left:19%;right:19%;top:19%;bottom:19%}
  #by{font-size:15px}
  #scroll.wide{width:100vw;min-width:0;height:84vw;aspect-ratio:auto;margin:-22px 0 -34px;-webkit-mask-image:linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%);mask-image:linear-gradient(transparent 4%,#000 16%,#000 84%,transparent 96%)}
@@ -84,9 +87,12 @@ button.yes{background:#e9d3a0;color:var(--ink);opacity:1}button.no{background:va
 .ring .won{position:relative;transform:scale(1.02)}
 .won::after{content:"Winner";position:absolute;right:10px;bottom:10px;padding:4px 12px;border:3px solid var(--wax);border-radius:4px;color:var(--wax);font:700 19px Cinzel,Georgia,serif;transform:rotate(-9deg);animation:slam .3s both}@keyframes slam{from{opacity:0;transform:rotate(-9deg) scale(2.4)}}
 @media(max-width:560px){.ring{grid-template-columns:1fr;gap:14px}.ring button{min-height:0;padding:16px 18px;gap:8px}.ring button:last-child{padding-top:22px}.ring q{font-size:18px}}
+.call button{font-size:18px;line-height:1.25;padding:10px 14px}.name{font:700 26px/1.2 Cinzel,Georgia,serif;margin:16px 0 4px!important}
+.think{text-align:center;margin:0 auto 16px;max-width:60ch}.think h2{margin:0 0 4px;font:700 17px/1.3 Cinzel,Georgia,serif}.think h2 span{color:var(--dim);font-weight:500}.think p{margin:0}
+#chew{text-align:center;margin:18px auto 14px;max-width:46ch}
 .pn h2{font-size:18px;margin:16px 0 2px}.pn p{margin:0}
 #hint{text-align:center;color:var(--dim);margin:0 0 14px;font-size:17px}
-@media(max-width:560px){#menu{grid-template-columns:1fr 1fr}#menu button{min-height:76px;justify-content:flex-start;padding:8px 10px;gap:9px;font-size:14px}#menu svg{width:36px;height:36px}#menu [data-k=smack] svg{width:46px}.card{padding:18px 16px}}
+@media(max-width:560px){#menu{grid-template-columns:1fr 1fr}#menu{gap:10px}#menu button{min-height:66px;justify-content:flex-start;padding:6px 10px;gap:9px;font-size:14px}#menu svg{width:36px;height:36px}#menu [data-k=smack] svg{width:46px}.card{padding:18px 16px}}
 #site{text-align:center;margin:0;padding:0 16px 28px}#site a{color:var(--dim);display:inline-block;padding:10px}
 @media(display-mode:standalone){#site{display:none}}
 </style></head><body>
@@ -133,41 +139,38 @@ function nextQuote(){let d=get('deck',[]).filter(i=>i<QUOTES.length);const last=
   const i=d.pop();put('deck',d);put('last',i);return QUOTES[i]}
 let cur, stop=()=>{};
 function panel(html){M.innerHTML='<div class="in">'+html+'</div>'}
-function enter(home,wide){stop();S.classList.toggle('wide',!!wide);stop=()=>{};$('home').hidden=home;scrollTo({top:0})}
+function enter(home,wide){stop();S.classList.toggle('wide',!!wide);S.classList.remove('home');stop=()=>{};$('home').hidden=home;scrollTo({top:0})}
 const top_=()=>scrollTo({top:0,behavior:'smooth'});
 
 const ICON={
- thought:'<circle cx="24" cy="26" r="9" fill="#a3291c"/><path d="M24 5v7M24 40v5M4 26h7M37 26h7M10 12l5 5M38 12l-5 5M10 40l5-5M38 40l-5-5" stroke="#3a2713" stroke-width="3" stroke-linecap="round"/>',
+ traps:'<path d="M12 20l1-13 7 5h8l7-5 1 13z" fill="#3a2713"/><circle cx="19.500" cy="17" r="2" fill="#ecd3a0"/><circle cx="28.500" cy="17" r="2" fill="#ecd3a0"/><path d="M7 21h34v21H7z" fill="#a3291c"/><path d="M7 21L2 29M41 21l5 8M7 21h34" stroke="#3a2713" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M21 28c0-5 7-4 6 0-.5 2-3 2-3 5M24 37v.5" stroke="#f2dca8" stroke-width="2.600" stroke-linecap="round" fill="none"/>',
  real:'<path d="M5 10c6 3 11 3 17 0v14c0 8-4 13-8.500 15C9 37 5 32 5 24z" fill="#3a2713"/><path d="M26 15c6 3 11 3 17 0v14c0 8-4 13-8.500 15C30 42 26 37 26 29z" fill="#a3291c"/><path d="M9 19h3M16 19h3M10 28c2 3 5 3 7 0M30 24h3M37 24h3M31 36c2-3 5-3 7 0" stroke="#ecd3a0" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
  who:'<path d="M12 45c0-7 4-9 9-10v-5c-5-3-7-8-6-14C16 9 20 5 26 5s10 4 10 10l3 7-3 1c0 6-2 9-7 9v3c5 1 9 3 9 10z" fill="#3a2713"/><path d="M15 17c3-1 6-3 8-7 3 3 8 4 13 3" stroke="#a3291c" stroke-width="3.500" fill="none"/>',
  tips:'<path d="M17 12a7 7 0 0 1 14 0" stroke="#3a2713" stroke-width="3" fill="none"/><path d="M12 15h24l-3 5H15zM13 39h22l2 5H11z" fill="#3a2713"/><path d="M16 21h16v17H16z" fill="#f2dca8" stroke="#3a2713" stroke-width="2.500"/><path d="M24 24c4 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#a3291c"/>'};
-const MENU=[['thought','Thought of the day',()=>thought(0)],['real','Real or fake',()=>game('real')],['who','Who said it',()=>game('who')],['tips','Tips from the greats',()=>tips('All')],['smack','Philosopher smackdown',()=>smack()],['party','Party nerd',()=>party('All')]];
+const MENU=[['traps','Mind traps',()=>traps('All')],['real','Real or fake',()=>game('real')],['who','Who said it',()=>game('who')],['tips','Tips from the greats',()=>tips('All')],['smack','Philosopher smackdown',()=>smack()],['party','Party nerd',()=>party('All')]];
 ICON.party=`<g transform="rotate(14 24 24)"><path d="M13 5h22c1 11-2 19-11 20C15 24 12 16 13 5z" fill="#f2dca8" stroke="#3a2713" stroke-width="2.500"/><path d="M14 12h20c-1 7-4 11-10 11s-9-4-10-11z" fill="#a3291c"/><path d="M24 25v15M15 43c2-3 5-3 9-3s7 0 9 3z" stroke="#3a2713" stroke-width="3" fill="#3a2713"/></g>`;
 ICON.smack=`<g transform="translate(-6 0)">${ICON.who}</g><g transform="translate(86 0) scale(-1 1)">${ICON.who}</g><path d="M43 4l-8 17h6l-4 15 11-19h-6l5-13z" fill="#a3291c"/>`;
 
-function homeView(fresh){
-  enter(true); if(fresh||!cur)cur=nextQuote();
-  const first=!S.dataset.used, menu=()=>{
-    panel(`<div id="menu">${MENU.map(([k,t])=>`<button data-k="${k}"><svg viewBox="0 0 ${k==='smack'?80:48} 48" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div>
-      <div class="row" style="margin-top:16px"><button class="b" id="story">Who was ${esc(cur.w)}?</button><button class="b" id="again">Another quote</button></div><div id="more"></div>`);
+/* opening screen: the first open of the day gets the thought of the day (same one for everybody); every open after that gets a new one */
+const dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const today=()=>QUOTES[(dayNo()*17)%QUOTES.length];
+function another(){let q=nextQuote();return q===today()?nextQuote():q}
+function homeView(fresh,want){
+  enter(true); S.classList.add('home');
+  if(want)cur=want; else if(fresh||!cur){cur=get('day',0)!==dayNo()?today():another();put('day',dayNo())}
+  const isT=cur===today(), first=!S.dataset.used, menu=()=>{
+    panel(`<div class="think"><h2>${isT?`Thought of the day <span>${new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span>`:'Another thought'}</h2><p>${esc(cur.tk)}</p></div>
+      <div id="menu">${MENU.map(([k,t])=>`<button data-k="${k}"><svg viewBox="0 0 ${k==='smack'?80:48} 48" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div>
+      <p class="ask" id="chew">${esc(cur.ask)}</p>
+      <div class="row"><button class="b" id="again">Another thought</button>${isT?'':'<button class="b" id="now">Thought of the day</button>'}<button class="b" id="story">Who was ${esc(cur.w)}?</button><button class="b" id="copy">Copy it</button></div><div id="more"></div>`);
     MENU.forEach(([k,,f])=>M.querySelector(`[data-k=${k}]`).onclick=f);
-    $('again').onclick=()=>homeView(true);
+    $('again').onclick=()=>homeView(false,another()); if(!isT)$('now').onclick=()=>homeView(false,today()); copyBtn(cur);
     $('story').onclick=()=>{$('more').innerHTML=`<div class="card in"><h2>${esc(cur.w)}, ${esc(cur.y)}</h2><p>${esc(cur.st)}</p><p class="src">From ${esc(cur.s)}</p></div>`;$('story').disabled=true;$('more').scrollIntoView({behavior:'smooth',block:'nearest'})};
   };
   if(!first)menu();
   unroll(cur.q,cur.w,first?1.3:2.4,first?menu:null);
 }
-
-/* ---- thought of the day: same one for everybody, all day ---- */
-function thought(back){
-  enter(false); const d=new Date();d.setDate(d.getDate()-back);
-  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), t=QUOTES[(n*17)%QUOTES.length];
-  unroll(t.q,t.w,2.4);
-  panel(`<div class="card"><h2>${back?'The thought for ':''}${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</h2><p>${esc(t.tk)}</p><p class="ask">${esc(t.ask)}</p><p class="src">${esc(t.w)}, ${esc(t.s)}</p></div>
-   <div class="row"><button class="b" id="prev">Day before</button>${back?'<button class="b" id="now">Back to today</button>':''}<button class="b" id="copy">Copy it</button></div>`);
-  $('prev').onclick=()=>thought(back+1); if(back)$('now').onclick=()=>thought(0); copyBtn(t);
-}
-function copyBtn(t){$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.m?`${t.q} (${t.p}): ${t.m}`:`\u201C${t.q}\u201D \u2014 ${t.w}, ${t.s}`);b.textContent='Copied'}catch(x){b.textContent='Copy was blocked here'}}}
+function copyBtn(t){$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.n?`${t.n}: ${t.m}`:t.m?`${t.q} (${t.p}): ${t.m}`:`\u201C${t.q}\u201D \u2014 ${t.w}, ${t.s}`);b.textContent='Copied'}catch(x){b.textContent='Copy was blocked here'}}}
 
 /* ---- the two games ---- */
 const N=10;
@@ -255,6 +258,23 @@ function party(room){
    <div class="card pn"><p class="src">${t.m||t.sp===t.w?'':esc(t.sp)+', in '}${esc(t.s)}</p>${t.m?`<h2>What it means</h2><p>${esc(t.m)}</p><h2>How to say it</h2><p>${esc(t.p)}</p>`:''}<h2>When to drop it</h2><p>${esc(t.d)}</p><h2>How to play it</h2><p>${esc(t.l)}</p><h2>If somebody presses you</h2><p>${esc(t.a)}</p>${t.x?`<h2>Don\u2019t blow it</h2><p>${esc(t.x)}</p>`:''}</div>
    <div class="row"><button class="b go" id="nt">Another line</button><button class="b" id="copy">Copy it</button></div>`);
   M.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>party(b.textContent)); $('nt').onclick=()=>{top_();party(room)}; copyBtn(t);
+}
+
+/* ---- mind traps: a situation, your call, then the idea behind it ---- */
+const GROUPS=['All',...new Set(TRAPS.map(t=>t.c))]; let sprung=[];
+function traps(group){
+  enter(false,true); const pool=TRAPS.filter(t=>group==='All'||t.c===group);
+  let left=pool.filter(t=>!sprung.includes(t)); if(!left.length){const last=sprung[sprung.length-1];sprung=sprung.filter(t=>!pool.includes(t));left=pool.filter(t=>t!==last)}
+  const t=pick(left); let over=false; sprung.push(t); unroll(t.q,'',2.4);
+  panel(`<div class="chips">${GROUPS.map(c=>`<button aria-pressed="${c===group}">${c}</button>`).join('')}</div>
+   <p id="hint">Make your call.</p><div class="two call">${t.o.map(o=>`<button>${esc(o[0])}</button>`).join('')}</div><div id="out"></div>`);
+  M.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>traps(b.textContent));
+  const bs=[...M.querySelectorAll('.call button')];
+  bs.forEach((b,k)=>b.onclick=()=>{ if(over)return; over=true; skip();
+    bs.forEach((z,j)=>{z.disabled=true;if(j===k)z.classList.add('yes')}); $('hint').remove(); $('by').textContent=t.n;$('by').hidden=false;fit();
+    $('out').innerHTML=`<div class="card pn in" role="status"><p class="ask">${esc(t.o[k][1])}</p><p class="name">${esc(t.n)}</p><p>${esc(t.m)}</p><h2>Where it came from</h2><p class="src">${esc(t.w)}</p><p>${esc(t.a)}</p><h2>Where you\u2019ll meet it this week</h2><p>${esc(t.go)}</p></div><div class="row"><button class="b go" id="nt">Next trap</button><button class="b" id="copy">Copy it</button></div>`;
+    $('nt').onclick=()=>{top_();traps(group)}; copyBtn(t); $('nt').focus({preventScroll:true}); $('out').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
 }
 
 /* ---- music: browsers only allow sound after a tap, so it starts on the first one ---- */
